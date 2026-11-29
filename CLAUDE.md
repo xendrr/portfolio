@@ -30,9 +30,11 @@ Chaque fiche de réalisation suit exactement la trame de l'école (voir §5).
 ## 3. Stack et contraintes techniques
 
 - **Astro** (dernière version stable), sortie **100 % statique** (`output: 'static'`). Pas d'adaptateur serveur, pas de SSR.
-- **Content Collections** avec schéma Zod dans `src/content.config.ts` pour `realisations`, `veille`, `galerie` et `competences`.
-- CSS maison dans un seul fichier de tokens + styles de composants (`src/styles/`). Pas de Tailwind, pas de framework UI, pas de JavaScript client sauf besoin réel.
-- Polices auto-hébergées via `@fontsource` (aucune requête vers Google Fonts).
+- **Content Collections** avec schéma Zod dans `src/content.config.ts` pour `realisations`, `veille`, `galerie`, `stage`, `competences`, `certifications` et `documentation`.
+- CSS maison, sans Tailwind ni framework UI, dans `src/styles/` : `tokens.css` (couleurs, typo, espacements), `base.css` (éléments HTML, contenu Markdown) et `layout.css` (en-tête, pied de page, composants de page). Les composants Astro peuvent porter un `<style>` local quand le style ne sert qu'à eux (l'arborescence de l'accueil, par exemple).
+- JavaScript client limité au strict nécessaire, en petits scripts inline : bouton de thème, menu mobile, filtre par type de la liste des réalisations. Tout le reste fonctionne sans JavaScript (l'arborescence et les dépliages utilisent `<details>`/`<summary>`).
+- Polices auto-hébergées via `@fontsource` (aucune requête vers Google Fonts) : **IBM Plex Sans** (texte et titres) et **IBM Plex Mono** (contenu technique). Seul le sous-ensemble `latin` est importé.
+- Markdown : la coloration syntaxique est désactivée (`markdown.syntaxHighlight: false`), les blocs de code sont mis en forme par le CSS. Deux petits plugins rehype maison, sans dépendance, dans `src/lib/` : l'un enveloppe chaque tableau dans un conteneur défilant horizontalement, l'autre marque les paragraphes « À compléter » pour les afficher en retrait.
 - Intégration `@astrojs/sitemap`.
 - Déploiement : **Cloudflare Workers (static assets)** connecté au repo GitHub. Fichier `wrangler.jsonc` à la racine :
 
@@ -49,12 +51,12 @@ Chaque fiche de réalisation suit exactement la trame de l'école (voir §5).
 
 - Commandes : `npm run dev`, `npm run build` (doit passer sans erreur ni warning), `npx wrangler deploy`.
 - `.gitignore` : `node_modules/`, `dist/`, `.astro/`, `.wrangler/`, `.env*`.
-- **Jamais** de mot de passe, token, clé API ou clé privée dans le repo.
+- **Jamais** de mot de passe, token, clé API ou clé privée dans le repo. **Seule exception** : les PDF de procédures de `public/docs/`. Ils documentent un lab virtuel et montrent des mots de passe et des clés WireGuard de démonstration, publiés volontairement par l'auteur. Ne jamais recopier ces valeurs dans les fiches, et ne pas en parler sur le site.
 
 ## 4. Arborescence des pages
 
 ```
-/                       Accueil (présentation courte + schéma du lab interactif)
+/                       Accueil : présentation en deux lignes + arborescence cliquable du portfolio
 /competences            Niveaux par domaine et langues (src/data/competences.yaml),
                         puis tableau de couverture C1–C6 replié derrière un bouton
 /certifications         Certifications obtenues, en cours et prévues (src/data/certifications.yaml)
@@ -64,7 +66,9 @@ Chaque fiche de réalisation suit exactement la trame de l'école (voir §5).
 /veille                 Liste des fiches de veille
 /veille/[slug]          Fiche de veille
 /stage                  Contexte, missions, bilan — tout le contenu vient de src/content/stage.md
-/documentation          Procédures et ressources produites (liens vers les fiches ou fichiers)
+/galerie                Photos (src/content/galerie.yaml)
+/documentation          Procédures PDF (src/data/documentation.yaml) : titre, une phrase,
+                        lien vers la fiche, téléchargement du PDF avec sa taille
 /projet-professionnel   Objectif après le BTS + plan de progression
 /cv                     Titre + bouton de téléchargement de /cv.pdf, rien d'autre
 /contact                Adresse e-mail (mailto), GitHub, LinkedIn. Pas de formulaire.
@@ -79,6 +83,31 @@ Navigation principale : Réalisations, Compétences, Certifications, Stage, Gale
 « Mentions légales » reste en bas de page, en petit texte de la couleur secondaire : pas de bouton, pas de couleur d'accent, pas de soulignement permanent.
 
 Le pied de page ne contient que des liens internes, dont **Contact**. L'adresse e-mail, LinkedIn et GitHub ne sont affichés **que** sur `/contact` : ne pas les dupliquer dans le pied de page ni sur `/cv`. Le JSON-LD `Person` de l'accueil garde `sameAs` (LinkedIn, GitHub) : c'est une donnée invisible destinée aux moteurs, elle n'est pas concernée.
+
+### L'arborescence de l'accueil
+
+Composant `src/components/Arborescence.astro`, données construites par `src/lib/arborescence.ts`. Elle est **générée** depuis les Content Collections : ajouter un fichier `.md` ajoute un nœud, sans toucher au code.
+
+```
+Alexandre Bahar
+├── Réalisations            → /realisations
+│   ├── Projets             → /projets
+│   │   ├── Infrastructure sio.lan   (projet, ses services en enfants : DHCP, DNS, OCS + GLPI, Apache2)
+│   │   ├── VPN WireGuard
+│   │   └── Portfolio
+│   └── TP                  → /realisations?type=tp
+│       └── une feuille par réalisation de type tp
+├── Stage                   → /stage
+├── Veille                  → /veille (branche avec une feuille par fiche s'il y en a)
+├── Certifications          → /certifications
+├── Compétences             → /competences
+└── CV                      → /cv
+```
+
+- Sous Réalisations, une sous-branche par type présent, dans l'ordre Projets, TP, Stage, Personnel. Une réalisation qui porte `parent` apparaît aussi comme enfant de ce projet, sous son nom de `service`.
+- Chaque nœud qui a une page est un lien. Les réalisations portent leur voyant d'état ; « en cours » est aussi écrit en toutes lettres (jamais la couleur seule).
+- HTML sémantique : `<nav>` + listes `<ul>` imbriquées. Les traits sont dessinés en CSS (pseudo-éléments). Chaque branche se replie par un `<details open>`/`<summary>` natif placé **après** le lien de la branche, et positionné visuellement devant lui : au clavier on rencontre le lien, puis son bouton de repli. Le `<summary>` porte un nom accessible (« Sous-pages de … »).
+- Aucune animation, aucun zoom, aucun JavaScript. Lignes de 36 px de haut au pointeur fin, 44 px au pointeur tactile. En dessous de 640 px l'indentation se réduit (variable `--retrait`) sans casser les traits.
 
 ## 5. Modèle de contenu
 
@@ -95,13 +124,34 @@ statut: termine           # termine | en-cours
 competences: [C1, C5]
 technologies: ["Windows Server 2022", "AD DS", "DNS", "VirtualBox"]
 resume: "Une phrase qui dit ce qui a été fait."
+libelle: "Active Directory"   # facultatif : nom court dans l'arborescence (sinon le titre)
+parent: infrastructure-sio-lan # facultatif : slug du projet qui regroupe cette réalisation
+service: "AD DS"              # facultatif : nom affiché sous le projet parent (sinon le libellé)
+pdf: active-directory.pdf     # facultatif : procédure complète dans public/docs/
 draft: false
 ```
 
 Corps : titres `##` dans cet ordre (trame de l'école) :
 Contexte · Besoin / problématique · Objectif · Environnement technique · Travail réalisé · Difficulté et diagnostic · Solution mise en œuvre · Tests et résultats · Documentation produite · Compétences mobilisées · Bilan.
 
-Les preuves (captures, schémas) vont dans `src/assets/realisations/<slug>/` et sont affichées avec le composant `<Image>` d'Astro (alt obligatoire).
+La fiche affiche en tête ses métadonnées (période, type, état, compétences, technologies) et un sommaire des sections `##`. Commandes et fichiers de configuration en blocs de code, plans d'adressage en tableaux (adresses entre accents graves pour la police mono).
+
+Les preuves (captures, schémas) vont dans `src/assets/realisations/<slug>/` et sont affichées avec le composant `<Image>` d'Astro (alt obligatoire). En attendant l'extraction des captures, chaque fiche renvoie vers son PDF complet (`public/docs/`) dans « Documentation produite ».
+
+### Documentation — `src/data/documentation.yaml`
+
+Une entrée par procédure PDF publiée dans `public/docs/` (noms en minuscules, sans accents) :
+
+```yaml
+01-dhcp:
+  titre: "Installation et configuration d'un serveur DHCP"
+  description: "Une phrase."
+  fichier: dhcp.pdf           # dans public/docs/
+  realisation: serveur-dhcp   # slug de la fiche liée
+  date: "Novembre 2026"
+```
+
+Le numéro en tête de clé fixe l'ordre. La taille du PDF est lue au build ; un fichier absent fait échouer le build.
 
 ### Veille — `src/content/veille/*.md`
 
@@ -135,7 +185,7 @@ Un fichier, une entrée par certification, chargé par la collection `certificat
   verification: ""            # lien Credly ou officiel, facultatif
 ```
 
-Comme pour les compétences, le **numéro en tête de clé fixe l'ordre** d'affichage. La page `/certifications` range les entrées en deux sections, « Obtenues » puis « En cours et prévues », en grille 1/2/3 colonnes. Chaque carte porte une **icône SVG générique — jamais le logo officiel d'un organisme** —, un badge de statut avec le même voyant que les réalisations, et un bouton « Vérifier » qui n'apparaît que si `verification` est rempli (nouvel onglet, `rel="noopener"`). Ni effet lumineux ni animation.
+Comme pour les compétences, le **numéro en tête de clé fixe l'ordre** d'affichage. La page `/certifications` range les entrées en deux sections, « Obtenues » puis « En cours et prévues », sous forme de liste (pas de grille de cartes ni d'icône, **jamais de logo officiel** d'un organisme). Chaque entrée porte le même voyant que les réalisations (obtenue : allumé vert, en cours : ambre, prévue : éteint) avec son statut écrit, et un lien « Vérifier » qui n'apparaît que si `verification` est rempli (nouvel onglet, `rel="noopener"`). Un champ qui vaut « À compléter » n'est pas affiché.
 
 ### Compétences et langues — `src/data/competences.yaml`
 
@@ -161,52 +211,69 @@ Le **numéro en tête de clé fixe l'ordre d'affichage** (les entrées sont tri�
 
 ### Page `/competences`
 
-Elle s'ouvre sur **« Ce que je maîtrise »** : une ligne par catégorie avec le nom, une jauge et le pourcentage en chiffres. La ligne se déplie en `<details>`/`<summary>` natif (clavier, sans JavaScript) sur la liste `details`. La jauge est décorative (`aria-hidden`) : c'est le pourcentage écrit qui est lu par les lecteurs d'écran. Une section **Langues** suit, en liste simple « nom : niveau », sans jauge ni dépliage.
+Elle s'ouvre sur **« Ce que je maîtrise »** : une ligne par catégorie avec le nom, et, **seulement si le niveau a été renseigné** (valeur différente de 50, la valeur provisoire), une jauge et le pourcentage en chiffres. Tant que le niveau vaut 50, seuls le nom et le détail sont affichés : pas de jauge à 50 % qui ferait faux. La ligne se déplie en `<details>`/`<summary>` natif (clavier, sans JavaScript) sur la liste `details`. La jauge est décorative (`aria-hidden`) : c'est le pourcentage écrit qui est lu par les lecteurs d'écran. Une section **Langues** suit, en liste simple « nom : niveau », sans jauge ni dépliage.
 
 Le **tableau de couverture C1–C6** vient ensuite, replié derrière un bouton. Il lit toutes les réalisations non-draft et construit le tableau réalisations × C1–C6 ; chaque ligne renvoie vers la fiche et une ligne de synthèse indique les compétences non couvertes. C'est un `<summary>` natif : son état déplié/replié est déjà exposé aux lecteurs d'écran, ne pas y ajouter d'`aria-expanded` géré à la main.
 
-## 6. Contenu de départ
+## 6. Contenu actuel
 
-Créer ces fiches avec la trame complète. Remplir ce qui est connu, mettre `À compléter` partout ailleurs. **Ne jamais inventer** de détails techniques, dates, résultats ou entreprises.
+Sources : les procédures PDF de l'auteur, publiées dans `public/docs/`. Ce sont la **seule source de vérité** pour le contenu technique. Ce qui n'y figure pas reste en « À compléter ». **Ne jamais inventer** de détails techniques, dates, résultats ou entreprises.
 
-1. `active-directory` — AD DS dans une VM Windows Server (TP, terminé). Compétences proposées : C1, C5.
-2. `serveur-web-apache` — Apache2 dans une VM Ubuntu Server (TP, terminé). Compétences proposées : C5, C3.
-3. `vpn` — Mise en place d'un VPN (projet, en cours). Compétences à définir.
-4. `portfolio` — Ce site : domaine, DNS Cloudflare, déploiement continu GitHub → Cloudflare, SEO, Search Console (projet, en cours). Compétences : C3, C4, C5, C6.
+| Fiche (slug) | Source (`public/docs/`) | Type | État | Compétences |
+|---|---|---|---|---|
+| `infrastructure-sio-lan` | synthèse de dhcp, dns-bind9, ocs-glpi, apache2 | projet | terminé | C1, C4, C5 |
+| `serveur-dhcp` | `dhcp.pdf` | tp | terminé | C1, C5 |
+| `serveur-dns-bind9` | `dns-bind9.pdf` | tp | terminé | C2, C5 |
+| `ocs-inventory-glpi` | `ocs-glpi.pdf` | tp | terminé | C1, C2, C5 |
+| `vpn-wireguard` | `vpn-wireguard.pdf` | projet | terminé | C5 |
+| `serveur-web-apache` | `apache2.pdf` | tp | terminé | C3, C5 |
+| `serveur-web-nginx` | `nginx.pdf` | tp | terminé | C3, C5 |
+| `portfolio` | ce dépôt | projet | en cours | C3, C4, C5, C6 |
 
-Aucune fiche de veille au départ : la page Veille affiche un état vide propre.
-Placeholders visibles pour : CV (`public/cv.pdf`), photo (optionnelle), stage, projet professionnel.
+- Lab `sio.lan` : réseau interne VirtualBox « intnet » 192.168.10.0/24, Ubuntu Server 22.04. DHCP en .1, DNS en .10, Apache2 en .80, ocs-glpi en .90, clients en DHCP. La configuration Apache2 propre à ce lab n'est pas encore documentée : elle reste « À compléter ».
+- `active-directory` est en `draft: true` (aucune documentation pour l'instant) : la fiche existe mais n'apparaît nulle part sur le site.
+- Ne jamais publier de clé WireGuard dans une fiche.
+- Aucune fiche de veille : la page Veille affiche un état vide propre. Stage, certifications (dates, descriptions), niveaux de compétences et projet professionnel restent à compléter.
 
 ## 7. Direction visuelle
 
-Idée directrice : **un dossier d'exploitation bien tenu**. Le site ressemble à la documentation d'une infrastructure propre (schémas, tableaux lisibles, états clairs), pas à un site de développeur ni à une landing page.
+Idée directrice : **une documentation technique bien tenue**. On lit le site comme le dossier d'exploitation d'une petite infrastructure : de vraies informations visibles tout de suite, des tableaux lisibles, des états clairs. Ni site de développeur, ni landing page, ni portfolio BTS SIO générique.
 
-Tokens (mode clair) :
+Une palette neutre et **un seul accent** (bleu cobalt, réservé aux liens, au focus et aux éléments actifs). Les couleurs d'état ne servent qu'aux voyants.
 
-| Rôle | Valeur |
-|---|---|
-| Fond | `#F4F5F3` |
-| Surface (tableaux, schéma) | `#FFFFFF` |
-| Texte / encre | `#1C2327` |
-| Texte secondaire | `#56626A` |
-| Traits et bordures | `#D4D9D6` |
-| Accent (liens, focus) | `#16706C` |
-| État "terminé" | `#2F7A55` |
-| État "en cours" | `#8F5C0F` |
+| Rôle | Clair | Sombre |
+|---|---|---|
+| Fond de page | `#F8F8F6` | `#121416` |
+| Surface (arborescence, tableaux) | `#FFFFFF` | `#191C1F` |
+| Surface secondaire (code, en-têtes de tableau) | `#F0F1EE` | `#202428` |
+| Texte / encre | `#1B1D1F` | `#E7E9EB` |
+| Texte secondaire | `#5A6066` | `#9EA6AE` |
+| Bordures | `#D9DCDF` | `#2D3237` |
+| Traits de l'arborescence | `#AEB4BA` | `#4E565E` |
+| Accent (liens, focus) | `#2747B8` | `#93A9FF` |
+| Voyant « terminé » / obtenue | `#1F8A4C` | `#3FBF73` |
+| Voyant « en cours » | `#B86E00` | `#E3A03A` |
+| Voyant éteint (prévue) | `#878D93` | `#7D858D` |
 
-Mode sombre (fond `#151B1F`, surface `#1C2429`, texte `#E3E8E6`, texte secondaire `#9AA7A6`, traits `#2E3A40`, accent `#5BBFB8`, état "terminé" `#4FAE7C`, état "en cours" `#D08A2E`). Le site suit `prefers-color-scheme` par défaut ; un bouton dans le header permet de forcer un thème, mémorisé côté client (`data-theme` sur `<html>` + `localStorage`).
+Contrastes vérifiés (WCAG AA) : texte ≥ 5,6:1 et accent ≥ 6,9:1 sur toutes les surfaces, voyants ≥ 3:1. Le site suit `prefers-color-scheme` par défaut ; un bouton dans le header permet de forcer un thème, mémorisé côté client (`data-theme` sur `<html>` + `localStorage`). Tous les tokens sont dans `src/styles/tokens.css`.
 
-Typographie : **Red Hat Display** pour les titres (`h1`–`h4`), **Red Hat Text** pour le reste du texte, **Red Hat Mono** réservée au contenu réellement technique (commandes, adresses IP, noms de services, blocs de code). Échelle typographique modérée, lignes ≤ 75 caractères, texte aligné à gauche.
+Typographie : **IBM Plex Sans** pour tout le texte (400 et 600, italique 400), **IBM Plex Mono** (400 et 500) **réservée** au contenu réellement technique : commandes, adresses IP, noms de services et de paquets, chemins, blocs de code. Échelle modérée : texte 17 px (1,0625 rem), petit texte 14 px, `h1` de 28 à 36 px, `h2` 22 px, `h3` 18 px. Interlignage 1,6. Lignes ≤ 75 caractères (`--mesure: 68ch`), texte aligné à gauche.
 
-L'élément marquant (un seul) : sur l'accueil, un **schéma SVG du lab** dessiné à la main dans le code (hyperviseur → VM Windows Server AD, VM Ubuntu Apache, VPN "en cours"), sobre, avec des traits fins. Chaque nœud du schéma est un lien vers la fiche correspondante. Tout le reste reste calme.
+Espacements sur une base de 4 px (`--e-1` 4 px … `--e-9` 96 px) : n'utiliser que ces valeurs. Cibles cliquables d'au moins 44 px au pointeur tactile. Focus clavier : contour de 2 px de la couleur d'accent, décalé de 2 px.
 
-Le schéma est **navigable** : zoom à la molette ancré sur le curseur, pincement à deux doigts, glisser pour déplacer, et boutons `+`, `−` et « Recentrer » en coin. Échelle bornée entre 0,5× et 3×. Au clavier, le SVG est focusable : flèches pour déplacer, `+` et `−` pour zoomer, `0` pour recentrer. À l'échelle 1 le doigt fait défiler la page (`touch-action: pan-y`) ; le déplacement à un doigt ne s'active qu'une fois zoomé. La capture du pointeur n'est prise qu'au premier vrai glissé, sinon un clic après glissement ouvrirait une fiche par erreur. Le SVG ne porte **pas** `role="img"`, qui masquerait les liens des nœuds aux lecteurs d'écran. Les liaisons hyperviseur → VM sont en pointillés défilants (flux réseau) ; sous `prefers-reduced-motion` le trait redevient continu et l'animation s'arrête.
+L'élément marquant (un seul) : l'**arborescence cliquable** de l'accueil (voir §4), dessinée comme un `tree` ou un explorateur de fichiers, sobre, traits fins, sur une surface claire.
 
-Détail de caractère (un seul, en plus du schéma) : l'état d'une réalisation (terminé / en cours) s'affiche avec un petit voyant rond plein (façon LED de port réseau) à côté du texte, sans animation.
+Détail de caractère (un seul, en plus de l'arborescence) : l'état d'une réalisation s'affiche avec un petit **voyant rond plein** (façon LED de port réseau) à côté du texte, sans animation ni halo.
 
-À éviter : esthétique "hacker" (fond noir, vert terminal, effet Matrix), gradients, cartes identiques avec ombres, animations d'apparition, labels en majuscules espacées au-dessus des titres, numérotation décorative 01/02/03, flèches "→" dans les boutons, texte marketing.
+À éviter absolument :
 
-Qualité minimale : responsive jusqu'à 360 px, focus clavier visible, contrastes WCAG AA, `prefers-reduced-motion` respecté, HTML sémantique (`header`, `nav`, `main`, `article`, `footer`), `lang="fr"`.
+- l'esthétique hacker : fond noir, vert terminal, effet Matrix, texte qui se tape tout seul ;
+- les dégradés, le glassmorphism et les effets de verre, les gros héros plein écran, la police système Apple (et Inter, Roboto) ;
+- les grilles de cartes identiques avec ombre et icône, les barres de progression colorées partout ;
+- les animations d'apparition au scroll, les labels en majuscules espacées, la numérotation décorative 01/02/03, les flèches « → » dans les boutons ;
+- le texte marketing (« passionné », « expert », « bienvenue sur mon portfolio »).
+
+Qualité minimale : responsive jusqu'à 360 px, focus clavier visible, contrastes WCAG AA, `prefers-reduced-motion` respecté (aucune transition dans ce cas), HTML sémantique (`header`, `nav`, `main`, `article`, `footer`), `lang="fr"`.
 
 ## 8. Rédaction
 
@@ -227,4 +294,4 @@ Français, ton sobre et factuel, première personne. Pas de superlatifs ("passio
 - Petites étapes, un commit par étape, messages de commit en français clairs.
 - Après chaque étape : `npm run build` doit passer.
 - Demander avant d'ajouter une dépendance non listée ici.
-- Ne rien publier de confidentiel : pas d'attestation de stage, pas de capture montrant des IP publiques, identifiants ou données d'entreprise.
+- Ne rien publier de confidentiel : pas d'attestation de stage, pas de capture montrant des IP publiques, identifiants ou données d'entreprise. Exception validée par l'auteur : les PDF de `public/docs/` sont publiés tels quels (lab virtuel, voir §3), y compris `nginx.pdf` qui montre une adresse IPv6 publique.
