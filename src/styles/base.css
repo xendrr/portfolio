@@ -213,6 +213,7 @@ button {
 /* Tableaux (enveloppés par src/lib/rehype-tableaux.mjs) */
 
 .tableau-defilant {
+  position: relative; /* contient les textes masqués (position: absolute) */
   overflow-x: auto;
   border: 1px solid var(--trait);
   border-radius: var(--rayon);

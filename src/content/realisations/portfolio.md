@@ -62,6 +62,7 @@ npm run build   # construction du site statique dans dist/
 ## Tests et résultats
 
 - `npm run build` se termine sans erreur ni avertissement.
+- Vérifications de la refonte (novembre 2026) : aucun lien interne cassé sur les pages générées, aucun débordement horizontal à 360 px de large, contraste du texte d'au moins 5,99:1 en mode clair et 6,94:1 en mode sombre, navigation complète au clavier.
 - Depuis un client du lab [sio.lan](/realisations/infrastructure-sio-lan), `nslookup alexandrebahar.com` renvoie les adresses de Cloudflare : le domaine pointe bien vers l'hébergeur.
 - Mesures Lighthouse : à compléter.
 
