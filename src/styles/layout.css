@@ -243,6 +243,7 @@
 }
 
 .onglets ul {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -259,6 +260,8 @@
 }
 
 .onglets a {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: var(--cible);
@@ -280,8 +283,66 @@
 .onglets a[aria-current='page'] {
   background: var(--encre);
   color: var(--sur-encre);
-  /* La pilule de l'onglet actif glisse vers le nouvel onglet (View Transitions). */
+}
+
+/*
+ * Pilule de l'onglet actif : élément décoratif sous les liens, positionné par
+ * Onglets.astro. On peut l'attraper et la glisser vers un autre onglet.
+ * Sans JavaScript (pas de data-pilule), le lien actif porte lui-même le fond.
+ */
+.onglets__pilule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--rayon-pilule);
+  background: var(--encre);
+  pointer-events: none;
+  transform-origin: center;
+  /* La pilule glisse vers le nouvel onglet (View Transitions). */
   view-transition-name: pilule;
+}
+
+.onglets__pilule[data-etat='cale'] {
+  transition: transform 250ms cubic-bezier(0.34, 1.4, 0.64, 1), width 250ms ease;
+}
+
+.onglets__pilule[data-etat='glisse'] {
+  transition: width 120ms ease;
+}
+
+.onglets:not([data-pilule]) .onglets__pilule {
+  display: none;
+}
+
+.onglets[data-pilule] a[aria-current='page'],
+.onglets[data-pilule] a[aria-current='page']:hover {
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.onglets ul.glisse,
+.onglets ul.glisse * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.onglets ul.glisse a:hover {
+  background: none;
+}
+
+.onglets ul.glisse a[aria-current='page'] {
+  color: var(--encre-2);
+}
+
+.onglets ul.glisse a.survol {
+  color: var(--sur-encre);
+}
+
+.onglets__theme {
+  display: flex;
+  align-items: center;
 }
 
 .onglets .bouton-icone svg {
@@ -323,6 +384,28 @@ main:focus {
 .pied a:hover {
   color: var(--encre);
   text-decoration: underline;
+}
+
+/* Mobile : le bouton de thème sort de la zone qui défile, séparé par un fin trait vertical. */
+@media (max-width: 1023.98px) {
+  .onglets {
+    padding-right: 0;
+    gap: 0;
+  }
+
+  .onglets ul {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .onglets__theme {
+    flex: none;
+    align-self: stretch;
+    margin-block: var(--e-3);
+    padding-inline: var(--e-3);
+    border-left: 1px solid var(--trait);
+  }
 }
 
 @media (min-width: 1024px) {
