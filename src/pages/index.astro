@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import LabSchema from '../components/LabSchema.astro';
+import Arborescence from '../components/Arborescence.astro';
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -8,29 +8,36 @@ const personJsonLd = {
   name: 'Alexandre Bahar',
   url: 'https://alexandrebahar.com',
   jobTitle: 'Étudiant BTS SIO option SISR',
-  sameAs: [
-    'https://www.linkedin.com/in/alexandre-bahar-395177385/',
-    'https://github.com/xendrr',
-  ],
+  sameAs: ['https://www.linkedin.com/in/alexandre-bahar-395177385/', 'https://github.com/xendrr'],
 };
 ---
 
 <Layout
   title="Accueil"
-  description="Portfolio professionnel d'Alexandre Bahar, étudiant en BTS SIO option SISR."
+  description="Portfolio d'Alexandre Bahar, étudiant en 2e année de BTS SIO option SISR : réalisations, documentation technique et compétences pour l'épreuve E5."
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </Fragment>
 
-  <section class="hero">
+  <header class="tete accueil__tete">
     <h1>Alexandre Bahar</h1>
-    <p>Étudiant en 2<sup>e</sup> année de BTS SIO, option SISR (session 2027).</p>
-  </section>
+    <p class="tete__intro">
+      Étudiant en 2<sup>e</sup> année de BTS SIO, option SISR (session 2027). Ce portfolio présente mes
+      réalisations et leur documentation pour l'épreuve E5.
+    </p>
+  </header>
 
-  <section>
-    <h2>Schéma du lab</h2>
-    <p>Chaque élément renvoie vers la fiche de réalisation correspondante.</p>
-    <LabSchema />
-  </section>
+  <Arborescence />
 </Layout>
+
+<style>
+  .accueil__tete {
+    margin-bottom: var(--e-6);
+  }
+
+  sup {
+    font-size: 0.7em;
+    line-height: 0;
+  }
+</style>

@@ -106,7 +106,7 @@ Alexandre Bahar
 
 - Sous Réalisations, une sous-branche par type présent, dans l'ordre Projets, TP, Stage, Personnel. Une réalisation qui porte `parent` apparaît aussi comme enfant de ce projet, sous son nom de `service`.
 - Chaque nœud qui a une page est un lien. Les réalisations portent leur voyant d'état ; « en cours » est aussi écrit en toutes lettres (jamais la couleur seule).
-- HTML sémantique : `<nav>` + listes `<ul>` imbriquées. Les traits sont dessinés en CSS (pseudo-éléments). Chaque branche se replie par un `<details open>`/`<summary>` natif placé **après** le lien de la branche, et positionné visuellement devant lui : au clavier on rencontre le lien, puis son bouton de repli. Le `<summary>` porte un nom accessible (« Sous-pages de … »).
+- HTML sémantique : `<nav>` + listes `<ul>` imbriquées. Les traits sont dessinés en CSS (pseudo-éléments). Chaque branche se replie par un `<details open>`/`<summary>` natif placé **après** le lien de la branche, et positionné visuellement devant lui : au clavier on rencontre le lien, puis son bouton de repli. Le `<summary>` porte un nom accessible (« Sous-pages : … »).
 - Aucune animation, aucun zoom, aucun JavaScript. Lignes de 36 px de haut au pointeur fin, 44 px au pointeur tactile. En dessous de 640 px l'indentation se réduit (variable `--retrait`) sans casser les traits.
 
 ## 5. Modèle de contenu

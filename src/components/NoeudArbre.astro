@@ -1,0 +1,51 @@
+---
+// Un nœud de l'arborescence (composant récursif). Le lien de la branche
+// vient d'abord ; le <summary> qui la replie vient ensuite dans le code,
+// mais il est placé visuellement devant le lien (CLAUDE.md §4).
+import type { Noeud } from '../lib/arborescence';
+
+interface Props {
+  noeud: Noeud;
+}
+
+const { noeud } = Astro.props;
+const branche = noeud.enfants.length > 0;
+---
+
+<li class:list={['arbre__noeud', branche ? 'arbre__noeud--branche' : 'arbre__noeud--feuille']}>
+  <span class="arbre__ligne">
+    {
+      noeud.href ? (
+        <a class="arbre__lien" href={noeud.href}>
+          {noeud.etat && <span class="voyant" data-etat={noeud.etat} aria-hidden="true" />}
+          <span class="arbre__libelle">{noeud.libelle}</span>
+          {noeud.etat === 'en-cours' && <span class="arbre__note">en cours</span>}
+          {noeud.etat === 'termine' && <span class="visuellement-cache">, terminé</span>}
+          {noeud.compte !== undefined && (
+            <span class="arbre__compte">
+              <span class="visuellement-cache">, </span>
+              {noeud.compte}
+              <span class="visuellement-cache"> {noeud.compte > 1 ? 'fiches' : 'fiche'}</span>
+            </span>
+          )}
+        </a>
+      ) : (
+        <span class="arbre__libelle">{noeud.libelle}</span>
+      )
+    }
+  </span>
+  {
+    branche && (
+      <details class="arbre__repli" open>
+        <summary>
+          <span class="visuellement-cache">Sous-pages : {noeud.libelle}</span>
+        </summary>
+        <ul class="arbre__enfants">
+          {noeud.enfants.map((enfant) => (
+            <Astro.self noeud={enfant} />
+          ))}
+        </ul>
+      </details>
+    )
+  }
+</li>
