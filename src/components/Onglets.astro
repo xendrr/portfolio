@@ -48,228 +48,340 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
 
   const SEUIL = 6; // px de mouvement avant que le glissé démarre
   const BORD = 40; // px du bord de la barre à partir desquels elle défile toute seule
-  const CALAGE = 250; // ms avant la navigation, après un glissé
+  const CALAGE = 250; // ms entre le relâchement d'un glissé et la navigation
   const DUREE = 380; // ms : glissement de la pilule
-  const COURBE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-  const DELAI_TEXTE = 150; // ms : le texte de l'onglet d'arrivée fonce quand la pilule le rejoint
+  const TOLERANCE = 0.5; // px : écart admis entre la pilule et l'onglet actif
 
-  type Etat = {
-    liste: HTMLElement;
-    pilule: HTMLElement;
-    liens: HTMLAnchorElement[];
-    actif: HTMLAnchorElement;
-    depart: number; // x du pointeur dans le contenu de la liste, au départ
-    decalage: number; // distance entre le pointeur et le bord gauche de la pilule
-    pointeur: number;
-    clientX: number;
-    id: number;
-    glisse: boolean;
-    survol: HTMLAnchorElement;
-    boucle: number;
-  };
-
-  let etat: Etat | null = null;
   const reduit = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Courbe cubic-bezier(x1, y1, x2, y2), comme en CSS : progression du temps → progression du trajet. */
+  function bezier(x1: number, y1: number, x2: number, y2: number) {
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    const fx = (t: number) => ((ax * t + bx) * t + cx) * t;
+    const fy = (t: number) => ((ay * t + by) * t + cy) * t;
+    const dfx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x: number) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const e = fx(t) - x;
+        if (Math.abs(e) < 1e-6) return fy(t);
+        const d = dfx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+        if (t < 0 || t > 1) break;
+      }
+      let bas = 0;
+      let haut = 1;
+      t = x;
+      while (haut - bas > 1e-6) {
+        if (fx(t) < x) bas = t;
+        else haut = t;
+        t = (bas + haut) / 2;
+      }
+      return fy(t);
+    };
+  }
+  const courbe = bezier(0.32, 0.72, 0, 1);
+
+  /*
+   * Pilule de l'onglet actif. Une seule source de vérité :
+   * - `pos` : position affichée { x, largeur } en px, dans le repère du contenu de la liste
+   *   (indépendant de son défilement horizontal) ;
+   * - `cible` : index de l'onglet visé.
+   * Une seule animation à la fois (requestAnimationFrame) : elle part toujours de `pos`, et
+   * re-mesure l'onglet visé à chaque image. La barre est persistante (transition:persist) :
+   * l'animation, menée par script, continue pendant l'échange de page.
+   */
+  type Boite = { x: number; largeur: number };
+  type Mesure = Boite & { y: number; hauteur: number };
+
+  let pos: Boite | null = null;
+  let pilulePosee: HTMLElement | null = null; // élément sur lequel `pos` a été appliqué
+  let cible = -1;
+  let raf = 0;
+  let etat: Etat | null = null; // glissé en cours (voir plus bas)
 
   function elements() {
     const liste = document.querySelector<HTMLElement>('.onglets ul');
     const pilule = liste?.querySelector<HTMLElement>('.onglets__pilule');
     const liens = liste ? Array.from(liste.querySelectorAll<HTMLAnchorElement>('a')) : [];
-    const actif = liens.find((l) => l.classList.contains('courant')) ?? liens.find((l) => l.getAttribute('aria-current') === 'page');
-    return { liste, pilule, liens, actif };
+    return liste && pilule && liens.length ? { liste, pilule, liens } : null;
   }
 
-  function poser(pilule: HTMLElement, gauche: number, largeur: number, echelle = 1) {
-    pilule.style.width = largeur + 'px';
-    pilule.style.transform = 'translateX(' + gauche + 'px)' + (echelle !== 1 ? ' scale(' + echelle + ')' : '');
-  }
-
-  /*
-   * Glissement de la pilule : animation Web Animations (transform + largeur), pas une
-   * transition CSS. La barre est persistante (transition:persist) : Astro la détache puis
-   * la remet dans la page au changement de contenu, ce qui annule les transitions CSS en
-   * cours (la pilule sautait alors à sa place). Une animation lancée par script, elle,
-   * continue de courir. Le style final est posé tout de suite : l'animation ne fait que
-   * le rejoindre depuis la position visible au moment du clic.
-   */
-  let glissement: Animation | null = null;
-
-  function deplacer(pilule: HTMLElement, lien: HTMLElement, instantane = false) {
-    const cible = lien.offsetLeft + '|' + lien.offsetWidth + '|' + lien.offsetTop + '|' + lien.offsetHeight;
-    if (!instantane && pilule.dataset.cible === cible) return; // déjà arrivée, ou en route
-    const vu = getComputedStyle(pilule);
-    const depart = { transform: vu.transform, width: vu.width };
-    glissement?.cancel();
-    glissement = null;
-    pilule.dataset.cible = cible;
-    pilule.style.top = lien.offsetTop + 'px';
-    pilule.style.height = lien.offsetHeight + 'px';
-    poser(pilule, lien.offsetLeft, lien.offsetWidth);
-    if (instantane || reduit() || !pilule.isConnected) return;
-    const anim = pilule.animate(
-      [
-        { transform: depart.transform, width: depart.width },
-        { transform: 'translateX(' + lien.offsetLeft + 'px)', width: lien.offsetWidth + 'px' },
-      ],
-      { duration: DUREE, easing: COURBE }
-    );
-    glissement = anim;
-    anim.onfinish = anim.oncancel = () => {
-      if (glissement === anim) glissement = null;
-    };
-  }
-
-  /** Place la pilule sous l'onglet actif. Sans animation au premier affichage et au redimensionnement ; après une navigation, ne fait que confirmer la position (rien si elle y est déjà). */
-  function placer(instantane = false) {
-    if (etat) return;
-    const { liste, pilule, actif } = elements();
-    if (!liste || !pilule) return;
-    const nav = liste.closest<HTMLElement>('.onglets');
-    if (!actif) {
-      nav?.removeAttribute('data-pilule');
-      return;
-    }
-    deplacer(pilule, actif, instantane || !nav?.hasAttribute('data-pilule'));
-    nav?.setAttribute('data-pilule', '');
-  }
-
-  /** Onglet affiché comme actif (texte foncé sur la pilule). */
-  function marquer(lien: HTMLAnchorElement, liens: HTMLAnchorElement[]) {
-    for (const l of liens) l.classList.toggle('courant', l === lien);
-  }
-
-  /** Onglet d'arrivée : l'ancien redevient clair tout de suite, le nouveau fonce quand la pilule le rejoint. */
-  let arrivee: { lien: HTMLAnchorElement; minuteur: number } | null = null;
-
-  function annoncer(lien: HTMLAnchorElement, liens: HTMLAnchorElement[]) {
-    if (arrivee?.lien === lien) return;
-    if (arrivee) clearTimeout(arrivee.minuteur);
-    arrivee = null;
-    if (reduit() || lien.classList.contains('courant')) {
-      marquer(lien, liens);
-      return;
-    }
-    for (const l of liens) l.classList.remove('courant');
-    const a = {
-      lien,
-      minuteur: window.setTimeout(() => {
-        if (arrivee !== a) return;
-        arrivee = null;
-        marquer(lien, liens);
-      }, DELAI_TEXTE),
-    };
-    arrivee = a;
-  }
+  const normaliser = (chemin: string) => chemin.replace(/\/$/, '') || '/';
 
   function enPage(href: string, chemin: string) {
     return href === '/' ? chemin === '/' : chemin === href || chemin.startsWith(href + '/');
   }
 
-  /** Après l'échange de page (ou un retour dans l'historique) : aria-current juste, position confirmée sans relancer d'animation. */
-  function aligner() {
-    const { liens } = elements();
-    const chemin = location.pathname.replace(/\/$/, '') || '/';
-    const lien = liens.find((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
-    for (const l of liens) {
-      if (l === lien) l.setAttribute('aria-current', 'page');
-      else l.removeAttribute('aria-current');
-    }
-    if (lien && arrivee?.lien !== lien) annoncer(lien, liens);
-    placer();
+  /** Index de l'onglet qui correspond à un chemin (-1 : page hors onglets). */
+  function indexDe(chemin: string, liens: HTMLAnchorElement[]) {
+    const c = normaliser(chemin);
+    return liens.findIndex((l) => enPage(normaliser(new URL(l.href).pathname), c));
   }
 
-  /** Dès que la navigation démarre (clic, balayage) : la pilule file vers l'onglet de destination. */
-  function aller(vers: URL) {
-    if (etat) return;
-    const { liste, pilule, liens } = elements();
-    if (!liste || !pilule) return;
-    const chemin = vers.pathname.replace(/\/$/, '') || '/';
-    const lien = liens.find((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
+  /** Boîte d'un onglet dans le repère du contenu de la liste. */
+  function mesurer(liste: HTMLElement, lien: HTMLElement): Mesure {
+    const r = lien.getBoundingClientRect();
+    const l = liste.getBoundingClientRect();
+    return {
+      x: r.left - l.left - liste.clientLeft + liste.scrollLeft,
+      largeur: r.width,
+      y: r.top - l.top - liste.clientTop + liste.scrollTop,
+      hauteur: r.height,
+    };
+  }
+
+  function appliquer(pilule: HTMLElement, b: Boite, m: Mesure) {
+    pos = { x: b.x, largeur: b.largeur };
+    pilulePosee = pilule;
+    pilule.style.top = m.y + 'px';
+    pilule.style.height = m.hauteur + 'px';
+    pilule.style.width = b.largeur + 'px';
+    pilule.style.transform = 'translate3d(' + b.x + 'px, 0, 0)';
+  }
+
+  function arreter() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  const visible = (liste: HTMLElement) => !!liste.closest('.onglets')?.hasAttribute('data-pilule');
+
+  /** Pose la pilule sur l'onglet visé, sans animation (ou la masque hors des onglets). */
+  function caler() {
+    arreter();
+    const els = elements();
+    if (!els) return;
+    const nav = els.liste.closest('.onglets');
+    const lien = els.liens[cible];
     if (!lien) {
-      delete document.documentElement.dataset.sens;
+      pos = null;
+      nav?.removeAttribute('data-pilule');
       return;
     }
-    const courant = liens.findIndex((l) => l.classList.contains('courant') || l === arrivee?.lien);
-    const cible = liens.indexOf(lien);
-    if (cible === courant) delete document.documentElement.dataset.sens;
-    else document.documentElement.dataset.sens = cible > courant ? 'avant' : 'arriere';
-    deplacer(pilule, lien);
-    annoncer(lien, liens);
+    const m = mesurer(els.liste, lien);
+    if (!m.largeur) return; // barre pas encore affichée
+    appliquer(els.pilule, m, m);
+    nav?.setAttribute('data-pilule', '');
+  }
+
+  /** La pilule couvre-t-elle exactement l'onglet visé ? */
+  function couvre() {
+    const els = elements();
+    const lien = els?.liens[cible];
+    if (!els || !lien || !pos || pilulePosee !== els.pilule || !visible(els.liste)) return false;
+    const m = mesurer(els.liste, lien);
+    return Math.abs(m.x - pos.x) <= TOLERANCE && Math.abs(m.largeur - pos.largeur) <= TOLERANCE;
+  }
+
+  /** Fin d'animation ou de glissé : la pilule doit couvrir l'onglet actif, sinon on la recale. */
+  function verifier() {
+    if (!couvre()) caler();
+  }
+
+  function animer() {
+    arreter();
+    if (!pos) return caler();
+    const de = { ...pos };
+    const t0 = performance.now();
+    const pas = (t: number) => {
+      const els = elements();
+      const lien = els?.liens[cible];
+      if (!els || !lien) {
+        raf = 0;
+        caler();
+        return;
+      }
+      const p = Math.min(1, Math.max(0, (t - t0) / DUREE));
+      const m = mesurer(els.liste, lien); // re-mesurée à chaque image
+      if (m.largeur) {
+        const k = courbe(p);
+        appliquer(els.pilule, { x: de.x + (m.x - de.x) * k, largeur: de.largeur + (m.largeur - de.largeur) * k }, m);
+      }
+      if (p < 1) raf = requestAnimationFrame(pas);
+      else {
+        raf = 0;
+        verifier();
+      }
+    };
+    raf = requestAnimationFrame(pas);
+  }
+
+  /** Vise un onglet : animation depuis la position actuelle, ou pose directe si la pilule n'est pas encore affichée. */
+  function viser(index: number) {
+    if (index === cible && raf) return; // déjà en route vers cet onglet : rien
+    cible = index;
+    if (etat?.glisse) return; // le glissé garde la main ; le relâchement décidera
+    const els = elements();
+    if (!els) return;
+    if (index < 0 || reduit() || !pos || pilulePosee !== els.pilule || !visible(els.liste)) return caler();
+    if (!raf && couvre()) return; // déjà en place
+    animer();
+  }
+
+  /** Onglet affiché comme actif (texte clair sur la pilule). */
+  function marquer(index: number, liens: HTMLAnchorElement[]) {
+    liens.forEach((l, i) => l.classList.toggle('courant', i === index));
+  }
+
+  /** Dès que la navigation démarre (clic, balayage, glissé, historique) : sens de l'animation et nouvelle cible. */
+  function aller(ev: Event) {
+    const { from, to } = ev as unknown as { from: URL; to: URL };
+    const els = elements();
+    if (!els) return;
+    const i = indexDe(from.pathname, els.liens);
+    const j = indexDe(to.pathname, els.liens);
+    const racine = document.documentElement;
+    if (i < 0 || j < 0 || i === j) delete racine.dataset.sens;
+    else racine.dataset.sens = j > i ? 'avant' : 'arriere';
+    if (j < 0) return;
+    marquer(j, els.liens);
+    viser(j);
+  }
+
+  /** Après l'échange de page (et au chargement) : la cible vient de l'URL réelle. */
+  function aligner() {
+    const els = elements();
+    if (!els) return;
+    const i = indexDe(location.pathname, els.liens);
+    els.liens.forEach((l, k) => {
+      if (k === i) l.setAttribute('aria-current', 'page');
+      else l.removeAttribute('aria-current');
+    });
+    marquer(i, els.liens);
+    viser(i);
   }
 
   function montrerOngletActif() {
-    const { liste, actif } = elements();
-    if (!liste || !actif) return;
-    const trop = actif.offsetLeft + actif.offsetWidth - (liste.scrollLeft + liste.clientWidth);
+    const els = elements();
+    const lien = els?.liens[cible];
+    if (!els || !lien) return;
+    const { liste } = els;
+    const m = mesurer(liste, lien);
+    const trop = m.x + m.largeur - (liste.scrollLeft + liste.clientWidth);
     if (trop > 0) liste.scrollLeft += trop + 16;
-    else if (actif.offsetLeft < liste.scrollLeft) liste.scrollLeft = Math.max(0, actif.offsetLeft - 16);
+    else if (m.x < liste.scrollLeft) liste.scrollLeft = Math.max(0, m.x - 16);
   }
 
   function lierEtMettreAJour() {
-    placer();
+    aligner();
     montrerOngletActif();
   }
 
-  function contenuX(e: Etat, clientX: number) {
-    return clientX - e.liste.getBoundingClientRect().left + e.liste.scrollLeft;
+  /** Redimensionnement, polices chargées : recalage instantané. */
+  function recaler() {
+    if (!etat?.glisse) caler();
   }
 
-  function plusProche(e: Etat, centre: number) {
-    let meilleur = e.liens[0];
-    let ecart = Infinity;
-    for (const l of e.liens) {
-      const d = Math.abs(l.offsetLeft + l.offsetWidth / 2 - centre);
-      if (d < ecart) {
-        ecart = d;
-        meilleur = l;
-      }
-    }
-    return meilleur;
-  }
+  // --- Glissé de la pilule (souris et doigt) ---
 
+  type Etat = {
+    liste: HTMLElement;
+    pilule: HTMLElement;
+    liens: HTMLAnchorElement[];
+    id: number;
+    depart: number; // clientX au départ
+    departContenu: number; // x du pointeur dans le contenu de la liste, au départ
+    decalage: number; // distance entre le pointeur et le centre de la pilule
+    clientX: number;
+    glisse: boolean;
+    survol: number;
+    boucle: number;
+  };
+
+  const contenuX = (liste: HTMLElement, clientX: number) => clientX - liste.getBoundingClientRect().left - liste.clientLeft + liste.scrollLeft;
+
+  /**
+   * La pilule suit le pointeur. Son centre est borné entre le centre du premier et celui du
+   * dernier onglet ; sa largeur passe de celle d'un onglet à celle du suivant selon la
+   * position du centre entre les deux. L'onglet le plus proche est mis en évidence.
+   */
   function suivre(e: Etat) {
-    const premier = e.liens[0];
-    const dernier = e.liens[e.liens.length - 1];
-    const largeur = e.survol.offsetWidth;
-    const min = premier.offsetLeft;
-    const max = dernier.offsetLeft + dernier.offsetWidth - largeur;
-    const gauche = Math.min(Math.max(contenuX(e, e.clientX) - e.decalage, min), max);
-    poser(e.pilule, gauche, largeur, 1.04);
-    const voisin = plusProche(e, gauche + largeur / 2);
-    if (voisin !== e.survol) {
-      e.survol.classList.remove('survol');
-      e.survol = voisin;
-      voisin.classList.add('survol');
+    const mesures = e.liens.map((l) => mesurer(e.liste, l));
+    const centres = mesures.map((m) => m.x + m.largeur / 2);
+    const n = mesures.length;
+    const centre = Math.min(Math.max(contenuX(e.liste, e.clientX) - e.decalage, centres[0]), centres[n - 1]);
+    let i = 0;
+    while (i < n - 2 && centre > centres[i + 1]) i++;
+    const ecart = n > 1 ? centres[i + 1] - centres[i] : 0;
+    const f = ecart > 0 ? Math.min(1, Math.max(0, (centre - centres[i]) / ecart)) : 0;
+    const largeur = n > 1 ? mesures[i].largeur + (mesures[i + 1].largeur - mesures[i].largeur) * f : mesures[0].largeur;
+    const proche = n > 1 && f >= 0.5 ? i + 1 : i;
+    appliquer(e.pilule, { x: centre - largeur / 2, largeur }, mesures[proche]);
+    if (proche !== e.survol) {
+      e.liens[e.survol]?.classList.remove('survol');
+      e.survol = proche;
+      e.liens[proche].classList.add('survol');
     }
   }
 
-  function defilerAuBord(e: Etat) {
+  /** À chaque image du glissé : défilement de la barre près des bords, puis position de la pilule. */
+  function boucler(e: Etat) {
     const r = e.liste.getBoundingClientRect();
     let pas = 0;
     if (e.clientX < r.left + BORD) pas = -Math.min(12, (r.left + BORD - e.clientX) / 4 + 2);
     else if (e.clientX > r.right - BORD) pas = Math.min(12, (e.clientX - (r.right - BORD)) / 4 + 2);
-    if (pas) {
-      e.liste.scrollLeft += pas;
-      suivre(e);
-    }
-    e.boucle = requestAnimationFrame(() => defilerAuBord(e));
+    if (pas) e.liste.scrollLeft += pas;
+    suivre(e);
+    e.boucle = requestAnimationFrame(() => boucler(e));
   }
 
   function nettoyer(e: Etat) {
     cancelAnimationFrame(e.boucle);
     e.liste.classList.remove('glisse');
-    e.pilule.dataset.etat = '';
     e.liens.forEach((l) => l.classList.remove('survol'));
     if (e.liste.hasPointerCapture?.(e.id)) e.liste.releasePointerCapture(e.id);
   }
 
+  function debut(ev: PointerEvent) {
+    if (etat || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    const lien = (ev.target as Element | null)?.closest?.<HTMLAnchorElement>('.onglets a.courant');
+    const els = elements();
+    if (!lien || !els || !pos || !visible(els.liste)) return;
+    // Souris : pas de glisser-déposer natif du lien ni de sélection de texte.
+    if (ev.pointerType === 'mouse') ev.preventDefault();
+    etat = {
+      ...els,
+      id: ev.pointerId,
+      depart: ev.clientX,
+      departContenu: contenuX(els.liste, ev.clientX),
+      decalage: 0,
+      clientX: ev.clientX,
+      glisse: false,
+      survol: els.liens.indexOf(lien),
+      boucle: 0,
+    };
+  }
+
+  function deplacement(ev: PointerEvent) {
+    const e = etat;
+    if (!e || ev.pointerId !== e.id) return;
+    e.clientX = ev.clientX;
+    if (!e.glisse) {
+      if (Math.abs(ev.clientX - e.depart) < SEUIL || !pos) return;
+      e.glisse = true;
+      arreter(); // la pilule part de là où elle est, animation en cours comprise
+      e.decalage = e.departContenu - (pos.x + pos.largeur / 2);
+      e.liste.setPointerCapture(e.id);
+      e.liste.classList.add('glisse');
+      e.liens[e.survol]?.classList.add('survol');
+      boucler(e);
+    }
+    ev.preventDefault();
+  }
+
   function relacher(annule: boolean) {
     const e = etat;
-    if (!e) return;
-    if (!e.glisse) {
-      etat = null;
-      return;
-    }
+    etat = null;
+    if (!e || !e.glisse) return;
     // Le clic qui suit un glissé ne doit pas ouvrir une page à son tour.
     const avaler = (ev: Event) => {
       ev.preventDefault();
@@ -278,65 +390,15 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     document.addEventListener('click', avaler, { capture: true, once: true });
     setTimeout(() => document.removeEventListener('click', avaler, true), 100);
 
-    const cible = annule ? e.actif : e.survol;
     nettoyer(e);
-    deplacer(e.pilule, cible);
-    annoncer(cible, e.liens);
-    const attente = reduit() ? 0 : CALAGE;
-    setTimeout(() => {
-      etat = null;
-      if (cible !== e.actif) navigate(cible.href);
-    }, attente);
-  }
-
-  function debut(ev: PointerEvent) {
-    if (etat || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    const cible = ev.target as Element | null;
-    const lien = cible?.closest?.<HTMLAnchorElement>('.onglets a.courant');
-    if (!lien) return;
-    const { liste, pilule, liens, actif } = elements();
-    if (!liste || !pilule || !actif || actif !== lien || !liste.closest('.onglets')?.hasAttribute('data-pilule')) return;
-    // Souris : pas de glisser-déposer natif du lien ni de sélection de texte.
-    if (ev.pointerType === 'mouse') ev.preventDefault();
-    const x = clientToContent(liste, ev.clientX);
-    etat = {
-      liste,
-      pilule,
-      liens,
-      actif,
-      depart: ev.clientX,
-      decalage: x - actif.offsetLeft,
-      pointeur: x,
-      clientX: ev.clientX,
-      id: ev.pointerId,
-      glisse: false,
-      survol: actif,
-      boucle: 0,
-    };
-  }
-
-  function clientToContent(liste: HTMLElement, clientX: number) {
-    return clientX - liste.getBoundingClientRect().left + liste.scrollLeft;
-  }
-
-  function deplacement(ev: PointerEvent) {
-    const e = etat;
-    if (!e || ev.pointerId !== e.id) return;
-    e.clientX = ev.clientX;
-    if (!e.glisse) {
-      if (Math.abs(ev.clientX - e.depart) < SEUIL) return;
-      e.glisse = true;
-      e.liste.setPointerCapture(e.id);
-      e.liste.classList.add('glisse');
-      glissement?.cancel();
-      glissement = null;
-      e.pilule.dataset.cible = '';
-      e.pilule.dataset.etat = 'glisse';
-      e.actif.classList.add('survol');
-      e.boucle = requestAnimationFrame(() => defilerAuBord(e));
+    const actuel = indexDe(location.pathname, e.liens);
+    const index = annule || e.survol < 0 ? actuel : e.survol;
+    marquer(index, e.liens);
+    viser(index);
+    if (index >= 0 && index !== actuel) {
+      const href = e.liens[index].href;
+      setTimeout(() => navigate(href), reduit() ? 0 : CALAGE);
     }
-    ev.preventDefault();
-    suivre(e);
   }
 
   // --- Position de défilement conservée d'un onglet à l'autre (mobile) ---
@@ -345,8 +407,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   let memo: { y: number; collee: boolean } | null = null;
 
   function estOnglet(vers: URL) {
-    const chemin = vers.pathname.replace(/\/$/, '') || '/';
-    return elements().liens.some((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
+    return indexDe(vers.pathname, elements()?.liens ?? []) >= 0;
   }
 
   function memoriser(ev: Event) {
@@ -408,11 +469,11 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     return false;
   }
 
+  /** Onglet voisin de l'onglet visé (celui de la navigation en cours, s'il y en a une). */
   function voisinDe(dx: number) {
-    const { liens } = elements();
-    const i = liens.findIndex((l) => l.classList.contains('courant') || l === arrivee?.lien);
-    const j = i + (dx < 0 ? 1 : -1);
-    return i >= 0 && j >= 0 && j < liens.length ? liens[j] : null;
+    const liens = elements()?.liens ?? [];
+    const j = cible + (dx < 0 ? 1 : -1);
+    return cible >= 0 && j >= 0 && j < liens.length ? liens[j] : null;
   }
 
   function toucheDebut(ev: TouchEvent) {
@@ -486,7 +547,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     if (b?.horizontal) rendre(b.main);
   }
 
-  // Écouteurs posés une seule fois, sur le document : la barre est recréée à chaque page.
+  // Écouteurs posés une seule fois, sur le document : la barre est persistante.
   const drapeaux = window as unknown as { __onglets?: boolean };
   if (!drapeaux.__onglets) {
     drapeaux.__onglets = true;
@@ -496,7 +557,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     });
     document.addEventListener('astro:before-preparation', (ev) => {
       memoriser(ev);
-      aller((ev as unknown as { to: URL }).to);
+      aller(ev);
     });
     document.addEventListener('touchstart', toucheDebut, { passive: true });
     document.addEventListener('touchmove', toucheMouvement, { passive: true });
@@ -507,15 +568,13 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     document.addEventListener('pointerup', () => relacher(false));
     document.addEventListener('pointercancel', () => relacher(true));
     document.addEventListener('astro:page-load', lierEtMettreAJour);
-    // Après l'échange du document, avant la capture de la nouvelle vue : la pilule
-    // est déjà sous le nouvel onglet, la transition la fait glisser jusqu'à lui.
     document.addEventListener('astro:after-swap', apresEchange);
     document.addEventListener('astro:page-load', finDePage);
     window.addEventListener('resize', () => {
-      placer(true);
+      recaler();
       colle();
     });
-    document.fonts?.ready.then(() => placer(true));
+    document.fonts?.ready.then(recaler);
   }
   lierEtMettreAJour();
 </script>

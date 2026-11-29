@@ -325,21 +325,15 @@
   border-radius: var(--rayon-pilule);
   background: var(--encre);
   pointer-events: none;
-  transform-origin: center;
-}
-
-/*
- * Aucune transition CSS ici : le glissement (380 ms, cubic-bezier(.32, .72, 0, 1)) est une
- * animation lancée par Onglets.astro, qui survit au détachement de la barre persistante au
- * changement de page. Pendant un glissé au doigt, la pilule suit le pointeur.
- */
-.onglets__pilule {
   will-change: transform, width;
 }
 
-.onglets__pilule[data-etat='glisse'] {
-  transition: width 120ms ease;
-}
+/*
+ * Aucune transition CSS ni mise à l'échelle sur la pilule : position (translate3d) et largeur
+ * sont posées en px à chaque image par Onglets.astro (animation requestAnimationFrame de
+ * 380 ms, cubic-bezier(.32, .72, 0, 1), qui survit à l'échange de page de la barre
+ * persistante). Pendant un glissé, la pilule suit le pointeur.
+ */
 
 .onglets:not([data-pilule]) .onglets__pilule {
   display: none;
