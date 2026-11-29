@@ -1,33 +1,23 @@
 ---
-// Liens internes uniquement : l'e-mail, GitHub et LinkedIn ne figurent que
-// sur /contact (CLAUDE.md §4).
+// Liens internes uniquement : l'e-mail et LinkedIn ne figurent que sur /contact.
 const liens = [
-  { href: '/projets', label: 'Projets' },
   { href: '/documentation', label: 'Documentation' },
   { href: '/veille', label: 'Veille' },
   { href: '/projet-professionnel', label: 'Projet professionnel' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/mentions-legales', label: 'Mentions légales' },
 ];
-
-const annee = new Date().getFullYear();
 ---
 
 <footer class="pied">
-  <div class="conteneur">
-    <nav class="pied__nav" aria-label="Navigation secondaire">
-      <ul>
-        {
-          liens.map((lien) => (
-            <li>
-              <a href={lien.href}>{lien.label}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <div class="pied__bas">
-      <p>© {annee} Alexandre Bahar · BTS SIO option SISR</p>
-      <a class="pied__legal" href="/mentions-legales">Mentions légales</a>
-    </div>
-  </div>
+  <nav aria-label="Navigation secondaire">
+    <ul>
+      {
+        liens.map((lien) => (
+          <li>
+            <a href={lien.href}>{lien.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </footer>

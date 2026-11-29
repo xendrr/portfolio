@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { tailleFichier } from '../lib/fichiers';
-import { estACompleter } from '../lib/libelles';
 
 const realisations = await getCollection('realisations', ({ data }) => !data.draft);
 
@@ -26,31 +25,25 @@ const procedures = (await getCollection('documentation'))
 >
   <header class="tete">
     <h1>Documentation</h1>
-    <p class="tete__intro">
-      Les procédures que j'ai rédigées pendant mes TP et projets, pas à pas et avec les captures de chaque
-      étape. Chaque procédure est liée à sa fiche de réalisation.
-    </p>
   </header>
 
   {
     procedures.length === 0 ? (
       <p class="vide">Aucune procédure publiée pour le moment.</p>
     ) : (
-      <ul class="docs">
+      <ul class="liste">
         {procedures.map((p) => (
-          <li class="docs__ligne">
-            <h2 class="docs__titre">{p.titre}</h2>
-            <p>{p.description}</p>
-            <p class="docs__meta">
-              {!estACompleter(p.date) && <span>{p.date}</span>}
-              <span>
-                Fiche : <a href={`/realisations/${p.fiche.id}`}>{p.fiche.data.libelle ?? p.fiche.data.title}</a>
-              </span>
-            </p>
-            <p>
-              <a class="bouton" href={`/docs/${p.fichier}`} download>
-                Télécharger le PDF <span class="bouton__detail">{p.taille}</span>
-                <span class="visuellement-cache"> : {p.titre}</span>
+          <li class="liste__element">
+            <div class="liste__haut">
+              <h2 class="tuile__titre">{p.titre}</h2>
+              <span class="liste__sec">{p.taille}</span>
+            </div>
+            <p class="liste__actions">
+              <a class="bouton bouton--petit" href={`/docs/${p.fichier}`} download>
+                Télécharger<span class="visuellement-cache"> : {p.titre}</span>
+              </a>
+              <a class="bouton bouton--petit bouton--discret" href={`/realisations/${p.fiche.id}`}>
+                Voir la fiche<span class="visuellement-cache"> : {p.fiche.data.title}</span>
               </a>
             </p>
           </li>

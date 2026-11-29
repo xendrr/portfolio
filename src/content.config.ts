@@ -7,21 +7,18 @@ const realisations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/realisations' }),
   schema: z.object({
     title: z.string(),
-    date: z.date(),
-    periode: z.string(),
     type: z.enum(['tp', 'projet', 'stage', 'perso']),
     statut: z.enum(['termine', 'en-cours']),
+    date: z.date(),
+    periode: z.string(),
+    // Sert au tableau de couverture E5 de /competences.
     competences: z.array(competence),
     technologies: z.array(z.string()),
-    resume: z.string(),
-    // Nom court affiché dans l'arborescence de l'accueil (sinon le titre).
-    libelle: z.string().optional(),
-    // Slug du projet qui regroupe cette réalisation (vérifié par src/lib/arborescence.ts).
+    // PDF de la procédure, par exemple "/docs/vpn-wireguard.pdf" (dans public/docs/).
+    pdf: z.string().regex(/^\/docs\/[a-z0-9-]+\.pdf$/).optional(),
+    // Slug du projet qui regroupe cette réalisation, et son nom sous ce projet.
     parent: z.string().optional(),
-    // Nom affiché sous le projet parent (sinon le libellé).
     service: z.string().optional(),
-    // Procédure complète dans public/docs/.
-    pdf: z.string().regex(/^[a-z0-9-]+\.pdf$/).optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -39,48 +36,28 @@ const veille = defineCollection({
   }),
 });
 
-const galerie = defineCollection({
-  loader: file('src/content/galerie.yaml'),
-  schema: ({ image }) =>
-    z.object({
-      image: image(),
-      alt: z.string(),
-      legende: z.string().optional(),
-      date: z.date(),
-      categorie: z.enum(['stage', 'lab', 'materiel']),
-      realisation: z.string().optional(),
-      draft: z.boolean().default(false),
-    }),
-});
-
-const stage = defineCollection({
-  loader: glob({ pattern: 'stage.md', base: './src/content' }),
+const stages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/stages' }),
   schema: z.object({
     entreprise: z.string(),
     ville: z.string(),
     periode: z.string(),
-    tuteur: z.string(),
-    service: z.string(),
+    poste: z.string(),
+    pdf: z.string().regex(/^\/docs\/[a-z0-9-]+\.pdf$/).optional(),
+    draft: z.boolean().default(false),
   }),
 });
 
 const competences = defineCollection({
   loader: file('src/data/competences.yaml'),
-  // Deux formes : une catégorie technique a un niveau chiffré et des details,
-  // une langue a un niveau en toutes lettres (« Natif », « C1–C2 »).
-  schema: z.discriminatedUnion('groupe', [
-    z.object({
-      groupe: z.literal('competence'),
-      categorie: z.string(),
-      niveau: z.number().int().min(0).max(100),
-      details: z.array(z.string()).default([]),
-    }),
-    z.object({
-      groupe: z.literal('langue'),
-      categorie: z.string(),
-      niveau: z.string(),
-    }),
-  ]),
+  // Toutes les entrées ont une barre en pourcentage ; une langue ajoute une mention.
+  schema: z.object({
+    groupe: z.enum(['competence', 'langue']),
+    categorie: z.string(),
+    niveau: z.number().int().min(0).max(100),
+    mention: z.string().optional(),
+    details: z.array(z.string()).default([]),
+  }),
 });
 
 const certifications = defineCollection({
@@ -92,6 +69,16 @@ const certifications = defineCollection({
     date: z.string().default(''),
     description: z.string().default(''),
     verification: z.string().default(''),
+  }),
+});
+
+const profil = defineCollection({
+  loader: file('src/data/profil.yaml'),
+  schema: z.object({
+    ville: z.string(),
+    latitude: z.number(),
+    longitude: z.number(),
+    fuseau: z.string(),
   }),
 });
 
@@ -111,9 +98,9 @@ const documentation = defineCollection({
 export const collections = {
   realisations,
   veille,
-  galerie,
   competences,
-  stage,
+  stages,
   certifications,
   documentation,
+  profil,
 };

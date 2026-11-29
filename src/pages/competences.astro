@@ -19,8 +19,8 @@ const nonCouvertes = parCompetence.filter((c) => c.nombre === 0).map((c) => c.co
 
 // L'ordre d'affichage suit le numéro en tête de clé dans competences.yaml.
 const entrees = (await getCollection('competences')).sort((a, b) => a.id.localeCompare(b.id));
-const domaines = entrees.flatMap((e) => (e.data.groupe === 'competence' ? [e.data] : []));
-const langues = entrees.flatMap((e) => (e.data.groupe === 'langue' ? [e.data] : []));
+const domaines = entrees.filter((e) => e.data.groupe === 'competence').map((e) => e.data);
+const langues = entrees.filter((e) => e.data.groupe === 'langue').map((e) => e.data);
 ---
 
 <Layout
@@ -29,44 +29,35 @@ const langues = entrees.flatMap((e) => (e.data.groupe === 'langue' ? [e.data] : 
 >
   <header class="tete">
     <h1>Compétences</h1>
-    <p class="tete__intro">
-      Ce que je sais faire par domaine, les langues que je parle, et la couverture des six compétences du
-      bloc 1 par mes réalisations.
-    </p>
   </header>
 
-  <section class="section" aria-labelledby="titre-domaines">
-    <h2 id="titre-domaines">Ce que je maîtrise</h2>
-    <ul class="domaines">
+  <section aria-labelledby="titre-domaines">
+    <h2 id="titre-domaines" class="visuellement-cache">Compétences techniques</h2>
+    <ul class="barres">
       {
         domaines.map((d) => {
-          const niveauConnu = d.niveau !== NIVEAU_PROVISOIRE;
-          const ligne = (
+          const haut = (
             <>
-              <span class="domaines__nom">{d.categorie}</span>
-              {niveauConnu && (
-                <>
-                  <span class="domaines__jauge" aria-hidden="true">
-                    <span style={`inline-size: ${d.niveau}%`} />
-                  </span>
-                  <span class="domaines__valeur">{d.niveau} %</span>
-                </>
-              )}
+              <span class="barre-ligne__nom">{d.categorie}</span>
+              <span class="barre-ligne__valeur">{d.niveau} %</span>
+              <span class="barre" aria-hidden="true">
+                <span style={`inline-size: ${d.niveau}%`} />
+              </span>
             </>
           );
           return (
-            <li>
+            <li class="barre-ligne">
               {d.details.length > 0 ? (
-                <details class="domaines__repli">
-                  <summary class="domaines__ligne">{ligne}</summary>
-                  <ul class="domaines__details">
+                <details>
+                  <summary class="barre-ligne__haut">{haut}</summary>
+                  <ul class="barre-ligne__details">
                     {d.details.map((detail) => (
                       <li>{detail}</li>
                     ))}
                   </ul>
                 </details>
               ) : (
-                <div class="domaines__ligne">{ligne}</div>
+                <div class="barre-ligne__haut">{haut}</div>
               )}
             </li>
           );
@@ -77,22 +68,30 @@ const langues = entrees.flatMap((e) => (e.data.groupe === 'langue' ? [e.data] : 
 
   <section class="section" aria-labelledby="titre-langues">
     <h2 id="titre-langues">Langues</h2>
-    <ul class="langues">
+    <ul class="barres">
       {
         langues.map((l) => (
-          <li>
-            <span class="langues__nom">{l.categorie}</span> : {l.niveau}
+          <li class="barre-ligne">
+            <div class="barre-ligne__haut">
+              <span class="barre-ligne__nom">{l.categorie}</span>
+              <span class="barre-ligne__valeur">
+                {l.niveau} %{l.mention && <> · {l.mention}</>}
+              </span>
+              <span class="barre" aria-hidden="true">
+                <span style={`inline-size: ${l.niveau}%`} />
+              </span>
+            </div>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="titre-couverture">
+  <section class="section" aria-label="Couverture du bloc 1">
     <h2 id="titre-couverture">Couverture du bloc 1</h2>
 
     <details class="couverture">
-      <summary class="bouton">Tableau de couverture C1–C6</summary>
+      <summary>Tableau de couverture C1–C6</summary>
 
       <div class="couverture__contenu">
         <dl class="couverture__legende">
@@ -120,7 +119,7 @@ const langues = entrees.flatMap((e) => (e.data.groupe === 'langue' ? [e.data] : 
                 realisations.map((r) => (
                   <tr>
                     <th scope="row">
-                      <a href={`/realisations/${r.id}`}>{r.data.libelle ?? r.data.title}</a>
+                      <a href={`/realisations/${r.id}`}>{r.data.title}</a>
                     </th>
                     {CODES_COMPETENCES.map((code) =>
                       r.data.competences.includes(code) ? (

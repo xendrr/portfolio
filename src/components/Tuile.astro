@@ -1,0 +1,19 @@
+---
+// Tuile de réalisation : voyant d'état, titre (lien vers la fiche), technologies.
+import type { CollectionEntry } from 'astro:content';
+import Statut from './Statut.astro';
+
+interface Props {
+  realisation: CollectionEntry<'realisations'>;
+}
+
+const { realisation: r } = Astro.props;
+---
+
+<li class="tuile-item" data-type={r.data.type}>
+  <div class="tuile">
+    <Statut etat={r.data.statut} />
+    <h3 class="tuile__titre"><a href={`/realisations/${r.id}`}>{r.data.title}</a></h3>
+    <p class="tuile__meta">{r.data.technologies.join(' · ')}</p>
+  </div>
+</li>

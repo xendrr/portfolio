@@ -11,27 +11,23 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
 <Layout title="Veille" description="Fiches de veille technologique : sujets SISR analysés, sources et impact sur le métier.">
   <header class="tete">
     <h1>Veille</h1>
-    <p class="tete__intro">
-      Fiches de veille technologique : pourquoi le sujet, ce qu'il change pour une entreprise et pour mon métier.
-    </p>
   </header>
 
   {
     fiches.length === 0 ? (
       <div class="vide">
         <p>Aucune fiche de veille publiée pour le moment.</p>
-        <p>Les premières fiches suivront la trame : pourquoi ce sujet, résumé, points techniques, impact.</p>
+        
       </div>
     ) : (
-      <ul class="fiches">
+      <ul class="liste">
         {fiches.map((f) => (
-          <li class="fiches__ligne">
-            <h2 class="fiches__titre">
+          <li class="liste__element">
+            <h2 class="tuile__titre">
               <a href={`/veille/${f.id}`}>{f.data.title}</a>
             </h2>
-            <p class="fiches__meta">
-              <span>{f.data.theme}</span>
-              <span>{formaterDate(f.data.date)}</span>
+            <p class="liste__sec">
+              {f.data.theme} · {formaterDate(f.data.date)}
             </p>
           </li>
         ))}

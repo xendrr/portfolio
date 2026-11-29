@@ -12,12 +12,12 @@
 #                  d'affichage : renuméroter pour réordonner la liste.
 #   groupe       : competence | langue  (sépare les deux sections de la page)
 #   categorie    : le nom affiché
-#   niveau       : 0 à 100, affiché en barre et en chiffres
+#   niveau       : 0 à 100, affiché en barre et en pourcentage
 #   details      : compétences précises, affichées quand on déplie la ligne
 #                  (catégories uniquement)
 #
-# Pour les langues, `niveau` est un texte libre (« Natif », « C1–C2 »),
-# affiché tel quel : ni barre ni pourcentage.
+# Pour les langues, `niveau` (0 à 100) donne la barre et `mention` est un
+# texte facultatif affiché à côté du pourcentage (« Natif », « C1 »).
 
 01-administration-systeme-windows:
   groupe: competence
@@ -103,19 +103,23 @@
 01-francais:
   groupe: langue
   categorie: "Français"
-  niveau: "Natif"
+  niveau: 100
+  mention: "Natif"
 
 02-russe:
   groupe: langue
   categorie: "Russe"
-  niveau: "Natif"
+  niveau: 100
+  mention: "Natif"
 
 03-ukrainien:
   groupe: langue
   categorie: "Ukrainien"
-  niveau: "Natif"
+  niveau: 100
+  mention: "Natif"
 
 04-anglais:
   groupe: langue
   categorie: "Anglais"
-  niveau: "C1–C2"
+  niveau: 80
+  mention: "C1"

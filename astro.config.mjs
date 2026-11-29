@@ -15,6 +15,9 @@ export default defineConfig({
     '/profil': '/',
     // La fiche VPN a été renommée lors de la refonte (novembre 2026).
     '/realisations/vpn': '/realisations/vpn-wireguard',
+    // Les projets sont désormais un filtre de la page Réalisations.
+    '/projets': '/realisations',
+    '/galerie': '/',
   },
   markdown: {
     // Blocs de code mis en forme par le CSS, sans coloration syntaxique.

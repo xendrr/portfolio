@@ -1,85 +1,39 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import ListeRealisations from '../../components/ListeRealisations.astro';
-import { ORDRE_TYPES, TYPES_PLURIEL } from '../../lib/libelles';
+import Tuile from '../../components/Tuile.astro';
 
 const realisations = (await getCollection('realisations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
-
-// Un filtre par type présent, avec son nombre de fiches.
-const filtres = ORDRE_TYPES.map((type) => ({
-  type,
-  libelle: TYPES_PLURIEL[type],
-  nombre: realisations.filter((r) => r.data.type === type).length,
-})).filter((f) => f.nombre > 0);
+const nombre = (type: string) => realisations.filter((r) => r.data.type === type).length;
 ---
 
 <Layout
   title="Réalisations"
-  description="Réalisations d'Alexandre Bahar en BTS SIO SISR : projets et TP documentés selon la trame de l'épreuve E5."
+  description="Réalisations d'Alexandre Bahar en BTS SIO SISR : projets et TP avec leur procédure en PDF."
 >
   <header class="tete">
     <h1>Réalisations</h1>
-    <p class="tete__intro">
-      Chaque fiche suit la trame de l'épreuve E5 : contexte, besoin, travail réalisé, difficultés, tests et
-      compétences mobilisées. Les procédures complètes sont sur la page <a href="/documentation">Documentation</a>.
-    </p>
   </header>
 
   {
     realisations.length === 0 ? (
       <p class="vide">Aucune réalisation publiée pour le moment.</p>
     ) : (
-      <>
-        <div class="filtres" role="group" aria-label="Filtrer par type" id="filtres">
-          <button type="button" class="filtres__bouton" data-type="tous" aria-pressed="true">
-            Toutes <span class="filtres__nombre">{realisations.length}</span>
-          </button>
-          {filtres.map((f) => (
-            <button type="button" class="filtres__bouton" data-type={f.type} aria-pressed="false">
-              {f.libelle} <span class="filtres__nombre">{f.nombre}</span>
-            </button>
-          ))}
+      <div class="zone-filtre">
+        <div class="filtres" role="radiogroup" aria-label="Filtrer par type">
+          <input type="radio" name="filtre" id="f-tous" checked />
+          <label for="f-tous">Tous</label>
+          <input type="radio" name="filtre" id="f-projet" />
+          <label for="f-projet">Projets ({nombre('projet')})</label>
+          <input type="radio" name="filtre" id="f-tp" />
+          <label for="f-tp">TP ({nombre('tp')})</label>
         </div>
-        <p class="visuellement-cache" aria-live="polite" id="filtres-annonce"></p>
-        <ListeRealisations realisations={realisations} id="liste-realisations" />
-      </>
+        <ul class="tuiles">
+          {realisations.map((r) => <Tuile realisation={r} />)}
+        </ul>
+      </div>
     )
   }
 </Layout>
-
-<script>
-  // Filtre par type, sans rechargement. L'adresse /realisations?type=tp
-  // (utilisée par l'arborescence de l'accueil) ouvre la page déjà filtrée.
-  const groupe = document.getElementById('filtres');
-  const liste = document.getElementById('liste-realisations');
-  const annonce = document.getElementById('filtres-annonce');
-
-  if (groupe && liste) {
-    const boutons = Array.from(groupe.querySelectorAll<HTMLButtonElement>('button[data-type]'));
-    const lignes = Array.from(liste.children) as HTMLElement[];
-
-    const appliquer = (type: string, majAdresse: boolean) => {
-      if (!boutons.some((b) => b.dataset.type === type)) type = 'tous';
-      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
-      let visibles = 0;
-      lignes.forEach((ligne) => {
-        const visible = type === 'tous' || ligne.dataset.type === type;
-        ligne.hidden = !visible;
-        if (visible) visibles += 1;
-      });
-      if (annonce && majAdresse) annonce.textContent = `${visibles} réalisation${visibles > 1 ? 's' : ''} affichée${visibles > 1 ? 's' : ''}`;
-      if (majAdresse) {
-        const url = new URL(window.location.href);
-        if (type === 'tous') url.searchParams.delete('type');
-        else url.searchParams.set('type', type);
-        history.replaceState(null, '', url);
-      }
-    };
-
-    boutons.forEach((b) => b.addEventListener('click', () => appliquer(b.dataset.type ?? 'tous', true)));
-    appliquer(new URLSearchParams(window.location.search).get('type') ?? 'tous', false);
-  }
-</script>

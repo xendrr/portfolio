@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Arborescence from '../components/Arborescence.astro';
+import { getCollection } from 'astro:content';
+import Tuile from '../components/Tuile.astro';
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -10,32 +11,37 @@ const personJsonLd = {
   jobTitle: 'Étudiant BTS SIO option SISR',
   sameAs: ['https://www.linkedin.com/in/alexandre-bahar-395177385/', 'https://github.com/xendrr'],
 };
+const recentes = (await getCollection('realisations', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
 ---
 
 <Layout
-  title="Accueil"
+  title="Profil"
   description="Portfolio d'Alexandre Bahar, étudiant en 2e année de BTS SIO option SISR : réalisations, documentation technique et compétences pour l'épreuve E5."
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </Fragment>
 
-  <header class="tete accueil__tete">
-    <h1>Alexandre Bahar</h1>
-    <p class="tete__intro">
-      Étudiant en 2<sup>e</sup> année de BTS SIO, option SISR (session 2027). Ce portfolio présente mes
-      réalisations et leur documentation pour l'épreuve E5.
+  <h1 class="accroche">Infrastructure, réseaux, services.</h1>
+  <div class="presentation">
+    <p>
+      J'étudie en 2<sup>e</sup> année de BTS SIO, option SISR. Je monte et je documente des services réseau sous
+      Linux dans des laboratoires virtuels.
     </p>
-  </header>
+    <p>Ce portfolio rassemble mes réalisations et leurs procédures pour l'épreuve E5.</p>
+  </div>
 
-  <Arborescence />
+  <section class="section" aria-labelledby="titre-recentes">
+    <h2 id="titre-recentes">Réalisations récentes</h2>
+    <ul class="tuiles">
+      {recentes.map((r) => <Tuile realisation={r} />)}
+    </ul>
+  </section>
 </Layout>
 
 <style>
-  .accueil__tete {
-    margin-bottom: var(--e-6);
-  }
-
   sup {
     font-size: 0.7em;
     line-height: 0;

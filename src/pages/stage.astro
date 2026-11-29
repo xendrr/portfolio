@@ -1,44 +1,47 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { estACompleter } from '../lib/libelles';
+import { tailleFichier } from '../lib/fichiers';
 
-// Tout le contenu de la page vit dans src/content/stage.md.
-const stage = await getEntry('stage', 'stage');
-
-if (!stage) {
-  throw new Error('src/content/stage.md est introuvable : la page /stage ne peut pas être générée.');
-}
-
-const { Content } = await render(stage);
-const { entreprise, ville, periode, tuteur, service } = stage.data;
-
-const champs = [
-  { nom: 'Entreprise', valeur: entreprise },
-  { nom: 'Ville', valeur: ville },
-  { nom: 'Période', valeur: periode },
-  { nom: 'Service', valeur: service },
-  { nom: 'Tuteur', valeur: tuteur },
-];
+const entrees = await getCollection('stages', ({ data }) => !data.draft);
+const stages = await Promise.all(
+  entrees.map(async (entry) => ({ entry, Content: (await render(entry)).Content }))
+);
 ---
 
-<Layout title="Stage" description="Stage de BTS SIO SISR : entreprise, missions et bilan.">
+<Layout title="Stage" description="Stages de BTS SIO SISR : entreprise, poste et missions.">
   <header class="tete">
     <h1>Stage</h1>
   </header>
 
-  <dl class="meta stage__meta">
-    {
-      champs.map((c) => (
-        <>
-          <dt>{c.nom}</dt>
-          <dd class:list={{ 'valeur-vide': estACompleter(c.valeur) }}>{c.valeur}</dd>
-        </>
-      ))
-    }
-  </dl>
-
-  <div class="prose stage__texte">
-    <Content />
-  </div>
+  {
+    stages.length === 0 ? (
+      <p class="vide">Les stages seront ajoutés ici.</p>
+    ) : (
+      <ul class="liste">
+        {stages.map(({ entry, Content }) => (
+          <li class="liste__element">
+            <div class="liste__haut">
+              <h2>{entry.data.entreprise}</h2>
+              <span class="liste__sec">{entry.data.periode}</span>
+            </div>
+            <p class="liste__sec">
+              {entry.data.poste} · {entry.data.ville}
+            </p>
+            <div class="prose">
+              <Content />
+            </div>
+            {entry.data.pdf && (
+              <p class="liste__actions">
+                <a class="bouton bouton--petit" href={entry.data.pdf} target="_blank" rel="noopener">
+                  Ouvrir le PDF<span class="visuellement-cache"> (nouvel onglet)</span>
+                </a>
+                <span class="liste__sec">{tailleFichier(entry.data.pdf.replace(/^\//, ''))}</span>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </Layout>

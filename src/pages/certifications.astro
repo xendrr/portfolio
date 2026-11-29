@@ -29,7 +29,6 @@ const sections = [
 >
   <header class="tete">
     <h1>Certifications</h1>
-    <p class="tete__intro">Certifications obtenues, en cours et prévues : réseaux, cybersécurité et anglais.</p>
   </header>
 
   {
@@ -39,14 +38,14 @@ const sections = [
         {section.liste.length === 0 ? (
           <p class="vide">{section.vide}</p>
         ) : (
-          <ul class="certifs">
+          <ul class="liste">
             {section.liste.map((e) => (
-              <li class="certifs__ligne">
-                <div class="certifs__entete">
-                  <h3 class="certifs__nom">{e.data.nom}</h3>
+              <li class="liste__element">
+                <div class="liste__haut">
+                  <h3 class="tuile__titre">{e.data.nom}</h3>
                   <Statut etat={e.data.statut} />
                 </div>
-                <p class="certifs__organisme">
+                <p class="liste__sec">
                   {e.data.organisme}
                   {!estACompleter(e.data.date) && <> · {e.data.date}</>}
                 </p>

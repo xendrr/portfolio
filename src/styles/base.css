@@ -1,6 +1,4 @@
-/*
- * Éléments HTML et contenu Markdown (.prose).
- */
+/* Éléments HTML et contenu Markdown (.prose). */
 
 *,
 *::before,
@@ -17,15 +15,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: var(--fond);
   color: var(--encre);
   font-family: var(--police-texte);
   font-size: var(--taille-texte);
   line-height: var(--interligne);
-  font-kerning: normal;
-  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -34,13 +29,14 @@ h3,
 h4 {
   margin: 0;
   font-weight: 600;
-  line-height: var(--interligne-titre);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--taille-h1);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 h2 {
@@ -49,10 +45,7 @@ h2 {
 
 h3 {
   font-size: var(--taille-h3);
-}
-
-h4 {
-  font-size: var(--taille-texte);
+  letter-spacing: -0.01em;
 }
 
 p,
@@ -91,7 +84,7 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 code,
@@ -103,8 +96,8 @@ pre {
 
 code {
   font-size: 0.875em;
-  padding: 0.1em 0.3em;
-  border-radius: 3px;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
   background: var(--surface-2);
   overflow-wrap: anywhere;
 }
@@ -112,25 +105,16 @@ code {
 pre {
   overflow-x: auto;
   padding: var(--e-4);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon);
+  border-radius: var(--rayon-petit);
   background: var(--surface-2);
   font-size: var(--taille-code);
   line-height: 1.55;
-  tab-size: 4;
 }
 
 pre code {
   padding: 0;
   background: none;
   font-size: inherit;
-  overflow-wrap: normal;
-}
-
-hr {
-  border: 0;
-  border-top: 1px solid var(--trait);
-  margin: var(--e-7) 0;
 }
 
 button {
@@ -139,10 +123,8 @@ button {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
-
-/* Utilitaires */
 
 .visuellement-cache {
   position: absolute !important;
@@ -156,11 +138,6 @@ button {
   border: 0;
 }
 
-.mono {
-  font-family: var(--police-mono);
-  font-size: 0.9em;
-}
-
 /* Contenu Markdown */
 
 .prose {
@@ -172,52 +149,23 @@ button {
 }
 
 .prose h2 {
-  margin-top: var(--e-7);
-  padding-top: var(--e-5);
-  border-top: 1px solid var(--trait);
-}
-
-.prose h3 {
   margin-top: var(--e-6);
-}
-
-.prose h2 + *,
-.prose h3 + * {
-  margin-top: var(--e-3);
-}
-
-.prose li + li {
-  margin-top: var(--e-1);
-}
-
-.prose li > ul,
-.prose li > ol {
-  margin-top: var(--e-1);
 }
 
 .prose strong {
   font-weight: 600;
 }
 
-.prose pre,
-.prose .tableau-defilant {
-  max-width: none;
-}
-
-/* Un paragraphe « À compléter » (marqué par src/lib/rehype-a-completer.mjs) */
 .prose .a-completer {
   color: var(--encre-2);
   font-style: italic;
 }
 
-/* Tableaux (enveloppés par src/lib/rehype-tableaux.mjs) */
-
 .tableau-defilant {
-  position: relative; /* contient les textes masqués (position: absolute) */
+  position: relative;
   overflow-x: auto;
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon);
-  background: var(--surface);
+  border-radius: var(--rayon-petit);
+  background: var(--surface-2);
 }
 
 table {
@@ -236,22 +184,12 @@ td {
 }
 
 thead th {
-  background: var(--surface-2);
   font-weight: 600;
   white-space: nowrap;
 }
 
 tbody tr:last-child > * {
   border-bottom: 0;
-}
-
-td code,
-th code {
-  padding: 0;
-  background: none;
-  font-size: 0.875rem;
-  overflow-wrap: normal;
-  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -262,8 +200,4 @@ th code {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-}
-
-.prose > :first-child {
-  margin-top: 0;
 }

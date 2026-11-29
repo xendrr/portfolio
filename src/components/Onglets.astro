@@ -1,0 +1,28 @@
+---
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const onglets = [
+  { href: '/', label: 'Profil' },
+  { href: '/realisations', label: 'Réalisations' },
+  { href: '/competences', label: 'Compétences' },
+  { href: '/certifications', label: 'Certifications' },
+  { href: '/stage', label: 'Stage' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const actif = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<nav class="onglets" aria-label="Rubriques">
+  <ul>
+    {
+      onglets.map((o) => (
+        <li>
+          <a href={o.href} aria-current={actif(o.href) ? 'page' : undefined}>
+            {o.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

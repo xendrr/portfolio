@@ -1,16 +1,12 @@
 ---
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-400-italic.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import plexSans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/layout.css';
 import SEO from '../components/SEO.astro';
-import Entete from '../components/Entete.astro';
+import CarteProfil from '../components/CarteProfil.astro';
+import Onglets from '../components/Onglets.astro';
 import PiedDePage from '../components/PiedDePage.astro';
 
 interface Props {
@@ -27,40 +23,28 @@ const { title, description, image } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#191c1f" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href={plexSans400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={plexSans600} as="font" type="font/woff2" crossorigin />
     <SEO title={title} description={description} image={image} />
-    <script is:inline>
-      // Avant l'affichage : signale que JavaScript est actif et applique le
-      // thème mémorisé, pour éviter un flash de la mauvaise couleur.
-      (function () {
-        var racine = document.documentElement;
-        racine.classList.add('js');
-        try {
-          var theme = localStorage.getItem('theme');
-          if (theme === 'light' || theme === 'dark') racine.setAttribute('data-theme', theme);
-        } catch (e) {
-          // Stockage indisponible : le site suit prefers-color-scheme.
-        }
-      })();
-    </script>
     <slot name="head" />
   </head>
   <body>
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-    <Entete />
-    <main id="contenu" tabindex="-1">
-      <div class="conteneur">
-        <slot />
+    <div class="page">
+      <CarteProfil />
+      <div class="colonne">
+        <div class="panneau">
+          <Onglets />
+          <main id="contenu" tabindex="-1">
+            <slot />
+          </main>
+        </div>
+        <PiedDePage />
       </div>
-    </main>
-    <PiedDePage />
+    </div>
   </body>
 </html>
