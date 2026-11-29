@@ -61,7 +61,8 @@ const veille = defineCollection({
     title: z.string(),
     date: z.date(),
     theme: z.string(),
-    source: z.string().url(),
+    // Adresse de la source ; le CMS impose http(s)://, le schéma ne bloque jamais le build.
+    source: z.string(),
     sourceDate: z.date(),
     competences: z.array(competence),
     draft: z.boolean().default(false),
@@ -133,7 +134,18 @@ const profil = defineCollection({
     ville: z.string(),
     latitude: z.number(),
     longitude: z.number(),
-    fuseau: z.string(),
+    // Fuseau IANA ; une valeur inconnue (saisie dans le CMS) retombe sur Europe/Paris.
+    fuseau: z
+      .string()
+      .refine((tz) => {
+        try {
+          new Intl.DateTimeFormat('fr-FR', { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      })
+      .catch('Europe/Paris'),
     // Photo dans public/images/, par exemple "/images/photo.jpg". Vide : initiales « AB ».
     photo: z.preprocess(
       videEnAbsent,
@@ -145,8 +157,8 @@ const profil = defineCollection({
     liens: z.object({
       // Chemin d'un fichier de public/ ; une barre oblique initiale est ajoutée si elle manque.
       cv: z.string().transform((s) => '/' + s.replace(/^\/+/, '')),
-      github: z.string().url(),
-      linkedin: z.string().url(),
+      github: z.string(),
+      linkedin: z.string(),
     }),
   }),
 });

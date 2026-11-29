@@ -53,8 +53,8 @@ collections:
                 format: YYYY-MM-DD
                 hint: "Sert uniquement au calcul de l'âge ; elle n'est affichée nulle part."
               - { name: ville, label: Ville, widget: string, hint: "Affichée en majuscules dans le widget (par exemple MARSEILLE)." }
-              - { name: latitude, label: Latitude, widget: number, value_type: float, step: 0.0001, hint: "Point sur la carte et météo, par exemple 43.2965." }
-              - { name: longitude, label: Longitude, widget: number, value_type: float, step: 0.0001, hint: "Par exemple 5.3698." }
+              - { name: latitude, label: Latitude, widget: number, value_type: float, min: -90, max: 90, step: 0.0001, hint: "Point sur la carte et météo, par exemple 43.2965 (entre -90 et 90)." }
+              - { name: longitude, label: Longitude, widget: number, value_type: float, min: -180, max: 180, step: 0.0001, hint: "Par exemple 5.3698 (entre -180 et 180)." }
               - { name: fuseau, label: Fuseau horaire, widget: string, hint: "Heure affichée et calcul de l'âge, par exemple Europe/Paris." }
               - name: photo
                 label: Photo de profil
@@ -76,8 +76,8 @@ collections:
                     media_folder: /public
                     public_folder: /
                     hint: "Fichier PDF placé à la racine du site (par exemple /cv.pdf)."
-                  - { name: github, label: GitHub, widget: string, hint: "Adresse complète du profil, en https://." }
-                  - { name: linkedin, label: LinkedIn, widget: string, hint: "Adresse complète du profil, en https://." }
+                  - { name: github, label: GitHub, widget: string, pattern: ['^https?://', "Adresse complète en https://…"], hint: "Adresse complète du profil, en https://." }
+                  - { name: linkedin, label: LinkedIn, widget: string, pattern: ['^https?://', "Adresse complète en https://…"], hint: "Adresse complète du profil, en https://." }
 
   # ----------------------------------------------------------------- Contact
   - name: contact
