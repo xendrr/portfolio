@@ -134,7 +134,7 @@ Français, ton sobre et factuel, première personne. Pas de superlatifs (« pass
 ## 7. Accessibilité et SEO
 
 - Lien d'évitement, un seul `h1` par page, `main`, `nav` étiquetés, focus visible, alternatives textuelles, lien externe en nouvel onglet avec `rel="noopener"` et mention « nouvel onglet » pour les lecteurs d'écran.
-- `<title>` unique (« Titre — Alexandre Bahar »), meta description, canonique, Open Graph et Twitter Card (`public/og.png`), favicon, `robots.txt`, sitemap (`@astrojs/sitemap`), JSON-LD `Person` sur l'accueil. URLs en minuscules, sans accents.
+- `<title>` unique (« Titre · Alexandre Bahar »), meta description, canonique, Open Graph et Twitter Card (`public/og.png`), favicon, `robots.txt`, sitemap (`@astrojs/sitemap`), JSON-LD `Person` sur l'accueil. URLs en minuscules, sans accents.
 
 ## 8. Méthode
 

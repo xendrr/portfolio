@@ -9,7 +9,7 @@ const { title, description, image = '/og.png' } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
-const pageTitle = `${title} — Alexandre Bahar`;
+const pageTitle = `${title} · Alexandre Bahar`;
 ---
 
 <title>{pageTitle}</title>
