@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { CODES_COMPETENCES, COMPETENCES } from '../lib/libelles';
 
@@ -13,10 +13,10 @@ const parCompetence = CODES_COMPETENCES.map((code) => ({
 }));
 const nonCouvertes = parCompetence.filter((c) => c.nombre === 0).map((c) => c.code);
 
-// L'ordre d'affichage suit le numéro en tête de clé dans competences.yaml.
-const entrees = (await getCollection('competences')).sort((a, b) => a.id.localeCompare(b.id));
-const domaines = entrees.filter((e) => e.data.groupe === 'competence').map((e) => e.data);
-const langues = entrees.filter((e) => e.data.groupe === 'langue').map((e) => e.data);
+// L'ordre d'affichage est l'ordre de la liste dans competences.yaml.
+const entrees = (await getEntry('competences', 'competences'))!.data;
+const domaines = entrees.filter((e) => e.groupe === 'competence');
+const langues = entrees.filter((e) => e.groupe === 'langue');
 
 // Un niveau européen (A1 à C2) est lu « Niveau C1 » par les lecteurs d'écran.
 const lecture = (mention: string) => (/^[ABC][12]$/.test(mention) ? `Niveau ${mention}` : mention);

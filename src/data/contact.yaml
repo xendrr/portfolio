@@ -1,26 +1,26 @@
 # Coordonnées affichées sur la page /contact, une entrée par ligne.
-# Pour ajouter une ligne, copier un bloc ; pour changer l'ordre, renuméroter les clés.
+# Pour ajouter une ligne, copier un bloc ; pour changer l'ordre, déplacer les blocs.
 #
 # Chaque entrée :
-#   clé      : identifiant unique. Le numéro en tête fixe l'ordre d'affichage
-#              (01, 02, 03…) : écrire les blocs dans cet ordre dans le fichier.
+#   id       : identifiant unique. L'ordre d'affichage est l'ordre de la liste.
 #   libelle  : le nom affiché à gauche (« E-mail », « LinkedIn »…)
 #   valeur   : le texte affiché à droite
 #   lien     : adresse du lien, facultatif. `mailto:…` pour une adresse e-mail ;
 #              une adresse en `https://` s'ouvre dans un nouvel onglet. Sans
 #              `lien`, la valeur est affichée en texte simple.
 
-01-email:
-  libelle: "E-mail"
-  valeur: "alexandrebaharfrance@gmail.com"
-  lien: "mailto:alexandrebaharfrance@gmail.com"
+contact:
+  - id: email
+    libelle: "E-mail"
+    valeur: "alexandrebaharfrance@gmail.com"
+    lien: "mailto:alexandrebaharfrance@gmail.com"
 
-02-linkedin:
-  libelle: "LinkedIn"
-  valeur: "Alexandre Bahar"
-  lien: "https://www.linkedin.com/in/alexandre-bahar-395177385/"
+  - id: linkedin
+    libelle: "LinkedIn"
+    valeur: "Alexandre Bahar"
+    lien: "https://www.linkedin.com/in/alexandre-bahar-395177385/"
 
-03-github:
-  libelle: "GitHub"
-  valeur: "xendrr"
-  lien: "https://github.com/xendrr"
+  - id: github
+    libelle: "GitHub"
+    valeur: "xendrr"
+    lien: "https://github.com/xendrr"

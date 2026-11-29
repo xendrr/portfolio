@@ -1,0 +1,362 @@
+# Configuration de Sveltia CMS (interface d'administration du portfolio, /admin).
+# Documentation : https://sveltiacms.app/fr/docs
+# Voir ADMIN.md pour la connexion (jeton GitHub) et le test en local.
+
+backend:
+  name: github
+  repo: xendrr/portfolio
+  branch: main
+
+site_url: https://alexandrebahar.com
+locale: fr
+
+# Fichiers envoyés : noms normalisés (minuscules, sans accents ni espaces),
+# pour correspondre aux chemins attendus par le site.
+slug:
+  encoding: ascii
+  clean_accents: true
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+
+# Dossier par défaut des médias (surchargé par collection ou par champ).
+media_folder: public/images
+public_folder: /images
+
+collections:
+  # ------------------------------------------------------------------ Profil
+  - name: profil
+    label: Profil
+    label_singular: Profil
+    description: Carte de profil, texte d'accueil et widget ville / météo.
+    icon: person
+    files:
+      - name: profil
+        label: Profil
+        file: src/data/profil.yaml
+        fields:
+          - name: profil
+            label: Profil
+            widget: object
+            fields:
+              - { name: nom, label: Nom, widget: string, hint: "Nom affiché dans la carte de profil." }
+              - { name: titre, label: Titre de l'accueil, widget: string, hint: "Grand titre de l'onglet Profil." }
+              - name: accroche
+                label: Texte d'accueil
+                widget: text
+                hint: "Une ligne = un paragraphe. {age} est remplacé par ton âge, recalculé chaque jour."
+              - name: naissance
+                label: Date de naissance
+                widget: datetime
+                type: date
+                format: YYYY-MM-DD
+                hint: "Sert uniquement au calcul de l'âge ; elle n'est affichée nulle part."
+              - { name: ville, label: Ville, widget: string, hint: "Affichée en majuscules dans le widget (par exemple MARSEILLE)." }
+              - { name: latitude, label: Latitude, widget: number, value_type: float, step: 0.0001, hint: "Point sur la carte et météo, par exemple 43.2965." }
+              - { name: longitude, label: Longitude, widget: number, value_type: float, step: 0.0001, hint: "Par exemple 5.3698." }
+              - { name: fuseau, label: Fuseau horaire, widget: string, hint: "Heure affichée et calcul de l'âge, par exemple Europe/Paris." }
+              - name: photo
+                label: Photo de profil
+                widget: image
+                required: false
+                choose_url: false
+                media_folder: /public/images
+                public_folder: /images
+                hint: "Image carrée d'environ 320 px. Laisser vide pour afficher les initiales « AB »."
+              - name: liens
+                label: Liens
+                widget: object
+                fields:
+                  - name: cv
+                    label: CV
+                    widget: file
+                    choose_url: false
+                    accept: application/pdf
+                    media_folder: /public
+                    public_folder: /
+                    hint: "Fichier PDF placé à la racine du site (par exemple /cv.pdf)."
+                  - { name: github, label: GitHub, widget: string, hint: "Adresse complète du profil, en https://." }
+                  - { name: linkedin, label: LinkedIn, widget: string, hint: "Adresse complète du profil, en https://." }
+
+  # ----------------------------------------------------------------- Contact
+  - name: contact
+    label: Contact
+    label_singular: Contact
+    description: Les lignes de la page Contact, dans l'ordre d'affichage.
+    icon: mail
+    files:
+      - name: contact
+        label: Contact
+        file: src/data/contact.yaml
+        fields:
+          - name: contact
+            label: Coordonnées
+            widget: list
+            collapsed: true
+            summary: "{{fields.libelle}} : {{fields.valeur}}"
+            hint: "Glisse les lignes pour changer l'ordre d'affichage."
+            fields:
+              - { name: id, label: Identifiant, widget: uuid, use_b32_encoding: true, hint: "Généré automatiquement." }
+              - { name: libelle, label: Libellé, widget: string, hint: "Nom affiché à gauche (E-mail, LinkedIn…)." }
+              - { name: valeur, label: Valeur, widget: string, hint: "Texte affiché à droite." }
+              - { name: lien, label: Lien, widget: string, required: false, hint: "mailto:… pour une adresse e-mail, https://… pour un site. Sans lien, la valeur est du texte simple." }
+
+  # ------------------------------------------------------------- Compétences
+  - name: competences
+    label: Compétences
+    label_singular: Compétences
+    description: Compétences techniques et langues, dans l'ordre d'affichage.
+    icon: bar_chart
+    files:
+      - name: competences
+        label: Compétences
+        file: src/data/competences.yaml
+        fields:
+          - name: competences
+            label: Compétences et langues
+            widget: list
+            collapsed: true
+            summary: "{{fields.categorie}}"
+            hint: "Glisse les lignes pour changer l'ordre d'affichage."
+            fields:
+              - { name: id, label: Identifiant, widget: uuid, use_b32_encoding: true, hint: "Généré automatiquement." }
+              - name: groupe
+                label: Groupe
+                widget: select
+                options:
+                  - { label: Compétence, value: competence }
+                  - { label: Langue, value: langue }
+                hint: "Sépare les deux sections de la page."
+              - { name: categorie, label: Catégorie, widget: string, hint: "Nom affiché (Virtualisation, Anglais…)." }
+              - { name: niveau, label: Niveau, widget: number, value_type: int, min: 0, max: 100, required: false, hint: "De 0 à 100. Obligatoire pour une compétence ; facultatif pour une langue (sans niveau, ni barre ni pourcentage)." }
+              - { name: afficher_pourcentage, label: Afficher le pourcentage, widget: boolean, default: true, hint: "Décocher pour garder la barre sans écrire le chiffre." }
+              - { name: mention, label: Mention, widget: string, required: false, hint: "Texte à droite, par exemple « Natif » ou « C1 »." }
+              - name: details
+                label: Détails
+                widget: list
+                required: false
+                hint: "Compétences précises, affichées quand on déplie la ligne (compétences techniques seulement)."
+
+  # ---------------------------------------------------------- Certifications
+  - name: certifications
+    label: Certifications
+    label_singular: Certifications
+    description: Certifications obtenues, en cours et prévues.
+    icon: workspace_premium
+    files:
+      - name: certifications
+        label: Certifications
+        file: src/data/certifications.yaml
+        fields:
+          - name: certifications
+            label: Certifications
+            widget: list
+            collapsed: true
+            summary: "{{fields.nom}}"
+            hint: "Glisse les lignes pour changer l'ordre d'affichage (dans chaque section)."
+            fields:
+              - { name: id, label: Identifiant, widget: uuid, use_b32_encoding: true, hint: "Généré automatiquement." }
+              - { name: nom, label: Nom, widget: string, hint: "Intitulé exact de la certification." }
+              - { name: organisme, label: Organisme, widget: string, hint: "Qui la délivre." }
+              - { name: detail, label: Détail, widget: string, required: false, hint: "Ligne sous l'organisme, par exemple « NSE 1 »." }
+              - name: statut
+                label: Statut
+                widget: select
+                options:
+                  - { label: Obtenue, value: obtenue }
+                  - { label: En cours, value: en-cours }
+                  - { label: Prévue, value: prevue }
+                hint: "Les obtenues vont dans la première section, les autres dans la seconde."
+              - { name: date, label: Date, widget: string, required: false, hint: "Mois d'obtention ou visé, par exemple 2026-03. « À compléter » masque le champ." }
+              - { name: description, label: Description, widget: string, required: false, hint: "Une phrase. « À compléter. » masque le champ." }
+              - { name: verification, label: Lien de vérification, widget: string, required: false, hint: "Page Credly ou officielle. Le bouton « Vérifier » n'apparaît que s'il est rempli." }
+              - name: preuve
+                label: Preuve
+                widget: file
+                required: false
+                choose_url: false
+                accept: image/png, image/jpeg, image/webp, application/pdf
+                media_folder: /public/certifications
+                public_folder: /certifications
+                hint: "Attestation en image (.png, .jpg, .webp) ou en PDF. Elle s'ouvre par-dessus la page."
+
+  # ------------------------------------------------------------ Réalisations
+  - name: realisations
+    label: Réalisations
+    label_singular: Réalisation
+    description: TP et projets, un fichier par fiche.
+    icon: build
+    folder: src/content/realisations
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: title
+    summary: "{{title}}"
+    # Exclut le modèle exemple.md.
+    filter: { field: title, pattern: '^(?!Titre de la réalisation$)' }
+    sortable_fields: [title, date]
+    media_folder: /public/realisations/{{slug}}
+    public_folder: /realisations/{{slug}}
+    fields:
+      - { name: title, label: Titre, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré (adresse /realisations/<nom>)." }
+      - name: type
+        label: Type
+        widget: select
+        options:
+          - { label: TP, value: tp }
+          - { label: Projet, value: projet }
+          - { label: Stage, value: stage }
+          - { label: Personnel, value: perso }
+        hint: "Projet et TP servent aux filtres de la page Réalisations."
+      - name: statut
+        label: Statut
+        widget: select
+        options:
+          - { label: Terminé, value: termine }
+          - { label: En cours, value: en-cours }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Sert au tri : les plus récentes d'abord." }
+      - { name: periode, label: Période, widget: string, hint: "Texte affiché, par exemple « Novembre 2026 »." }
+      - name: competences
+        label: Compétences
+        widget: select
+        multiple: true
+        options:
+          - { label: "C1 · Gérer le patrimoine informatique", value: C1 }
+          - { label: "C2 · Répondre aux incidents et aux demandes", value: C2 }
+          - { label: "C3 · Développer la présence en ligne", value: C3 }
+          - { label: "C4 · Travailler en mode projet", value: C4 }
+          - { label: "C5 · Mettre à disposition un service informatique", value: C5 }
+          - { label: "C6 · Organiser son développement professionnel", value: C6 }
+        hint: "Alimente le tableau de couverture de la page Compétences."
+      - { name: technologies, label: Technologies, widget: list, hint: "Une technologie par ligne." }
+      - name: pdf
+        label: PDF de la procédure
+        widget: file
+        required: false
+        choose_url: false
+        accept: application/pdf
+        media_folder: /public/docs
+        public_folder: /docs
+        hint: "Facultatif. Nom en minuscules, sans espaces (corrigé automatiquement à l'envoi)."
+      - name: parent
+        label: Projet parent
+        widget: relation
+        required: false
+        collection: realisations
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        filters:
+          - { field: type, values: [projet] }
+        hint: "Facultatif. Projet qui regroupe cette fiche (par exemple l'infrastructure SIO LAN)."
+      - { name: service, label: Service, widget: string, required: false, hint: "Facultatif. Nom affiché sous le projet parent (DHCP, DNS…)." }
+      - name: images
+        label: Images
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{fields.legende}}"
+        hint: "Facultatif. Vignettes sous le texte, ouvertes dans la visionneuse."
+        fields:
+          - { name: src, label: Image, widget: image, choose_url: false, hint: "Enregistrée dans public/realisations/<nom de la fiche>/." }
+          - { name: legende, label: Légende, widget: string, required: false, hint: "Légende et texte alternatif." }
+      - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : la fiche n'est jamais publiée." }
+      - { name: body, label: Texte, widget: markdown, hint: "2 à 4 lignes factuelles : quoi, avec quoi, résultat." }
+
+  # ------------------------------------------------------------------ Stages
+  - name: stages
+    label: Stages
+    label_singular: Stage
+    description: Un fichier par stage.
+    icon: work
+    folder: src/content/stages
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: entreprise
+    summary: "{{entreprise}}"
+    # Exclut le modèle exemple.md.
+    filter: { field: entreprise, pattern: "^(?!Nom de l'entreprise$)" }
+    media_folder: /public/docs
+    public_folder: /docs
+    fields:
+      - { name: entreprise, label: Entreprise, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré." }
+      - { name: ville, label: Ville, widget: string }
+      - { name: periode, label: Période, widget: string, hint: "Par exemple « Du 5 janvier au 13 février 2026 »." }
+      - { name: poste, label: Poste, widget: string, hint: "Intitulé du poste." }
+      - name: pdf
+        label: PDF
+        widget: file
+        required: false
+        choose_url: false
+        accept: application/pdf
+        hint: "Facultatif. Enregistré dans public/docs/."
+      - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : le stage n'est jamais publié." }
+      - { name: body, label: Texte, widget: markdown, hint: "Quelques lignes : ce que j'ai fait, avec quoi, et le résultat." }
+
+  # ------------------------------------------------------------------ Veille
+  - name: veille
+    label: Veille
+    label_singular: Fiche de veille
+    description: Une fiche par sujet de veille technologique.
+    icon: visibility
+    folder: src/content/veille
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: title
+    summary: "{{title}}"
+    # Exclut le modèle exemple.md.
+    filter: { field: title, pattern: '^(?!Modèle de fiche de veille)' }
+    fields:
+      - { name: title, label: Titre, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré." }
+      - { name: date, label: Date de rédaction, widget: datetime, type: date, format: YYYY-MM-DD }
+      - { name: theme, label: Thème, widget: string, hint: "Thème de veille de la fiche." }
+      - { name: source, label: Source principale, widget: string, pattern: ['^https?://', "Adresse complète en http:// ou https://."], hint: "Adresse de la source." }
+      - { name: sourceDate, label: Date de la source, widget: datetime, type: date, format: YYYY-MM-DD }
+      - name: competences
+        label: Compétences
+        widget: select
+        multiple: true
+        options:
+          - { label: "C1 · Gérer le patrimoine informatique", value: C1 }
+          - { label: "C2 · Répondre aux incidents et aux demandes", value: C2 }
+          - { label: "C3 · Développer la présence en ligne", value: C3 }
+          - { label: "C4 · Travailler en mode projet", value: C4 }
+          - { label: "C5 · Mettre à disposition un service informatique", value: C5 }
+          - { label: "C6 · Organiser son développement professionnel", value: C6 }
+      - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : la fiche n'est jamais publiée." }
+      - { name: body, label: Texte, widget: markdown, hint: "Pourquoi ce sujet, résumé, points techniques, avantages et limites, impacts, expérimentation, analyse, sources." }
+
+  # ----------------------------------------------------------- Documentation
+  - name: documentation
+    label: Documentation
+    label_singular: Documentation
+    description: Procédures PDF listées sur la page Documentation.
+    icon: description
+    files:
+      - name: documentation
+        label: Documentation
+        file: src/data/documentation.yaml
+        fields:
+          - name: documentation
+            label: Procédures
+            widget: list
+            collapsed: true
+            summary: "{{fields.titre}}"
+            hint: "Glisse les lignes pour changer l'ordre d'affichage."
+            fields:
+              - { name: id, label: Identifiant, widget: uuid, use_b32_encoding: true, hint: "Généré automatiquement." }
+              - { name: titre, label: Titre, widget: string, hint: "Intitulé de la procédure." }
+              - { name: description, label: Description, widget: text, hint: "Une phrase qui dit ce que contient le document." }
+              - { name: fichier, label: Fichier, widget: string, pattern: ['^[a-z0-9-]+\.pdf$', "Nom du PDF en minuscules, sans accents ni espaces, terminé par .pdf."], hint: "Nom du PDF déjà placé dans public/docs/ (par exemple dhcp.pdf). Un fichier absent fait échouer le build." }
+              - name: realisation
+                label: Réalisation liée
+                widget: relation
+                collection: realisations
+                search_fields: [title]
+                value_field: "{{slug}}"
+                display_fields: [title]
+                hint: "Fiche de réalisation ouverte depuis la procédure."
+              - { name: date, label: Date, widget: string, hint: "En toutes lettres, par exemple « 12 novembre 2026 »." }

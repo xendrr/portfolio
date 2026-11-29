@@ -1,22 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { tailleFichier } from '../lib/fichiers';
 
 const realisations = await getCollection('realisations', ({ data }) => !data.draft);
 
-// L'ordre d'affichage suit le numéro en tête de clé dans documentation.yaml.
-const procedures = (await getCollection('documentation'))
-  .sort((a, b) => a.id.localeCompare(b.id))
-  .map((p) => {
-    const fiche = realisations.find((r) => r.id === p.data.realisation);
-    if (!fiche) {
-      throw new Error(
-        `documentation.yaml, « ${p.id} » : la réalisation « ${p.data.realisation} » est introuvable parmi les fiches publiées.`
-      );
-    }
-    return { ...p.data, fiche, taille: tailleFichier(`docs/${p.data.fichier}`) };
-  });
+// L'ordre d'affichage est l'ordre de la liste dans documentation.yaml.
+const procedures = (await getEntry('documentation', 'documentation'))!.data.map((p) => {
+  const fiche = realisations.find((r) => r.id === p.realisation);
+  if (!fiche) {
+    throw new Error(
+      `documentation.yaml, « ${p.titre} » : la réalisation « ${p.realisation} » est introuvable parmi les fiches publiées.`
+    );
+  }
+  return { ...p, fiche, taille: tailleFichier(`docs/${p.fichier}`) };
+});
 ---
 
 <Layout

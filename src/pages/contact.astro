@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-// Les lignes suivent le numéro en tête de clé dans src/data/contact.yaml.
-const lignes = (await getCollection('contact')).sort((a, b) => a.id.localeCompare(b.id));
+// Les lignes suivent l'ordre de la liste dans src/data/contact.yaml.
+const lignes = (await getEntry('contact', 'contact'))!.data.map((data) => ({ data }));
 
 // Un lien http(s) s'ouvre dans un nouvel onglet ; mailto: et les liens internes non.
 const externe = (lien: string) => /^https?:\/\//i.test(lien);

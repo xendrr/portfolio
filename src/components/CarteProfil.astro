@@ -4,8 +4,9 @@ import { getEntry } from 'astro:content';
 
 const profil = (await getEntry('profil', 'profil'))!.data;
 
-// Photo de profil : src/assets/photo.jpg. Sans ce fichier, la carte garde les
-// initiales « AB ». import.meta.glob ne plante pas quand le fichier est absent.
+// Photo de profil : champ `photo` de profil.yaml (fichier de public/images/), sinon
+// src/assets/photo.jpg s'il existe, sinon les initiales « AB ». import.meta.glob ne
+// plante pas quand le fichier est absent.
 const photos = import.meta.glob<ImageMetadata>('../assets/photo.jpg', { eager: true, import: 'default' });
 const photo = Object.values(photos)[0];
 
@@ -29,7 +30,15 @@ const point = { cx: x(profil.longitude), cy: y(profil.latitude) };
 <aside class="carte" aria-label="Profil" transition:persist>
   <div class="carte__identite">
     {
-      photo ? (
+      profil.photo ? (
+        <img
+          class="avatar avatar--photo"
+          src={profil.photo}
+          width={320}
+          height={320}
+          alt={`Photo d'${profil.nom}`}
+        />
+      ) : photo ? (
         <Image
           class="avatar avatar--photo"
           src={photo}

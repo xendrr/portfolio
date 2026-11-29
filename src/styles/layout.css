@@ -71,7 +71,7 @@
   object-fit: cover;
 }
 
-/* Photo de profil (src/assets/photo.jpg) : même rayon que l'avatar. */
+/* Photo de profil (champ photo de profil.yaml ou src/assets/photo.jpg) : même rayon que l'avatar. */
 .avatar--photo {
   background: none;
 }

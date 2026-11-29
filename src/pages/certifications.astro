@@ -1,12 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Statut from '../components/Statut.astro';
 import { estACompleter } from '../lib/libelles';
 import { cheminDansDossier } from '../lib/fichiers';
 
-// L'ordre d'affichage suit le numéro en tête de clé dans certifications.yaml.
-const entrees = (await getCollection('certifications')).sort((a, b) => a.id.localeCompare(b.id));
+// L'ordre d'affichage est l'ordre de la liste dans certifications.yaml.
+const entrees = (await getEntry('certifications', 'certifications'))!.data.map((data, i) => ({
+  id: data.id ?? String(i + 1),
+  data,
+}));
 
 const sections = [
   {

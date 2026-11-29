@@ -5,8 +5,9 @@
 # supprimer celles que je ne maîtrise pas, reformuler les autres.
 #
 # Chaque entrée :
-#   clé                  : identifiant unique. Le numéro en tête fixe l'ordre
-#                          d'affichage : renuméroter pour réordonner la liste.
+#   id                   : identifiant unique (minuscules, sans accents). L'ordre
+#                          d'affichage est l'ordre de la liste : déplacer un bloc
+#                          pour réordonner.
 #   groupe               : competence | langue  (sépare les deux sections de la page)
 #   categorie            : le nom affiché
 #   niveau               : 0 à 100, affiché en barre et en pourcentage.
@@ -20,103 +21,104 @@
 #   details              : compétences précises, affichées quand on déplie la
 #                          ligne (compétences techniques uniquement)
 
-01-virtualisation:
-  groupe: competence
-  categorie: "Virtualisation"
-  niveau: 70
-  details:
-    - "Proxmox VE : création de machines virtuelles, utilisateurs et pools"
-    - "VirtualBox : réseaux NAT, interne et pont, export et import en .ova, instantanés"
-    - "KVM / QEMU"
+competences:
+  - id: virtualisation
+    groupe: competence
+    categorie: "Virtualisation"
+    niveau: 70
+    details:
+      - "Proxmox VE : création de machines virtuelles, utilisateurs et pools"
+      - "VirtualBox : réseaux NAT, interne et pont, export et import en .ova, instantanés"
+      - "KVM / QEMU"
 
-02-administration-systeme-linux:
-  groupe: competence
-  categorie: "Administration système Linux"
-  niveau: 60
-  details:
-    - "Installation et configuration d'une distribution serveur (Debian, Ubuntu)" # à vérifier
-    - "Gestion des utilisateurs, des groupes et des droits" # à vérifier
-    - "Gestion des paquets (apt) et des services (systemd)" # à vérifier
-    - "Serveur web Apache2 : hôtes virtuels et configuration" # à vérifier
-    - "Accès distant en SSH et authentification par clé" # à vérifier
-    - "Scripts shell et tâches planifiées (cron)" # à vérifier
+  - id: administration-systeme-linux
+    groupe: competence
+    categorie: "Administration système Linux"
+    niveau: 60
+    details:
+      - "Installation et configuration d'une distribution serveur (Debian, Ubuntu)" # à vérifier
+      - "Gestion des utilisateurs, des groupes et des droits" # à vérifier
+      - "Gestion des paquets (apt) et des services (systemd)" # à vérifier
+      - "Serveur web Apache2 : hôtes virtuels et configuration" # à vérifier
+      - "Accès distant en SSH et authentification par clé" # à vérifier
+      - "Scripts shell et tâches planifiées (cron)" # à vérifier
 
-03-reseau-tcp-ip:
-  groupe: competence
-  categorie: "Réseau TCP/IP"
-  niveau: 60
-  details:
-    - "Adressage IPv4, masques et découpage en sous-réseaux" # à vérifier
-    - "Modèles OSI et TCP/IP" # à vérifier
-    - "Configuration de commutateurs et de VLAN" # à vérifier
-    - "Routage statique et routage dynamique" # à vérifier
-    - "Mise en place des services DHCP et DNS" # à vérifier
-    - "Analyse de trames avec Wireshark" # à vérifier
+  - id: reseau-tcp-ip
+    groupe: competence
+    categorie: "Réseau TCP/IP"
+    niveau: 60
+    details:
+      - "Adressage IPv4, masques et découpage en sous-réseaux" # à vérifier
+      - "Modèles OSI et TCP/IP" # à vérifier
+      - "Configuration de commutateurs et de VLAN" # à vérifier
+      - "Routage statique et routage dynamique" # à vérifier
+      - "Mise en place des services DHCP et DNS" # à vérifier
+      - "Analyse de trames avec Wireshark" # à vérifier
 
-04-administration-systeme-windows:
-  groupe: competence
-  categorie: "Administration système Windows"
-  niveau: 55
-  details:
-    - "Active Directory : utilisateurs, groupes, unités d'organisation" # à vérifier
-    - "Stratégies de groupe (GPO)" # à vérifier
-    - "Services DNS et DHCP sous Windows Server" # à vérifier
-    - "Partages de fichiers et permissions NTFS" # à vérifier
-    - "Sauvegarde et restauration d'un serveur" # à vérifier
-    - "PowerShell : scripts d'administration courants" # à vérifier
+  - id: administration-systeme-windows
+    groupe: competence
+    categorie: "Administration système Windows"
+    niveau: 55
+    details:
+      - "Active Directory : utilisateurs, groupes, unités d'organisation" # à vérifier
+      - "Stratégies de groupe (GPO)" # à vérifier
+      - "Services DNS et DHCP sous Windows Server" # à vérifier
+      - "Partages de fichiers et permissions NTFS" # à vérifier
+      - "Sauvegarde et restauration d'un serveur" # à vérifier
+      - "PowerShell : scripts d'administration courants" # à vérifier
 
-05-cybersecurite:
-  groupe: competence
-  categorie: "Cybersécurité"
-  niveau: 50
-  details:
-    - "Pare-feu : écriture de règles de filtrage" # à vérifier
-    - "VPN : tunnel chiffré et accès distant" # à vérifier
-    - "Durcissement d'un poste et d'un serveur" # à vérifier
-    - "Gestion des identités et des droits d'accès" # à vérifier
-    - "Sauvegarde et plan de reprise d'activité" # à vérifier
-    - "Bonnes pratiques : mots de passe, hameçonnage, mises à jour" # à vérifier
+  - id: cybersecurite
+    groupe: competence
+    categorie: "Cybersécurité"
+    niveau: 50
+    details:
+      - "Pare-feu : écriture de règles de filtrage" # à vérifier
+      - "VPN : tunnel chiffré et accès distant" # à vérifier
+      - "Durcissement d'un poste et d'un serveur" # à vérifier
+      - "Gestion des identités et des droits d'accès" # à vérifier
+      - "Sauvegarde et plan de reprise d'activité" # à vérifier
+      - "Bonnes pratiques : mots de passe, hameçonnage, mises à jour" # à vérifier
 
-06-bases-de-donnees:
-  groupe: competence
-  categorie: "Bases de données"
-  niveau: 45
-  details:
-    - "Modèle relationnel et schéma de données" # à vérifier
-    - "SQL : sélections, filtres et jointures" # à vérifier
-    - "Création et modification de tables" # à vérifier
-    - "Sauvegarde et restauration d'une base" # à vérifier
-    - "Gestion des droits d'accès aux données" # à vérifier
+  - id: bases-de-donnees
+    groupe: competence
+    categorie: "Bases de données"
+    niveau: 45
+    details:
+      - "Modèle relationnel et schéma de données" # à vérifier
+      - "SQL : sélections, filtres et jointures" # à vérifier
+      - "Création et modification de tables" # à vérifier
+      - "Sauvegarde et restauration d'une base" # à vérifier
+      - "Gestion des droits d'accès aux données" # à vérifier
 
-07-scripting-python:
-  groupe: competence
-  categorie: "Scripting Python"
-  niveau: 40
-  details:
-    - "Bases du langage : variables, conditions, boucles, fonctions" # à vérifier
-    - "Manipulation de fichiers et de chaînes de caractères" # à vérifier
-    - "Scripts d'automatisation de tâches d'administration" # à vérifier
-    - "Appel d'API REST et traitement de réponses JSON" # à vérifier
-    - "Gestion des erreurs et journalisation" # à vérifier
+  - id: scripting-python
+    groupe: competence
+    categorie: "Scripting Python"
+    niveau: 40
+    details:
+      - "Bases du langage : variables, conditions, boucles, fonctions" # à vérifier
+      - "Manipulation de fichiers et de chaînes de caractères" # à vérifier
+      - "Scripts d'automatisation de tâches d'administration" # à vérifier
+      - "Appel d'API REST et traitement de réponses JSON" # à vérifier
+      - "Gestion des erreurs et journalisation" # à vérifier
 
-01-francais:
-  groupe: langue
-  categorie: "Français"
-  mention: "Natif"
+  - id: francais
+    groupe: langue
+    categorie: "Français"
+    mention: "Natif"
 
-02-russe:
-  groupe: langue
-  categorie: "Russe"
-  mention: "Natif"
+  - id: russe
+    groupe: langue
+    categorie: "Russe"
+    mention: "Natif"
 
-03-ukrainien:
-  groupe: langue
-  categorie: "Ukrainien"
-  mention: "Natif"
+  - id: ukrainien
+    groupe: langue
+    categorie: "Ukrainien"
+    mention: "Natif"
 
-04-anglais:
-  groupe: langue
-  categorie: "Anglais"
-  niveau: 80
-  afficher_pourcentage: false
-  mention: "C1"
+  - id: anglais
+    groupe: langue
+    categorie: "Anglais"
+    niveau: 80
+    afficher_pourcentage: false
+    mention: "C1"

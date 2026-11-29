@@ -50,7 +50,7 @@ Le texte secondaire et le lien clairs sont un peu plus foncés que ceux d'Apple 
 
 Modèle « carte de profil + panneau à onglets » (`src/layouts/Layout.astro`).
 
-- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : déposer `src/assets/photo.jpg`** (recadrée en carré, ~160 px). À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Projet professionnel, Mentions légales).
+- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo du champ `photo` de `profil.yaml`, sinon `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : l'envoyer depuis `/admin` (Profil, champ Photo → `public/images/`) ou écrire son chemin dans `photo`** (carrée, ~320 px) ; repli : déposer `src/assets/photo.jpg`. À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Projet professionnel, Mentions légales).
 - **Mobile** : la carte passe au-dessus en version compacte ; les onglets défilent horizontalement.
 - **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Veille, Stage, Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
 - L'e-mail ne figure que sur `/contact` (LinkedIn aussi sur la carte). Le JSON-LD `Person` de l'accueil garde `sameAs`. Aucun lien ni e-mail en dur dans les composants : tout vient de `profil.yaml` et `contact.yaml`.
@@ -64,13 +64,17 @@ Dans la carte. Données dans `src/data/profil.yaml` (`ville`, `latitude`, `longi
 
 ### Où modifier quoi (tout sans toucher à un fichier `.astro`)
 
+Tout se modifie soit dans les fichiers, soit depuis l'interface **`/admin`** (Sveltia CMS, voir plus bas et `ADMIN.md`).
+
+**Structure des fichiers YAML de `src/data/`** : `profil.yaml` est un objet sous la clé `profil:`. `competences.yaml`, `certifications.yaml`, `contact.yaml` et `documentation.yaml` sont des **listes ordonnées** sous une clé racine du même nom (`competences:` puis `- id: …`) ; l'ordre d'affichage est l'ordre de la liste (plus de clés numérotées `01-…`). Chaque fichier est chargé par `file()` en **une seule entrée** (identifiant = la clé racine) dont les données sont le tableau (schéma `z.array(…)`) ; les pages lisent `getEntry('competences', 'competences')`. Le champ `id` des éléments est facultatif pour le site (les certifications s'en servent pour leurs ancres).
+
 Site **uniquement en français**. Chaque fichier de données commence par un commentaire qui explique ses champs.
 
 | Quoi | Fichier |
 |---|---|
 | Profil : nom, grand titre, texte d'accueil, naissance, widget, liens CV / GitHub / LinkedIn | `src/data/profil.yaml` |
-| Contact : une entrée par ligne (`libelle`, `valeur`, `lien`), dans l'ordre du fichier | `src/data/contact.yaml` |
-| Photo de profil | `src/assets/photo.jpg` |
+| Contact : une entrée par ligne (`libelle`, `valeur`, `lien`), dans l'ordre de la liste | `src/data/contact.yaml` |
+| Photo de profil | champ `photo` de `profil.yaml` (fichier de `public/images/`) ; repli `src/assets/photo.jpg` |
 | Réalisations (TP, projets…) | `src/content/realisations/<slug>.md` |
 | PDF des réalisations | `public/docs/` |
 | Images des réalisations | `public/realisations/<slug>/` |
@@ -81,6 +85,10 @@ Site **uniquement en français**. Chaque fichier de données commence par un com
 | Veille | `src/content/veille/<slug>.md` |
 
 Chaque dossier de contenu a un `exemple.md` en `draft: true` qui montre tous les champs.
+
+### Interface d'administration `/admin` (Sveltia CMS)
+
+`public/admin/index.html` charge Sveltia CMS depuis unpkg (`noindex`) ; `public/admin/config.yml` décrit les collections (backend GitHub `xendrr/portfolio`, branche `main`, libellés en français). Le site reste 100 % statique : aucune dépendance npm, aucun adaptateur. `/admin` est exclu du sitemap et du `robots.txt`. Chaque champ média enregistre le chemin attendu par les schémas (`/docs/…`, `/realisations/<slug>/…`, `/certifications/…`, `/images/…`). **Toute modification d'un schéma de `src/content.config.ts` doit être répercutée dans `config.yml`** (et inversement). Connexion et test local : `ADMIN.md`.
 
 ### Accueil
 
@@ -114,7 +122,7 @@ draft: false
 
 ### Compétences — `src/data/competences.yaml`
 
-Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Bases de données 45, Python 40. Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). Le numéro en tête de clé fixe l'ordre. Le tableau de couverture C1–C6 reste en bas, replié.
+Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Bases de données 45, Python 40. Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). L'ordre d'affichage est l'ordre de la liste. Le tableau de couverture C1–C6 reste en bas, replié.
 
 ### Stage — `src/content/stages/*.md`
 
