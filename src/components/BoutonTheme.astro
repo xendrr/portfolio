@@ -1,0 +1,45 @@
+---
+// Bouton de thème : force le mode clair ou sombre et mémorise le choix.
+// Le thème initial est appliqué avant l'affichage par le script inline de
+// Layout.astro ; sans choix mémorisé, le site suit prefers-color-scheme.
+---
+
+<button type="button" class="bouton-icone bouton-theme" id="bouton-theme" aria-label="Changer de thème">
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+    <path d="M10 3a7 7 0 0 1 0 14Z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<script>
+  const bouton = document.getElementById('bouton-theme');
+  const racine = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function themeActuel(): 'light' | 'dark' {
+    const force = racine.getAttribute('data-theme');
+    if (force === 'light' || force === 'dark') return force;
+    return media.matches ? 'dark' : 'light';
+  }
+
+  function majLibelle() {
+    bouton?.setAttribute(
+      'aria-label',
+      themeActuel() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'
+    );
+  }
+
+  majLibelle();
+  media.addEventListener('change', majLibelle);
+
+  bouton?.addEventListener('click', () => {
+    const suivant = themeActuel() === 'dark' ? 'light' : 'dark';
+    racine.setAttribute('data-theme', suivant);
+    try {
+      localStorage.setItem('theme', suivant);
+    } catch {
+      // Stockage indisponible (navigation privée…) : le choix vaut pour cette page.
+    }
+    majLibelle();
+  });
+</script>

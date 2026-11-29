@@ -1,64 +1,73 @@
+/*
+ * Tokens du site. Toutes les couleurs, tailles et espacements viennent d'ici.
+ *
+ * Couleurs : chaque token porte sa valeur claire et sa valeur sombre avec
+ * light-dark(). Le thème suit prefers-color-scheme ; le bouton de thème
+ * force l'un ou l'autre avec data-theme sur <html> (voir Layout.astro).
+ * Contrastes WCAG vérifiés : voir CLAUDE.md §7.
+ */
+
 :root {
-  --color-bg: #f4f5f3;
-  --color-surface: #ffffff;
-  --color-ink: #1c2327;
-  --color-ink-secondary: #56626a;
-  --color-border: #d4d9d6;
-  --color-accent: #16706c;
-  --color-status-done: #2f7a55;
-  --color-status-progress: #8f5c0f;
+  color-scheme: light dark;
 
-  --font-heading: 'Red Hat Display', system-ui, sans-serif;
-  --font-body: 'Red Hat Text', system-ui, sans-serif;
-  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+  /* Surfaces */
+  --fond: light-dark(#f8f8f6, #121416);
+  --surface: light-dark(#ffffff, #191c1f);
+  --surface-2: light-dark(#f0f1ee, #202428);
 
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-md: 1.125rem;
-  --font-size-lg: 1.375rem;
-  --font-size-xl: 1.75rem;
-  --font-size-xxl: 2.25rem;
+  /* Texte */
+  --encre: light-dark(#1b1d1f, #e7e9eb);
+  --encre-2: light-dark(#5a6066, #9ea6ae);
 
-  --line-height-base: 1.6;
-  --measure: 75ch;
+  /* Traits */
+  --trait: light-dark(#d9dcdf, #2d3237);
+  --trait-arbre: light-dark(#aeb4ba, #4e565e);
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
+  /* Accent unique : liens, focus, élément actif */
+  --accent: light-dark(#2747b8, #93a9ff);
 
-  --radius: 6px;
-  --border-width: 1px;
+  /* Voyants d'état (graphiques, contraste ≥ 3:1) */
+  --voyant-ok: light-dark(#1f8a4c, #3fbf73);
+  --voyant-encours: light-dark(#b86e00, #e3a03a);
+  --voyant-eteint: light-dark(#878d93, #7d858d);
 
-  --focus-ring: 0 0 0 3px rgba(22, 112, 108, 0.35);
+  /* Typographie */
+  --police-texte: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --police-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+
+  --taille-petit: 0.875rem; /* 14 px */
+  --taille-texte: 1.0625rem; /* 17 px */
+  --taille-h3: 1.125rem; /* 18 px */
+  --taille-h2: 1.375rem; /* 22 px */
+  --taille-h1: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem); /* 28 à 36 px */
+  --taille-code: 0.9375rem; /* 15 px, blocs de code */
+
+  --interligne: 1.6;
+  --interligne-titre: 1.25;
+  --mesure: 68ch;
+
+  /* Espacements : base 4 px */
+  --e-1: 0.25rem; /* 4 px */
+  --e-2: 0.5rem; /* 8 px */
+  --e-3: 0.75rem; /* 12 px */
+  --e-4: 1rem; /* 16 px */
+  --e-5: 1.5rem; /* 24 px */
+  --e-6: 2rem; /* 32 px */
+  --e-7: 3rem; /* 48 px */
+  --e-8: 4rem; /* 64 px */
+  --e-9: 6rem; /* 96 px */
+
+  /* Mise en page */
+  --largeur-page: 64rem;
+  --marge-page: clamp(var(--e-4), 4vw, var(--e-6));
+  --rayon: 6px;
+  --cible: 2.75rem; /* 44 px : cibles tactiles */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-bg: #151b1f;
-    --color-surface: #1c2429;
-    --color-ink: #e3e8e6;
-    --color-ink-secondary: #9aa7a6;
-    --color-border: #2e3a40;
-    --color-accent: #5bbfb8;
-    --color-status-done: #4fae7c;
-    --color-status-progress: #d08a2e;
-
-    --focus-ring: 0 0 0 3px rgba(91, 191, 184, 0.4);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #151b1f;
-  --color-surface: #1c2429;
-  --color-ink: #e3e8e6;
-  --color-ink-secondary: #9aa7a6;
-  --color-border: #2e3a40;
-  --color-accent: #5bbfb8;
-  --color-status-done: #4fae7c;
-  --color-status-progress: #d08a2e;
-
-  --focus-ring: 0 0 0 3px rgba(91, 191, 184, 0.4);
+  color-scheme: dark;
 }

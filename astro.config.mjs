@@ -1,7 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 
 import sitemap from '@astrojs/sitemap';
+import { pluginTableaux, pluginACompleter } from './src/lib/markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,5 +16,10 @@ export default defineConfig({
     // La fiche VPN a été renommée lors de la refonte (novembre 2026).
     '/realisations/vpn': '/realisations/vpn-wireguard',
   },
-  integrations: [sitemap()]
+  markdown: {
+    // Blocs de code mis en forme par le CSS, sans coloration syntaxique.
+    syntaxHighlight: false,
+    processor: satteri({ hastPlugins: [pluginTableaux, pluginACompleter] }),
+  },
+  integrations: [sitemap()],
 });

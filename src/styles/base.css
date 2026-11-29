@@ -1,0 +1,264 @@
+/*
+ * Éléments HTML et contenu Markdown (.prose).
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--e-5);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  line-height: var(--interligne);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  line-height: var(--interligne-titre);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--taille-h1);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--taille-h2);
+}
+
+h3 {
+  font-size: var(--taille-h3);
+}
+
+h4 {
+  font-size: var(--taille-texte);
+}
+
+p,
+ul,
+ol,
+dl,
+figure,
+blockquote,
+pre,
+table {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding-left: var(--e-5);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--police-mono);
+}
+
+code {
+  font-size: 0.875em;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow-x: auto;
+  padding: var(--e-4);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--surface-2);
+  font-size: var(--taille-code);
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--trait);
+  margin: var(--e-7) 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Utilitaires */
+
+.visuellement-cache {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--police-mono);
+  font-size: 0.9em;
+}
+
+/* Contenu Markdown */
+
+.prose {
+  max-width: var(--mesure);
+}
+
+.prose > * + * {
+  margin-top: var(--e-4);
+}
+
+.prose h2 {
+  margin-top: var(--e-7);
+  padding-top: var(--e-5);
+  border-top: 1px solid var(--trait);
+}
+
+.prose h3 {
+  margin-top: var(--e-6);
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: var(--e-3);
+}
+
+.prose li + li {
+  margin-top: var(--e-1);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: var(--e-1);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose pre,
+.prose .tableau-defilant {
+  max-width: none;
+}
+
+/* Un paragraphe « À compléter » (marqué par src/lib/rehype-a-completer.mjs) */
+.prose .a-completer {
+  color: var(--encre-2);
+  font-style: italic;
+}
+
+/* Tableaux (enveloppés par src/lib/rehype-tableaux.mjs) */
+
+.tableau-defilant {
+  overflow-x: auto;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+th,
+td {
+  padding: var(--e-2) var(--e-3);
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--surface-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+td code,
+th code {
+  padding: 0;
+  background: none;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

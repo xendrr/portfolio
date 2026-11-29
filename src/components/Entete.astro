@@ -1,0 +1,79 @@
+---
+import BoutonTheme from './BoutonTheme.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const liens = [
+  { href: '/realisations', label: 'Réalisations' },
+  { href: '/competences', label: 'Compétences' },
+  { href: '/certifications', label: 'Certifications' },
+  { href: '/stage', label: 'Stage' },
+  { href: '/galerie', label: 'Galerie' },
+  { href: '/cv', label: 'CV' },
+];
+
+// Les projets sont des réalisations : la rubrique reste active sur /projets.
+const estActif = (href: string) =>
+  path === href ||
+  path.startsWith(`${href}/`) ||
+  (href === '/realisations' && path === '/projets');
+---
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="entete__nom" href="/" aria-current={path === '/' ? 'page' : undefined}>Alexandre Bahar</a>
+
+    <button
+      type="button"
+      class="bouton-icone bouton-menu"
+      id="bouton-menu"
+      aria-controls="nav-principale"
+      aria-expanded="false"
+    >
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5.5h14M3 10h14M3 14.5h14"></path>
+      </svg>
+      <span class="visuellement-cache">Menu</span>
+    </button>
+
+    <nav id="nav-principale" class="nav-principale" aria-label="Navigation principale">
+      <ul>
+        {
+          liens.map((lien) => (
+            <li>
+              <a href={lien.href} aria-current={estActif(lien.href) ? 'page' : undefined}>
+                {lien.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <BoutonTheme />
+  </div>
+</header>
+
+<script>
+  // Menu repliable sous 640 px : aria-expanded sur le bouton, data-ouvert sur
+  // la navigation (le CSS la masque tant que l'attribut est absent).
+  const bouton = document.getElementById('bouton-menu');
+  const nav = document.getElementById('nav-principale');
+
+  function ouvrir(ouvert: boolean) {
+    if (!bouton || !nav) return;
+    bouton.setAttribute('aria-expanded', String(ouvert));
+    nav.toggleAttribute('data-ouvert', ouvert);
+  }
+
+  bouton?.addEventListener('click', () => {
+    ouvrir(bouton.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && bouton?.getAttribute('aria-expanded') === 'true') {
+      ouvrir(false);
+      bouton.focus();
+    }
+  });
+</script>

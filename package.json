@@ -12,10 +12,10 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.2",
     "@astrojs/sitemap": "^3.7.4",
-    "@fontsource/red-hat-display": "^5.3.0",
-    "@fontsource/red-hat-mono": "^5.3.0",
-    "@fontsource/red-hat-text": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "astro": "^7.3.5"
   },
   "allowScripts": {
