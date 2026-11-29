@@ -6,6 +6,7 @@ backend:
   name: github
   repo: xendrr/portfolio
   branch: main
+  base_url: https://sveltia-cms-auth.lewayemail.workers.dev
 
 site_url: https://alexandrebahar.com
 locale: fr
