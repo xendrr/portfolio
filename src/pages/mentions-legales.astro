@@ -2,16 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Mentions légales" description="Éditeur et hébergeur du site.">
-  <h1>Mentions légales</h1>
+<Layout title="Mentions légales" description="Éditeur et hébergeur du site alexandrebahar.com.">
+  <header class="tete">
+    <h1>Mentions légales</h1>
+  </header>
 
-  <section>
+  <div class="prose">
     <h2>Éditeur</h2>
-    <p>Alexandre Bahar — <a href="mailto:alexandrebaharfrance@gmail.com">alexandrebaharfrance@gmail.com</a></p>
-  </section>
+    <p>Alexandre Bahar. Coordonnées sur la page <a href="/contact">Contact</a>.</p>
 
-  <section>
     <h2>Hébergeur</h2>
-    <p>Cloudflare, Inc.</p>
-  </section>
+    <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
+
+    <h2>Données personnelles</h2>
+    <p>
+      Ce site est statique : il ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience. Le thème
+      clair ou sombre choisi avec le bouton de l'en-tête est mémorisé dans le stockage local du navigateur et
+      n'est envoyé nulle part.
+    </p>
+  </div>
 </Layout>

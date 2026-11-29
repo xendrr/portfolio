@@ -1,38 +1,31 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import ListeRealisations from '../components/ListeRealisations.astro';
 
 const projets = (
   await getCollection('realisations', ({ data }) => !data.draft && data.type === 'projet')
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<Layout title="Projets" description="Réalisations de type projet.">
-  <h1>Projets</h1>
+<Layout
+  title="Projets"
+  description="Projets d'Alexandre Bahar en BTS SIO SISR : infrastructure réseau d'un lab virtuel, VPN WireGuard et portfolio."
+>
+  <header class="tete">
+    <p class="tete__chemin"><a href="/realisations">Réalisations</a></p>
+    <h1>Projets</h1>
+    <p class="tete__intro">
+      Les réalisations les plus longues, qui regroupent plusieurs services ou plusieurs étapes. Les TP sont
+      sur la page <a href="/realisations?type=tp">Réalisations</a>.
+    </p>
+  </header>
 
   {
     projets.length === 0 ? (
-      <p class="empty-state">Aucun projet publié pour le moment.</p>
+      <p class="vide">Aucun projet publié pour le moment.</p>
     ) : (
-      <ul class="item-list">
-        {projets.map((r) => (
-          <li>
-            <a class="item-row" href={`/realisations/${r.id}`}>
-              <div class="item-row__header">
-                <span class="item-row__title">{r.data.title}</span>
-                <span class="item-row__meta">
-                  <span class={`badge badge--${r.data.statut}`}>
-                    <span class="status-dot" aria-hidden="true"></span>
-                    {r.data.statut === 'termine' ? 'Terminé' : 'En cours'}
-                  </span>
-                  · {r.data.periode}
-                </span>
-              </div>
-              <p class="item-row__resume">{r.data.resume}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <ListeRealisations realisations={projets} afficherType={false} />
     )
   }
 </Layout>

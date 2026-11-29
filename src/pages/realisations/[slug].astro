@@ -1,60 +1,154 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Statut from '../../components/Statut.astro';
+import { COMPETENCES, TYPES } from '../../lib/libelles';
+import { tailleFichier } from '../../lib/fichiers';
 
 export async function getStaticPaths() {
   const realisations = await getCollection('realisations', ({ data }) => !data.draft);
-  return realisations.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return realisations.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
 const { data } = entry;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
 
-const typeLabels: Record<string, string> = {
-  tp: 'TP',
-  projet: 'Projet',
-  stage: 'Stage',
-  perso: 'Personnel',
-};
+const toutes = await getCollection('realisations', ({ data }) => !data.draft);
+const parent = data.parent ? toutes.find((r) => r.id === data.parent) : undefined;
+const services = toutes
+  .filter((r) => r.data.parent === entry.id)
+  .map((r) => ({ id: r.id, nom: r.data.service ?? r.data.libelle ?? r.data.title }))
+  .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+
+const taillePdf = data.pdf ? tailleFichier(`docs/${data.pdf}`) : undefined;
+
+const rubrique = {
+  projet: { libelle: 'Projets', href: '/projets' },
+  tp: { libelle: 'TP', href: '/realisations?type=tp' },
+  stage: { libelle: 'Stage', href: '/realisations?type=stage' },
+  perso: { libelle: 'Personnel', href: '/realisations?type=perso' },
+}[data.type];
 ---
 
 <Layout title={data.title} description={data.resume}>
-  <article>
-    <p><a href="/realisations">&larr; Toutes les réalisations</a></p>
-    <h1>{data.title}</h1>
+  <article class="fiche">
+    <header class="tete">
+      <p class="tete__chemin">
+        <a href="/realisations">Réalisations</a> / <a href={rubrique.href}>{rubrique.libelle}</a>
+      </p>
+      <h1>{data.title}</h1>
+      <p class="tete__intro">{data.resume}</p>
+    </header>
 
-    <dl class="field-list">
-      <div>
-        <dt>Statut</dt>
-        <dd>
-          <span class={`badge badge--${data.statut}`}>
-            <span class="status-dot" aria-hidden="true"></span>
-            {data.statut === 'termine' ? 'Terminé' : 'En cours'}
-          </span>
-        </dd>
-      </div>
-      <div>
-        <dt>Type</dt>
-        <dd>{typeLabels[data.type]}</dd>
-      </div>
-      <div>
-        <dt>Période</dt>
-        <dd>{data.periode}</dd>
-      </div>
-      <div>
-        <dt>Compétences</dt>
-        <dd>{data.competences.join(', ') || 'à définir'}</dd>
-      </div>
+    <dl class="meta fiche__meta">
+      <dt>État</dt>
+      <dd><Statut etat={data.statut} /></dd>
+
+      <dt>Type</dt>
+      <dd>{TYPES[data.type]}</dd>
+
+      <dt>Période</dt>
+      <dd>{data.periode}</dd>
+
+      <dt>Compétences</dt>
+      <dd>
+        {
+          data.competences.length > 0 ? (
+            <ul class="fiche__competences">
+              {data.competences.map((c) => (
+                <li>
+                  <span class="fiche__code">{c}</span> {COMPETENCES[c]}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            'À définir'
+          )
+        }
+      </dd>
+
+      <dt>Technologies</dt>
+      <dd>{data.technologies.join(' · ')}</dd>
+
+      {
+        parent && (
+          <>
+            <dt>Projet</dt>
+            <dd>
+              <a href={`/realisations/${parent.id}`}>{parent.data.libelle ?? parent.data.title}</a>
+            </dd>
+          </>
+        )
+      }
+
+      {
+        services.length > 0 && (
+          <>
+            <dt>Services</dt>
+            <dd>
+              <ul class="fiche__services">
+                {services.map((s) => (
+                  <li>
+                    <a href={`/realisations/${s.id}`}>{s.nom}</a>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )
+      }
+
+      {
+        data.pdf && (
+          <>
+            <dt>Procédure</dt>
+            <dd>
+              <a href={`/docs/${data.pdf}`}>
+                Procédure complète <span class="fiche__detail">(PDF, {taillePdf})</span>
+              </a>
+            </dd>
+          </>
+        )
+      }
     </dl>
 
-    <ul class="tag-list">
-      {data.technologies.map((tech) => <li class="tag">{tech}</li>)}
-    </ul>
+    <div class="fiche__corps">
+      {
+        sections.length > 0 && (
+          <>
+            <nav class="sommaire sommaire--colonne" aria-label="Sommaire">
+              <h2 class="sommaire__titre">Sommaire</h2>
+              <ul>
+                {sections.map((s) => (
+                  <li>
+                    <a href={`#${s.slug}`}>{s.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <details class="sommaire sommaire--repli">
+              <summary>Sommaire</summary>
+              <nav aria-label="Sommaire">
+                <ul>
+                  {sections.map((s) => (
+                    <li>
+                      <a href={`#${s.slug}`}>{s.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
+          </>
+        )
+      }
 
-    <Content />
+      <div class="prose fiche__texte">
+        <Content />
+      </div>
+    </div>
+
+    <p class="fiche__retour"><a href="/realisations">Toutes les réalisations</a></p>
   </article>
 </Layout>

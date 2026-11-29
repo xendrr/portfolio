@@ -44,7 +44,7 @@
 
   --interligne: 1.6;
   --interligne-titre: 1.25;
-  --mesure: 68ch;
+  --mesure: 40rem; /* ≈ 75 caractères à 17 px */
 
   /* Espacements : base 4 px */
   --e-1: 0.25rem; /* 4 px */

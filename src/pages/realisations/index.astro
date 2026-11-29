@@ -1,79 +1,85 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-
-const typeLabels: Record<string, string> = {
-  tp: 'TP',
-  projet: 'Projet',
-  stage: 'Stage',
-  perso: 'Personnel',
-};
+import ListeRealisations from '../../components/ListeRealisations.astro';
+import { ORDRE_TYPES, TYPES_PLURIEL } from '../../lib/libelles';
 
 const realisations = (await getCollection('realisations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+
+// Un filtre par type présent, avec son nombre de fiches.
+const filtres = ORDRE_TYPES.map((type) => ({
+  type,
+  libelle: TYPES_PLURIEL[type],
+  nombre: realisations.filter((r) => r.data.type === type).length,
+})).filter((f) => f.nombre > 0);
 ---
 
-<Layout title="Réalisations" description="Liste des réalisations : TP, projets, stage et travaux personnels.">
-  <h1>Réalisations</h1>
-
-  <div class="filters" role="group" aria-label="Filtrer par type" id="filtres">
-    <a href="#" data-type="all" aria-current="true">Tous</a>
-    {
-      Object.entries(typeLabels).map(([value, label]) => (
-        <a href="#" data-type={value}>{label}</a>
-      ))
-    }
-  </div>
+<Layout
+  title="Réalisations"
+  description="Réalisations d'Alexandre Bahar en BTS SIO SISR : projets et TP documentés selon la trame de l'épreuve E5."
+>
+  <header class="tete">
+    <h1>Réalisations</h1>
+    <p class="tete__intro">
+      Chaque fiche suit la trame de l'épreuve E5 : contexte, besoin, travail réalisé, difficultés, tests et
+      compétences mobilisées. Les procédures complètes sont sur la page <a href="/documentation">Documentation</a>.
+    </p>
+  </header>
 
   {
     realisations.length === 0 ? (
-      <p class="empty-state">Aucune réalisation publiée pour le moment.</p>
+      <p class="vide">Aucune réalisation publiée pour le moment.</p>
     ) : (
-      <ul class="item-list" id="liste-realisations">
-        {realisations.map((r) => (
-          <li data-type={r.data.type}>
-            <a class="item-row" href={`/realisations/${r.id}`}>
-              <div class="item-row__header">
-                <span class="item-row__title">{r.data.title}</span>
-                <span class="item-row__meta">
-                  <span class={`badge badge--${r.data.statut}`}>
-                    <span class="status-dot" aria-hidden="true"></span>
-                    {r.data.statut === 'termine' ? 'Terminé' : 'En cours'}
-                  </span>
-                  · {typeLabels[r.data.type]} · {r.data.periode}
-                </span>
-              </div>
-              <p class="item-row__resume">{r.data.resume}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <>
+        <div class="filtres" role="group" aria-label="Filtrer par type" id="filtres">
+          <button type="button" class="filtres__bouton" data-type="tous" aria-pressed="true">
+            Toutes <span class="filtres__nombre">{realisations.length}</span>
+          </button>
+          {filtres.map((f) => (
+            <button type="button" class="filtres__bouton" data-type={f.type} aria-pressed="false">
+              {f.libelle} <span class="filtres__nombre">{f.nombre}</span>
+            </button>
+          ))}
+        </div>
+        <p class="visuellement-cache" aria-live="polite" id="filtres-annonce"></p>
+        <ListeRealisations realisations={realisations} id="liste-realisations" />
+      </>
     )
   }
-
-  <script>
-    const filtres = document.getElementById('filtres');
-    const liste = document.getElementById('liste-realisations');
-
-    if (filtres && liste) {
-      const items = Array.from(liste.children) as HTMLElement[];
-      const links = Array.from(filtres.querySelectorAll('a')) as HTMLAnchorElement[];
-
-      filtres.addEventListener('click', (event) => {
-        const target = (event.target as HTMLElement).closest('a[data-type]') as HTMLAnchorElement | null;
-        if (!target) return;
-        event.preventDefault();
-
-        const type = target.dataset.type;
-        links.forEach((link) => link.removeAttribute('aria-current'));
-        target.setAttribute('aria-current', 'true');
-
-        items.forEach((item) => {
-          const show = type === 'all' || item.dataset.type === type;
-          item.hidden = !show;
-        });
-      });
-    }
-  </script>
 </Layout>
+
+<script>
+  // Filtre par type, sans rechargement. L'adresse /realisations?type=tp
+  // (utilisée par l'arborescence de l'accueil) ouvre la page déjà filtrée.
+  const groupe = document.getElementById('filtres');
+  const liste = document.getElementById('liste-realisations');
+  const annonce = document.getElementById('filtres-annonce');
+
+  if (groupe && liste) {
+    const boutons = Array.from(groupe.querySelectorAll<HTMLButtonElement>('button[data-type]'));
+    const lignes = Array.from(liste.children) as HTMLElement[];
+
+    const appliquer = (type: string, majAdresse: boolean) => {
+      if (!boutons.some((b) => b.dataset.type === type)) type = 'tous';
+      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+      let visibles = 0;
+      lignes.forEach((ligne) => {
+        const visible = type === 'tous' || ligne.dataset.type === type;
+        ligne.hidden = !visible;
+        if (visible) visibles += 1;
+      });
+      if (annonce && majAdresse) annonce.textContent = `${visibles} réalisation${visibles > 1 ? 's' : ''} affichée${visibles > 1 ? 's' : ''}`;
+      if (majAdresse) {
+        const url = new URL(window.location.href);
+        if (type === 'tous') url.searchParams.delete('type');
+        else url.searchParams.set('type', type);
+        history.replaceState(null, '', url);
+      }
+    };
+
+    boutons.forEach((b) => b.addEventListener('click', () => appliquer(b.dataset.type ?? 'tous', true)));
+    appliquer(new URLSearchParams(window.location.search).get('type') ?? 'tous', false);
+  }
+</script>

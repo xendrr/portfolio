@@ -262,3 +262,7 @@ th code {
     scroll-behavior: auto !important;
   }
 }
+
+.prose > :first-child {
+  margin-top: 0;
+}

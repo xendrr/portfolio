@@ -1,13 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { COMPETENCES, formaterDate } from '../../lib/libelles';
 
 export async function getStaticPaths() {
   const fiches = await getCollection('veille', ({ data }) => !data.draft);
-  return fiches.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return fiches.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
@@ -15,26 +13,41 @@ const { data } = entry;
 const { Content } = await render(entry);
 ---
 
-<Layout title={data.title} description={`Veille technologique : ${data.theme}`}>
-  <article>
-    <p><a href="/veille">&larr; Toutes les fiches de veille</a></p>
-    <h1>{data.title}</h1>
+<Layout title={data.title} description={`Veille technologique, thème ${data.theme} : ${data.title}.`}>
+  <article class="fiche">
+    <header class="tete">
+      <p class="tete__chemin"><a href="/veille">Veille</a></p>
+      <h1>{data.title}</h1>
+    </header>
 
-    <dl class="field-list">
-      <div>
-        <dt>Thème</dt>
-        <dd>{data.theme}</dd>
-      </div>
-      <div>
-        <dt>Source</dt>
-        <dd><a href={data.source} rel="noopener">{data.source}</a></dd>
-      </div>
-      <div>
-        <dt>Compétences</dt>
-        <dd>{data.competences.join(', ') || 'à définir'}</dd>
-      </div>
+    <dl class="meta fiche__meta">
+      <dt>Thème</dt>
+      <dd>{data.theme}</dd>
+
+      <dt>Source</dt>
+      <dd><a href={data.source} rel="noopener">{new URL(data.source).hostname}</a>, {formaterDate(data.sourceDate)}</dd>
+
+      <dt>Rédigée le</dt>
+      <dd>{formaterDate(data.date)}</dd>
+
+      <dt>Compétences</dt>
+      <dd>
+        <ul class="fiche__competences">
+          {
+            data.competences.map((c) => (
+              <li>
+                <span class="fiche__code">{c}</span> {COMPETENCES[c]}
+              </li>
+            ))
+          }
+        </ul>
+      </dd>
     </dl>
 
-    <Content />
+    <div class="prose">
+      <Content />
+    </div>
+
+    <p class="fiche__retour"><a href="/veille">Toutes les fiches de veille</a></p>
   </article>
 </Layout>

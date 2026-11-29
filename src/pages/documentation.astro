@@ -1,8 +1,61 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { tailleFichier } from '../lib/fichiers';
+import { estACompleter } from '../lib/libelles';
+
+const realisations = await getCollection('realisations', ({ data }) => !data.draft);
+
+// L'ordre d'affichage suit le numéro en tête de clé dans documentation.yaml.
+const procedures = (await getCollection('documentation'))
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((p) => {
+    const fiche = realisations.find((r) => r.id === p.data.realisation);
+    if (!fiche) {
+      throw new Error(
+        `documentation.yaml, « ${p.id} » : la réalisation « ${p.data.realisation} » est introuvable parmi les fiches publiées.`
+      );
+    }
+    return { ...p.data, fiche, taille: tailleFichier(`docs/${p.data.fichier}`) };
+  });
 ---
 
-<Layout title="Documentation" description="Procédures et ressources produites.">
-  <h1>Documentation</h1>
-  <p>À compléter — liens vers les procédures et ressources produites au fil des réalisations.</p>
+<Layout
+  title="Documentation"
+  description="Procédures techniques rédigées pendant mes réalisations : DHCP, DNS BIND9, OCS Inventory et GLPI, VPN WireGuard, Apache2, Nginx."
+>
+  <header class="tete">
+    <h1>Documentation</h1>
+    <p class="tete__intro">
+      Les procédures que j'ai rédigées pendant mes TP et projets, pas à pas et avec les captures de chaque
+      étape. Chaque procédure est liée à sa fiche de réalisation.
+    </p>
+  </header>
+
+  {
+    procedures.length === 0 ? (
+      <p class="vide">Aucune procédure publiée pour le moment.</p>
+    ) : (
+      <ul class="docs">
+        {procedures.map((p) => (
+          <li class="docs__ligne">
+            <h2 class="docs__titre">{p.titre}</h2>
+            <p>{p.description}</p>
+            <p class="docs__meta">
+              {!estACompleter(p.date) && <span>{p.date}</span>}
+              <span>
+                Fiche : <a href={`/realisations/${p.fiche.id}`}>{p.fiche.data.libelle ?? p.fiche.data.title}</a>
+              </span>
+            </p>
+            <p>
+              <a class="bouton" href={`/docs/${p.fichier}`} download>
+                Télécharger le PDF <span class="bouton__detail">{p.taille}</span>
+                <span class="visuellement-cache"> : {p.titre}</span>
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </Layout>

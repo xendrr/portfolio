@@ -1,10 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { tailleFichier } from '../lib/fichiers';
+
+const taille = tailleFichier('cv.pdf');
 ---
 
-<Layout title="CV" description="Téléchargement du CV d'Alexandre Bahar.">
-  <h1>CV</h1>
+<Layout title="CV" description="CV d'Alexandre Bahar, étudiant en BTS SIO option SISR, au format PDF.">
+  <header class="tete">
+    <h1>CV</h1>
+  </header>
+
   <p>
-    <a href="/cv.pdf" target="_blank" rel="noopener">Télécharger mon CV (PDF, nouvel onglet)</a>
+    <a class="bouton" href="/cv.pdf" target="_blank" rel="noopener">
+      Télécharger le CV <span class="bouton__detail">PDF, {taille}</span>
+      <span class="visuellement-cache"> (nouvel onglet)</span>
+    </a>
   </p>
 </Layout>

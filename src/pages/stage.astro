@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { estACompleter } from '../lib/libelles';
 
 // Tout le contenu de la page vit dans src/content/stage.md.
 const stage = await getEntry('stage', 'stage');
@@ -11,33 +12,33 @@ if (!stage) {
 
 const { Content } = await render(stage);
 const { entreprise, ville, periode, tuteur, service } = stage.data;
+
+const champs = [
+  { nom: 'Entreprise', valeur: entreprise },
+  { nom: 'Ville', valeur: ville },
+  { nom: 'Période', valeur: periode },
+  { nom: 'Service', valeur: service },
+  { nom: 'Tuteur', valeur: tuteur },
+];
 ---
 
-<Layout title="Stage" description="Contexte, entreprise, missions et bilan du stage.">
-  <h1>Stage</h1>
+<Layout title="Stage" description="Stage de BTS SIO SISR : entreprise, missions et bilan.">
+  <header class="tete">
+    <h1>Stage</h1>
+  </header>
 
-  <dl class="field-list">
-    <div>
-      <dt>Entreprise</dt>
-      <dd>{entreprise}</dd>
-    </div>
-    <div>
-      <dt>Ville</dt>
-      <dd>{ville}</dd>
-    </div>
-    <div>
-      <dt>Période</dt>
-      <dd>{periode}</dd>
-    </div>
-    <div>
-      <dt>Service</dt>
-      <dd>{service}</dd>
-    </div>
-    <div>
-      <dt>Tuteur</dt>
-      <dd>{tuteur}</dd>
-    </div>
+  <dl class="meta stage__meta">
+    {
+      champs.map((c) => (
+        <>
+          <dt>{c.nom}</dt>
+          <dd class:list={{ 'valeur-vide': estACompleter(c.valeur) }}>{c.valeur}</dd>
+        </>
+      ))
+    }
   </dl>
 
-  <Content />
+  <div class="prose stage__texte">
+    <Content />
+  </div>
 </Layout>

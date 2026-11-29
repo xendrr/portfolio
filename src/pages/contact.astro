@@ -3,31 +3,27 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Contact" description="Coordonnées et profils professionnels d'Alexandre Bahar.">
-  <h1>Contact</h1>
+  <header class="tete">
+    <h1>Contact</h1>
+    <p class="tete__intro">Pour me joindre ou consulter mon parcours.</p>
+  </header>
 
-  <ul>
-    <li>E-mail : <a href="mailto:alexandrebaharfrance@gmail.com">alexandrebaharfrance@gmail.com</a></li>
-    <li>
-      LinkedIn :{' '}
-      <a
-        href="https://www.linkedin.com/in/alexandre-bahar-395177385/"
-        target="_blank"
-        rel="noopener"
-        aria-label="LinkedIn d'Alexandre Bahar (nouvel onglet)"
-      >
-        alexandre-bahar-395177385
+  <dl class="meta contact">
+    <dt>E-mail</dt>
+    <dd><a href="mailto:alexandrebaharfrance@gmail.com">alexandrebaharfrance@gmail.com</a></dd>
+
+    <dt>LinkedIn</dt>
+    <dd>
+      <a href="https://www.linkedin.com/in/alexandre-bahar-395177385/" target="_blank" rel="noopener">
+        alexandre-bahar-395177385<span class="visuellement-cache"> (nouvel onglet)</span>
       </a>
-    </li>
-    <li>
-      GitHub :{' '}
-      <a
-        href="https://github.com/xendrr"
-        target="_blank"
-        rel="noopener"
-        aria-label="GitHub d'Alexandre Bahar (nouvel onglet)"
-      >
-        xendrr
+    </dd>
+
+    <dt>GitHub</dt>
+    <dd>
+      <a href="https://github.com/xendrr" target="_blank" rel="noopener">
+        xendrr<span class="visuellement-cache"> (nouvel onglet)</span>
       </a>
-    </li>
-  </ul>
+    </dd>
+  </dl>
 </Layout>

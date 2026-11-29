@@ -1,121 +1,158 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { CODES_COMPETENCES, COMPETENCES } from '../lib/libelles';
 
-const allCompetences = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] as const;
+// 50 est la valeur provisoire de competences.yaml : tant qu'un niveau la
+// garde, on n'affiche ni jauge ni pourcentage (CLAUDE.md §5).
+const NIVEAU_PROVISOIRE = 50;
 
 const realisations = (await getCollection('realisations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const covered = new Set(realisations.flatMap((r) => r.data.competences));
-const uncovered = allCompetences.filter((c) => !covered.has(c));
+const parCompetence = CODES_COMPETENCES.map((code) => ({
+  code,
+  nombre: realisations.filter((r) => r.data.competences.includes(code)).length,
+}));
+const nonCouvertes = parCompetence.filter((c) => c.nombre === 0).map((c) => c.code);
 
 // L'ordre d'affichage suit le numéro en tête de clé dans competences.yaml.
 const entrees = (await getCollection('competences')).sort((a, b) => a.id.localeCompare(b.id));
-const savoirFaire = entrees.flatMap((e) => (e.data.groupe === 'competence' ? [e.data] : []));
+const domaines = entrees.flatMap((e) => (e.data.groupe === 'competence' ? [e.data] : []));
 const langues = entrees.flatMap((e) => (e.data.groupe === 'langue' ? [e.data] : []));
 ---
 
 <Layout
   title="Compétences"
-  description="Niveaux par domaine, langues, et couverture des compétences du bloc 1."
+  description="Compétences techniques par domaine, langues, et couverture des six compétences du bloc 1 du BTS SIO par les réalisations."
 >
-  <h1>Compétences</h1>
+  <header class="tete">
+    <h1>Compétences</h1>
+    <p class="tete__intro">
+      Ce que je sais faire par domaine, les langues que je parle, et la couverture des six compétences du
+      bloc 1 par mes réalisations.
+    </p>
+  </header>
 
-  <section>
-    <h2>Ce que je maîtrise</h2>
-
-    <ul class="niveaux">
+  <section class="section" aria-labelledby="titre-domaines">
+    <h2 id="titre-domaines">Ce que je maîtrise</h2>
+    <ul class="domaines">
       {
-        savoirFaire.map((e) => (
-          <li>
-            {e.details.length > 0 ? (
-              <details class="niveau">
-                <summary class="niveau__ligne">
-                  <span class="niveau__nom">{e.categorie}</span>
-                  <span class="niveau__jauge" aria-hidden="true">
-                    <span class="niveau__part" style={`--niveau: ${e.niveau}%`} />
+        domaines.map((d) => {
+          const niveauConnu = d.niveau !== NIVEAU_PROVISOIRE;
+          const ligne = (
+            <>
+              <span class="domaines__nom">{d.categorie}</span>
+              {niveauConnu && (
+                <>
+                  <span class="domaines__jauge" aria-hidden="true">
+                    <span style={`inline-size: ${d.niveau}%`} />
                   </span>
-                  <span class="niveau__valeur">{e.niveau}&nbsp;%</span>
-                </summary>
-
-                <div class="niveau__detail">
-                  <ul>
-                    {e.details.map((detail) => (
+                  <span class="domaines__valeur">{d.niveau} %</span>
+                </>
+              )}
+            </>
+          );
+          return (
+            <li>
+              {d.details.length > 0 ? (
+                <details class="domaines__repli">
+                  <summary class="domaines__ligne">{ligne}</summary>
+                  <ul class="domaines__details">
+                    {d.details.map((detail) => (
                       <li>{detail}</li>
                     ))}
                   </ul>
-                </div>
-              </details>
-            ) : (
-              <div class="niveau__ligne niveau__ligne--fixe">
-                <span class="niveau__nom">{e.categorie}</span>
-                <span class="niveau__jauge" aria-hidden="true">
-                  <span class="niveau__part" style={`--niveau: ${e.niveau}%`} />
-                </span>
-                <span class="niveau__valeur">{e.niveau}&nbsp;%</span>
-              </div>
-            )}
-          </li>
-        ))
+                </details>
+              ) : (
+                <div class="domaines__ligne">{ligne}</div>
+              )}
+            </li>
+          );
+        })
       }
     </ul>
   </section>
 
-  <section>
-    <h2>Langues</h2>
-
+  <section class="section" aria-labelledby="titre-langues">
+    <h2 id="titre-langues">Langues</h2>
     <ul class="langues">
       {
-        langues.map((e) => (
+        langues.map((l) => (
           <li>
-            <span class="langues__nom">{e.categorie}</span>
-            <span class="langues__niveau">{e.niveau}</span>
+            <span class="langues__nom">{l.categorie}</span> : {l.niveau}
           </li>
         ))
       }
     </ul>
   </section>
 
-  <details class="couverture">
-    <summary class="couverture__bouton">Afficher le tableau de couverture C1–C6</summary>
+  <section class="section" aria-labelledby="titre-couverture">
+    <h2 id="titre-couverture">Couverture du bloc 1</h2>
 
-    <p>Couverture des six compétences du bloc 1 par les réalisations du portfolio.</p>
+    <details class="couverture">
+      <summary class="bouton">Tableau de couverture C1–C6</summary>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Réalisation</th>
-            {allCompetences.map((c) => <th scope="col">{c}</th>)}
-          </tr>
-        </thead>
-        <tbody>
+      <div class="couverture__contenu">
+        <dl class="couverture__legende">
           {
-            realisations.map((r) => (
-              <tr>
-                <th scope="row">
-                  <a href={`/realisations/${r.id}`}>{r.data.title}</a>
-                </th>
-                {allCompetences.map((c) => (
-                  <td>{r.data.competences.includes(c) ? '✓' : ''}</td>
-                ))}
-              </tr>
+            CODES_COMPETENCES.map((code) => (
+              <>
+                <dt>{code}</dt>
+                <dd>{COMPETENCES[code]}</dd>
+              </>
             ))
           }
-        </tbody>
-      </table>
-    </div>
+        </dl>
 
-    <p>
-      {
-        uncovered.length > 0 ? (
-          <>Compétences non couvertes à ce jour : {uncovered.join(', ')}.</>
-        ) : (
-          'Les six compétences sont couvertes par au moins une réalisation.'
-        )
-      }
-    </p>
-  </details>
+        <div class="tableau-defilant" tabindex="0">
+          <table class="couverture__tableau">
+            <caption class="visuellement-cache">Compétences du bloc 1 mobilisées par chaque réalisation</caption>
+            <thead>
+              <tr>
+                <th scope="col">Réalisation</th>
+                {CODES_COMPETENCES.map((code) => <th scope="col">{code}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                realisations.map((r) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={`/realisations/${r.id}`}>{r.data.libelle ?? r.data.title}</a>
+                    </th>
+                    {CODES_COMPETENCES.map((code) =>
+                      r.data.competences.includes(code) ? (
+                        <td class="couverture__case">
+                          <span aria-hidden="true">●</span>
+                          <span class="visuellement-cache">oui</span>
+                        </td>
+                      ) : (
+                        <td class="couverture__case" />
+                      )
+                    )}
+                  </tr>
+                ))
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Nombre de réalisations</th>
+                {parCompetence.map((c) => <td class="couverture__case">{c.nombre}</td>)}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p>
+          {
+            nonCouvertes.length > 0
+              ? `Compétences non couvertes à ce jour : ${nonCouvertes.join(', ')}.`
+              : 'Les six compétences sont couvertes par au moins une réalisation.'
+          }
+        </p>
+      </div>
+    </details>
+  </section>
 </Layout>

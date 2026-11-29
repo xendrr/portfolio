@@ -257,7 +257,7 @@ Une palette neutre et **un seul accent** (bleu cobalt, réservé aux liens, au f
 
 Contrastes vérifiés (WCAG AA) : texte ≥ 5,6:1 et accent ≥ 6,9:1 sur toutes les surfaces, voyants ≥ 3:1. Le site suit `prefers-color-scheme` par défaut ; un bouton dans le header permet de forcer un thème, mémorisé côté client (`data-theme` sur `<html>` + `localStorage`). Tous les tokens sont dans `src/styles/tokens.css`.
 
-Typographie : **IBM Plex Sans** pour tout le texte (400 et 600, italique 400), **IBM Plex Mono** (400 et 500) **réservée** au contenu réellement technique : commandes, adresses IP, noms de services et de paquets, chemins, blocs de code. Échelle modérée : texte 17 px (1,0625 rem), petit texte 14 px, `h1` de 28 à 36 px, `h2` 22 px, `h3` 18 px. Interlignage 1,6. Lignes ≤ 75 caractères (`--mesure: 68ch`), texte aligné à gauche.
+Typographie : **IBM Plex Sans** pour tout le texte (400 et 600, italique 400), **IBM Plex Mono** (400 et 500) **réservée** au contenu réellement technique : commandes, adresses IP, noms de services et de paquets, chemins, blocs de code. Échelle modérée : texte 17 px (1,0625 rem), petit texte 14 px, `h1` de 28 à 36 px, `h2` 22 px, `h3` 18 px. Interlignage 1,6. Lignes ≤ 75 caractères (`--mesure: 40rem`), texte aligné à gauche.
 
 Espacements sur une base de 4 px (`--e-1` 4 px … `--e-9` 96 px) : n'utiliser que ces valeurs. Cibles cliquables d'au moins 44 px au pointeur tactile. Focus clavier : contour de 2 px de la couleur d'accent, décalé de 2 px.
 

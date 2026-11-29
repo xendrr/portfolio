@@ -2,11 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Page introuvable" description="Cette page n'existe pas.">
-  <h1>Page introuvable</h1>
-  <p>La page demandée n'existe pas ou a été déplacée.</p>
-  <ul>
-    <li><a href="/">Retour à l'accueil</a></li>
-    <li><a href="/realisations">Voir les réalisations</a></li>
+<Layout title="Page introuvable" description="Cette page n'existe pas ou a été déplacée.">
+  <header class="tete">
+    <h1>Page introuvable</h1>
+    <p class="tete__intro">Cette adresse ne correspond à aucune page du site. Elle a peut-être été déplacée.</p>
+  </header>
+
+  <ul class="liens-utiles">
+    <li><a href="/">Accueil et plan du portfolio</a></li>
+    <li><a href="/realisations">Toutes les réalisations</a></li>
+    <li><a href="/documentation">Documentation</a></li>
   </ul>
 </Layout>
