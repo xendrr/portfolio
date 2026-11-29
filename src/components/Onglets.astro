@@ -48,7 +48,10 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
 
   const SEUIL = 6; // px de mouvement avant que le glissé démarre
   const BORD = 40; // px du bord de la barre à partir desquels elle défile toute seule
-  const CALAGE = 250; // ms
+  const CALAGE = 250; // ms avant la navigation, après un glissé
+  const DUREE = 380; // ms : glissement de la pilule
+  const COURBE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const DELAI_TEXTE = 150; // ms : le texte de l'onglet d'arrivée fonce quand la pilule le rejoint
 
   type Etat = {
     liste: HTMLElement;
@@ -81,8 +84,43 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     pilule.style.transform = 'translateX(' + gauche + 'px)' + (echelle !== 1 ? ' scale(' + echelle + ')' : '');
   }
 
-  /** Place la pilule sous l'onglet actif (chargement, navigation, redimensionnement). */
-  function placer(anime = false) {
+  /*
+   * Glissement de la pilule : animation Web Animations (transform + largeur), pas une
+   * transition CSS. La barre est persistante (transition:persist) : Astro la détache puis
+   * la remet dans la page au changement de contenu, ce qui annule les transitions CSS en
+   * cours (la pilule sautait alors à sa place). Une animation lancée par script, elle,
+   * continue de courir. Le style final est posé tout de suite : l'animation ne fait que
+   * le rejoindre depuis la position visible au moment du clic.
+   */
+  let glissement: Animation | null = null;
+
+  function deplacer(pilule: HTMLElement, lien: HTMLElement, instantane = false) {
+    const cible = lien.offsetLeft + '|' + lien.offsetWidth + '|' + lien.offsetTop + '|' + lien.offsetHeight;
+    if (!instantane && pilule.dataset.cible === cible) return; // déjà arrivée, ou en route
+    const vu = getComputedStyle(pilule);
+    const depart = { transform: vu.transform, width: vu.width };
+    glissement?.cancel();
+    glissement = null;
+    pilule.dataset.cible = cible;
+    pilule.style.top = lien.offsetTop + 'px';
+    pilule.style.height = lien.offsetHeight + 'px';
+    poser(pilule, lien.offsetLeft, lien.offsetWidth);
+    if (instantane || reduit() || !pilule.isConnected) return;
+    const anim = pilule.animate(
+      [
+        { transform: depart.transform, width: depart.width },
+        { transform: 'translateX(' + lien.offsetLeft + 'px)', width: lien.offsetWidth + 'px' },
+      ],
+      { duration: DUREE, easing: COURBE }
+    );
+    glissement = anim;
+    anim.onfinish = anim.oncancel = () => {
+      if (glissement === anim) glissement = null;
+    };
+  }
+
+  /** Place la pilule sous l'onglet actif. Sans animation au premier affichage et au redimensionnement ; après une navigation, ne fait que confirmer la position (rien si elle y est déjà). */
+  function placer(instantane = false) {
     if (etat) return;
     const { liste, pilule, actif } = elements();
     if (!liste || !pilule) return;
@@ -91,23 +129,43 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       nav?.removeAttribute('data-pilule');
       return;
     }
-    pilule.dataset.etat = anime === true ? 'cale' : '';
-    pilule.style.top = actif.offsetTop + 'px';
-    pilule.style.height = actif.offsetHeight + 'px';
-    poser(pilule, actif.offsetLeft, actif.offsetWidth);
+    deplacer(pilule, actif, instantane || !nav?.hasAttribute('data-pilule'));
     nav?.setAttribute('data-pilule', '');
   }
 
-  /** Onglet affiché comme actif (texte foncé sur la pilule), avant même le changement de page. */
+  /** Onglet affiché comme actif (texte foncé sur la pilule). */
   function marquer(lien: HTMLAnchorElement, liens: HTMLAnchorElement[]) {
     for (const l of liens) l.classList.toggle('courant', l === lien);
+  }
+
+  /** Onglet d'arrivée : l'ancien redevient clair tout de suite, le nouveau fonce quand la pilule le rejoint. */
+  let arrivee: { lien: HTMLAnchorElement; minuteur: number } | null = null;
+
+  function annoncer(lien: HTMLAnchorElement, liens: HTMLAnchorElement[]) {
+    if (arrivee?.lien === lien) return;
+    if (arrivee) clearTimeout(arrivee.minuteur);
+    arrivee = null;
+    if (reduit() || lien.classList.contains('courant')) {
+      marquer(lien, liens);
+      return;
+    }
+    for (const l of liens) l.classList.remove('courant');
+    const a = {
+      lien,
+      minuteur: window.setTimeout(() => {
+        if (arrivee !== a) return;
+        arrivee = null;
+        marquer(lien, liens);
+      }, DELAI_TEXTE),
+    };
+    arrivee = a;
   }
 
   function enPage(href: string, chemin: string) {
     return href === '/' ? chemin === '/' : chemin === href || chemin.startsWith(href + '/');
   }
 
-  /** Après l'échange de page (ou un retour dans l'historique) : aria-current et pilule justes. */
+  /** Après l'échange de page (ou un retour dans l'historique) : aria-current juste, position confirmée sans relancer d'animation. */
   function aligner() {
     const { liens } = elements();
     const chemin = location.pathname.replace(/\/$/, '') || '/';
@@ -116,11 +174,11 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       if (l === lien) l.setAttribute('aria-current', 'page');
       else l.removeAttribute('aria-current');
     }
-    if (lien) marquer(lien, liens);
-    placer(true);
+    if (lien && arrivee?.lien !== lien) annoncer(lien, liens);
+    placer();
   }
 
-  /** Dès que la navigation démarre : la pilule file vers l'onglet de destination et son texte devient foncé. */
+  /** Dès que la navigation démarre (clic, balayage) : la pilule file vers l'onglet de destination. */
   function aller(vers: URL) {
     if (etat) return;
     const { liste, pilule, liens } = elements();
@@ -131,15 +189,12 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       delete document.documentElement.dataset.sens;
       return;
     }
-    const courant = liens.findIndex((l) => l.classList.contains('courant'));
+    const courant = liens.findIndex((l) => l.classList.contains('courant') || l === arrivee?.lien);
     const cible = liens.indexOf(lien);
     if (cible === courant) delete document.documentElement.dataset.sens;
     else document.documentElement.dataset.sens = cible > courant ? 'avant' : 'arriere';
-    marquer(lien, liens);
-    pilule.dataset.etat = 'cale';
-    pilule.style.top = lien.offsetTop + 'px';
-    pilule.style.height = lien.offsetHeight + 'px';
-    poser(pilule, lien.offsetLeft, lien.offsetWidth);
+    deplacer(pilule, lien);
+    annoncer(lien, liens);
   }
 
   function montrerOngletActif() {
@@ -203,7 +258,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   function nettoyer(e: Etat) {
     cancelAnimationFrame(e.boucle);
     e.liste.classList.remove('glisse');
-    e.pilule.dataset.etat = 'cale';
+    e.pilule.dataset.etat = '';
     e.liens.forEach((l) => l.classList.remove('survol'));
     if (e.liste.hasPointerCapture?.(e.id)) e.liste.releasePointerCapture(e.id);
   }
@@ -225,8 +280,8 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
 
     const cible = annule ? e.actif : e.survol;
     nettoyer(e);
-    marquer(cible, e.liens);
-    poser(e.pilule, cible.offsetLeft, cible.offsetWidth);
+    deplacer(e.pilule, cible);
+    annoncer(cible, e.liens);
     const attente = reduit() ? 0 : CALAGE;
     setTimeout(() => {
       etat = null;
@@ -273,6 +328,9 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       e.glisse = true;
       e.liste.setPointerCapture(e.id);
       e.liste.classList.add('glisse');
+      glissement?.cancel();
+      glissement = null;
+      e.pilule.dataset.cible = '';
       e.pilule.dataset.etat = 'glisse';
       e.actif.classList.add('survol');
       e.boucle = requestAnimationFrame(() => defilerAuBord(e));
@@ -352,7 +410,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
 
   function voisinDe(dx: number) {
     const { liens } = elements();
-    const i = liens.findIndex((l) => l.classList.contains('courant'));
+    const i = liens.findIndex((l) => l.classList.contains('courant') || l === arrivee?.lien);
     const j = i + (dx < 0 ? 1 : -1);
     return i >= 0 && j >= 0 && j < liens.length ? liens[j] : null;
   }
@@ -454,10 +512,10 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     document.addEventListener('astro:after-swap', apresEchange);
     document.addEventListener('astro:page-load', finDePage);
     window.addEventListener('resize', () => {
-      placer();
+      placer(true);
       colle();
     });
-    document.fonts?.ready.then(() => placer());
+    document.fonts?.ready.then(() => placer(true));
   }
   lierEtMettreAJour();
 </script>

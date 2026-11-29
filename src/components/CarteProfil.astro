@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
+import carte from '../data/carte-france.json';
+import { projectionDepuis } from '../lib/carte.mjs';
 
 const profil = (await getEntry('profil', 'profil'))!.data;
 
@@ -10,21 +12,10 @@ const profil = (await getEntry('profil', 'profil'))!.data;
 const photos = import.meta.glob<ImageMetadata>('../assets/photo.jpg', { eager: true, import: 'default' });
 const photo = Object.values(photos)[0];
 
-// Contour simplifié de la France métropolitaine (longitude, latitude),
-// projeté dans une boîte de 100 × 100.
-const contour: [number, number][] = [
-  [2.4, 51.05], [1.6, 50.9], [1.5, 50.2], [0.1, 49.5], [-1.9, 49.7], [-1.6, 48.7], [-3, 48.8],
-  [-4.7, 48.4], [-4.4, 47.8], [-3.4, 47.7], [-2.2, 47.2], [-1.8, 46.5], [-1.1, 46.1], [-1.1, 45.6],
-  [-1.2, 44.6], [-1.8, 43.4], [-0.7, 43.1], [1.0, 42.8], [2.0, 42.4], [3.1, 42.4], [3.1, 43.2],
-  [4.0, 43.5], [4.6, 43.4], [5.4, 43.3], [6.0, 43.1], [7.0, 43.5], [7.5, 43.8], [7.0, 44.5],
-  [6.9, 45.1], [6.8, 45.9], [6.1, 46.2], [6.9, 47.0], [7.6, 47.6], [7.6, 48.9], [8.2, 49.0],
-  [6.2, 49.5], [5.8, 49.55], [4.9, 50.1], [3.1, 50.7], [2.6, 51.0],
-];
-const echelle = 9.6;
-const x = (lon: number) => ((lon + 5.2) * 0.688 * echelle).toFixed(1);
-const y = (lat: number) => ((51.3 - lat) * echelle).toFixed(1);
-const trace = contour.map(([lon, lat]) => `${x(lon)},${y(lat)}`).join(' ');
-const point = { cx: x(profil.longitude), cy: y(profil.latitude) };
+// Carte de France : tracé statique généré par scripts/generer-carte.mjs (Natural Earth).
+// Le point de la ville est projeté ici, au build, avec les mêmes paramètres que le tracé.
+const [px, py] = projectionDepuis(carte.projection)([profil.longitude, profil.latitude]);
+const point = { cx: px.toFixed(2), cy: py.toFixed(2) };
 ---
 
 <aside class="carte" aria-label="Profil" transition:persist>
@@ -65,9 +56,9 @@ const point = { cx: x(profil.longitude), cy: y(profil.latitude) };
     data-lon={profil.longitude}
     data-fuseau={profil.fuseau}
   >
-    <svg class="widget__carte" viewBox="0 0 90 92" aria-hidden="true">
-      <polygon class="widget__pays" points={trace}></polygon>
-      <circle class="widget__halo" cx={point.cx} cy={point.cy} r="6"></circle>
+    <svg class="widget__carte" viewBox={carte.viewBox} aria-hidden="true">
+      <path class="widget__pays" d={carte.chemin}></path>
+      <circle class="widget__halo" cx={point.cx} cy={point.cy} r="5"></circle>
       <circle class="widget__point" cx={point.cx} cy={point.cy} r="2.4"></circle>
     </svg>
     <p class="widget__ligne">
