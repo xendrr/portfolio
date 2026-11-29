@@ -23,6 +23,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
           <a
             href={o.href}
             draggable="false"
+            data-astro-prefetch="load"
             class={actif(o.href) ? 'courant' : undefined}
             aria-current={actif(o.href) ? 'page' : undefined}
           >
@@ -126,7 +127,14 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     if (!liste || !pilule) return;
     const chemin = vers.pathname.replace(/\/$/, '') || '/';
     const lien = liens.find((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
-    if (!lien) return;
+    if (!lien) {
+      delete document.documentElement.dataset.sens;
+      return;
+    }
+    const courant = liens.findIndex((l) => l.classList.contains('courant'));
+    const cible = liens.indexOf(lien);
+    if (cible === courant) delete document.documentElement.dataset.sens;
+    else document.documentElement.dataset.sens = cible > courant ? 'avant' : 'arriere';
     marquer(lien, liens);
     pilule.dataset.etat = 'cale';
     pilule.style.top = lien.offsetTop + 'px';
@@ -273,6 +281,153 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     suivre(e);
   }
 
+  // --- Position de défilement conservée d'un onglet à l'autre (mobile) ---
+
+  const mobile = () => window.matchMedia('(max-width: 1023.98px)').matches;
+  let memo: { y: number; collee: boolean } | null = null;
+
+  function estOnglet(vers: URL) {
+    const chemin = vers.pathname.replace(/\/$/, '') || '/';
+    return elements().liens.some((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
+  }
+
+  function memoriser(ev: Event) {
+    const { to, navigationType } = ev as unknown as { to: URL; navigationType: string };
+    const panneau = document.querySelector('.panneau');
+    if (!mobile() || navigationType === 'traverse' || !panneau || !estOnglet(to)) {
+      memo = null;
+      return;
+    }
+    memo = { y: window.scrollY, collee: panneau.getBoundingClientRect().top <= 0.5 };
+  }
+
+  function restaurer() {
+    if (!memo) return;
+    const panneau = document.querySelector('.panneau');
+    const racine = document.documentElement;
+    const cible = memo.collee && panneau ? panneau.getBoundingClientRect().top + window.scrollY : memo.y;
+    racine.style.scrollBehavior = 'auto';
+    window.scrollTo(0, cible);
+    racine.style.scrollBehavior = '';
+  }
+
+  function apresEchange() {
+    aligner();
+    if (!memo) return;
+    // Astro remonte en haut juste après l'échange : on remet la bonne position tout de suite,
+    // puis une fois que son défilement automatique est passé.
+    restaurer();
+    queueMicrotask(restaurer);
+    requestAnimationFrame(restaurer);
+  }
+
+  function finDePage() {
+    restaurer();
+    memo = null;
+    colle();
+  }
+
+  /** Barre collée en haut de l'écran (mobile) : elle prend son propre fond. */
+  function colle() {
+    const nav = document.querySelector<HTMLElement>('.onglets');
+    const panneau = document.querySelector('.panneau');
+    if (!nav || !panneau) return;
+    const collee = mobile() && panneau.getBoundingClientRect().top <= 0.5;
+    nav.toggleAttribute('data-collee', collee);
+  }
+
+  // --- Balayage gauche / droite pour changer d'onglet (tactile) ---
+
+  type Balayage = { x0: number; y0: number; t0: number; horizontal: boolean | null; main: HTMLElement; voisin: HTMLAnchorElement | null };
+  let balayage: Balayage | null = null;
+  const IGNORER = '.onglets, .carte, dialog, .visionneuse, iframe, embed, object, pre, .tableau-defilant, .fiche__apercu';
+
+  function defileHorizontalement(el: Element | null) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const style = getComputedStyle(n);
+      if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && n.scrollWidth > n.clientWidth) return true;
+    }
+    return false;
+  }
+
+  function voisinDe(dx: number) {
+    const { liens } = elements();
+    const i = liens.findIndex((l) => l.classList.contains('courant'));
+    const j = i + (dx < 0 ? 1 : -1);
+    return i >= 0 && j >= 0 && j < liens.length ? liens[j] : null;
+  }
+
+  function toucheDebut(ev: TouchEvent) {
+    balayage = null;
+    if (ev.touches.length !== 1 || !window.matchMedia('(pointer: coarse)').matches || etat) return;
+    const t = ev.touches[0];
+    if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+    const cible = ev.target as Element | null;
+    if (!cible || cible.closest(IGNORER) || defileHorizontalement(cible)) return;
+    const main = document.querySelector<HTMLElement>('main');
+    if (!main) return;
+    balayage = { x0: t.clientX, y0: t.clientY, t0: ev.timeStamp, horizontal: null, main, voisin: null };
+  }
+
+  function toucheMouvement(ev: TouchEvent) {
+    const b = balayage;
+    if (!b) return;
+    const t = ev.touches[0];
+    const dx = t.clientX - b.x0;
+    const dy = t.clientY - b.y0;
+    if (b.horizontal === null) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dx) > 1.5 * Math.abs(dy)) b.horizontal = true;
+      else {
+        balayage = null;
+        return;
+      }
+    }
+    b.voisin = voisinDe(dx);
+    if (reduit()) return;
+    // Le contenu suit un peu le doigt, avec résistance (très élastique aux extrémités).
+    const limite = b.voisin ? 40 : 14;
+    const x = Math.sign(dx) * Math.min(limite, Math.abs(dx) * 0.4);
+    b.main.style.transition = 'none';
+    b.main.style.transform = 'translateX(' + x + 'px)';
+  }
+
+  function rendre(main: HTMLElement) {
+    main.style.transition = 'transform 180ms ease-out';
+    main.style.transform = '';
+    setTimeout(() => {
+      main.style.transition = '';
+    }, 200);
+  }
+
+  function toucheFin(ev: TouchEvent) {
+    const b = balayage;
+    balayage = null;
+    if (!b || !b.horizontal) return;
+    const t = ev.changedTouches[0];
+    const dx = t.clientX - b.x0;
+    const dy = t.clientY - b.y0;
+    const duree = Math.max(1, ev.timeStamp - b.t0);
+    const net = Math.abs(dx) > 1.5 * Math.abs(dy);
+    const assez = Math.abs(dx) > 60 || (Math.abs(dx) > 30 && Math.abs(dx) / duree > 0.5);
+    const voisin = voisinDe(dx);
+    if (net && assez && voisin) {
+      navigate(voisin.href);
+      // Si la page ne change pas (échec réseau), le contenu revient en place.
+      setTimeout(() => {
+        if (b.main.isConnected) rendre(b.main);
+      }, 800);
+    } else {
+      rendre(b.main);
+    }
+  }
+
+  function toucheAnnule() {
+    const b = balayage;
+    balayage = null;
+    if (b?.horizontal) rendre(b.main);
+  }
+
   // Écouteurs posés une seule fois, sur le document : la barre est recréée à chaque page.
   const drapeaux = window as unknown as { __onglets?: boolean };
   if (!drapeaux.__onglets) {
@@ -281,15 +436,27 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     document.addEventListener('dragstart', (ev) => {
       if ((ev.target as Element | null)?.closest?.('.onglets')) ev.preventDefault();
     });
-    document.addEventListener('astro:before-preparation', (ev) => aller((ev as unknown as { to: URL }).to));
+    document.addEventListener('astro:before-preparation', (ev) => {
+      memoriser(ev);
+      aller((ev as unknown as { to: URL }).to);
+    });
+    document.addEventListener('touchstart', toucheDebut, { passive: true });
+    document.addEventListener('touchmove', toucheMouvement, { passive: true });
+    document.addEventListener('touchend', toucheFin, { passive: true });
+    document.addEventListener('touchcancel', toucheAnnule, { passive: true });
+    window.addEventListener('scroll', colle, { passive: true });
     document.addEventListener('pointermove', deplacement);
     document.addEventListener('pointerup', () => relacher(false));
     document.addEventListener('pointercancel', () => relacher(true));
     document.addEventListener('astro:page-load', lierEtMettreAJour);
     // Après l'échange du document, avant la capture de la nouvelle vue : la pilule
     // est déjà sous le nouvel onglet, la transition la fait glisser jusqu'à lui.
-    document.addEventListener('astro:after-swap', aligner);
-    window.addEventListener('resize', () => placer());
+    document.addEventListener('astro:after-swap', apresEchange);
+    document.addEventListener('astro:page-load', finDePage);
+    window.addEventListener('resize', () => {
+      placer();
+      colle();
+    });
     document.fonts?.ready.then(() => placer());
   }
   lierEtMettreAJour();

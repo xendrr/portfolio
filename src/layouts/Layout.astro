@@ -24,13 +24,8 @@ const { title, description, image } = Astro.props;
 // le réglage du système. Avec les View Transitions, la page suivante arrive sans
 // data-theme : le script le lui donne avant l'échange du document.
 
-// Le contenu du panneau change avec un fondu court et un léger glissement
-// (keyframes `contenu-sortie` et `contenu-entree` dans layout.css).
-const changementDePage = {
-  old: { name: 'contenu-sortie', duration: '120ms', easing: 'ease-in', fillMode: 'forwards' },
-  new: { name: 'contenu-entree', duration: '180ms', delay: '100ms', easing: 'ease-out', fillMode: 'backwards' },
-};
-const animationContenu = { forwards: changementDePage, backwards: changementDePage };
+// Le contenu du panneau change avec une animation directionnelle (keyframes et sens
+// dans layout.css, sens posé dans data-sens sur <html> par Onglets.astro).
 ---
 
 <!doctype html>
@@ -94,7 +89,7 @@ const animationContenu = { forwards: changementDePage, backwards: changementDePa
       <div class="colonne">
         <div class="panneau">
           <Onglets />
-          <main id="contenu" tabindex="-1" transition:name="contenu" transition:animate={animationContenu}>
+          <main id="contenu" tabindex="-1" transition:name="contenu" transition:animate="none">
             <slot />
           </main>
         </div>

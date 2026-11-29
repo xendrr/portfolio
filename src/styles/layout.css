@@ -260,6 +260,7 @@
 }
 
 .onglets a {
+  -webkit-tap-highlight-color: transparent;
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -403,9 +404,22 @@ main:focus {
 
 /* Mobile : le bouton de thème sort de la zone qui défile, séparé par un fin trait vertical. */
 @media (max-width: 1023.98px) {
+  /* overflow: clip (et non hidden) pour que la barre puisse rester collée en haut de l'écran. */
+  .panneau {
+    overflow: clip;
+  }
+
   .onglets {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     padding-right: 0;
     gap: 0;
+  }
+
+  /* Collée en haut : même fond que le panneau, opaque pour que le contenu passe dessous sans gêner. */
+  .onglets[data-collee] {
+    background: var(--surface-opaque);
   }
 
   .onglets ul {
@@ -1256,11 +1270,46 @@ details[open] > summary .barre-ligne__nom::after {
 
 /* Transitions de page (View Transitions d'Astro) */
 
+/*
+ * Changement de page : seul le contenu du panneau s'anime (la carte, la barre
+ * d'onglets et le fond restent fixes). Le sens (data-sens sur <html>) vient de
+ * Onglets.astro : vers un onglet plus à droite, l'ancien contenu sort vers la
+ * gauche et le nouveau arrive de la droite ; l'inverse vers la gauche.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(contenu) {
+  animation-duration: 310ms;
+}
+
+::view-transition-old(contenu) {
+  animation: contenu-sortie 120ms ease-out both;
+}
+
+::view-transition-new(contenu) {
+  animation: contenu-entree 220ms ease-out 90ms both;
+}
+
+html[data-sens='avant'] ::view-transition-old(contenu) {
+  animation-name: sortie-gauche;
+}
+
+html[data-sens='avant'] ::view-transition-new(contenu) {
+  animation-name: entree-droite;
+}
+
+html[data-sens='arriere'] ::view-transition-old(contenu) {
+  animation-name: sortie-droite;
+}
+
+html[data-sens='arriere'] ::view-transition-new(contenu) {
+  animation-name: entree-gauche;
+}
+
 @keyframes contenu-sortie {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
   to {
     opacity: 0;
     transform: translateY(-6px);
@@ -1272,15 +1321,32 @@ details[open] > summary .barre-ligne__nom::after {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+@keyframes sortie-gauche {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0;
+    transform: translateX(-24px);
   }
 }
 
-/* L'ancien contenu disparaît (120 ms), puis le nouveau apparaît (180 ms, après 100 ms) : jamais les deux à la fois. */
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-group(contenu) {
-  animation-duration: 280ms;
+@keyframes sortie-droite {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes entree-droite {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes entree-gauche {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
 }

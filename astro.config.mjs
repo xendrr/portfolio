@@ -24,5 +24,7 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: satteri({ hastPlugins: [pluginTableaux, pluginACompleter] }),
   },
+  // Les liens de la barre d'onglets sont préchargés dès le chargement (data-astro-prefetch="load").
+  prefetch: { prefetchAll: true },
   integrations: [sitemap()],
 });
