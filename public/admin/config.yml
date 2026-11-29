@@ -21,8 +21,8 @@ media_libraries:
       slugify_filename: true
 
 # Dossier par défaut des médias (surchargé par collection ou par champ).
-media_folder: public/images
-public_folder: /images
+media_folder: /public/docs
+public_folder: /docs
 
 collections:
   # ------------------------------------------------------------------ Profil
@@ -196,8 +196,6 @@ collections:
     # Exclut le modèle exemple.md.
     filter: { field: title, pattern: '^(?!Titre de la réalisation$)' }
     sortable_fields: [title, date]
-    media_folder: /public/realisations/{{slug}}
-    public_folder: /realisations/{{slug}}
     fields:
       - { name: title, label: Titre, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré (adresse /realisations/<nom>)." }
       - name: type
@@ -278,8 +276,6 @@ collections:
     summary: "{{entreprise}}"
     # Exclut le modèle exemple.md.
     filter: { field: entreprise, pattern: "^(?!Nom de l'entreprise$)" }
-    media_folder: /public/docs
-    public_folder: /docs
     fields:
       - { name: entreprise, label: Entreprise, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré." }
       - { name: ville, label: Ville, widget: string }
