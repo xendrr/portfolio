@@ -1,11 +1,14 @@
 ---
-title: "Modèle de fiche de veille (brouillon, non publié)"
-date: 2026-09-28
-theme: "À compléter"
-source: "https://example.com"
-sourceDate: 2026-09-28
-competences: [C6]
-draft: true
+# Modèle de fiche de veille : copier ce fichier sous le nom <slug>.md
+# (minuscules, sans accents, tirets) ; le nom du fichier devient l'adresse
+# /veille/<slug>. Ce modèle reste en `draft: true` : il n'est jamais publié.
+title: "Modèle de fiche de veille (brouillon, non publié)"   # titre de la fiche
+date: 2026-09-28            # date de rédaction
+theme: "À compléter"        # thème de veille
+source: "https://example.com"   # adresse de la source principale
+sourceDate: 2026-09-28      # date de la source
+competences: [C6]           # C1 à C6
+draft: true                 # true = brouillon, jamais publié
 ---
 
 Fiche brouillon conservée pour mémoire de la trame attendue (§ Pourquoi ce sujet, Résumé,

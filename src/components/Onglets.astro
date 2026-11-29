@@ -6,6 +6,7 @@ const onglets = [
   { href: '/realisations', label: 'Réalisations' },
   { href: '/competences', label: 'Compétences' },
   { href: '/certifications', label: 'Certifications' },
+  { href: '/veille', label: 'Veille' },
   { href: '/stage', label: 'Stage' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -25,4 +26,30 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       ))
     }
   </ul>
+  <button type="button" class="bouton-icone" data-theme-toggle aria-label="Changer de thème">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+    </svg>
+  </button>
 </nav>
+
+<script>
+  // Sur mobile la barre défile : on amène l'onglet actif dans la zone visible,
+  // au premier chargement et après chaque navigation.
+  function montrerOngletActif() {
+    const liste = document.querySelector<HTMLElement>('.onglets ul');
+    const actif = liste?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!liste || !actif) return;
+    const trop = actif.offsetLeft + actif.offsetWidth - (liste.scrollLeft + liste.clientWidth);
+    if (trop > 0) liste.scrollLeft += trop + 16;
+    else if (actif.offsetLeft < liste.scrollLeft) liste.scrollLeft = Math.max(0, actif.offsetLeft - 16);
+  }
+  montrerOngletActif();
+  // Le routeur peut réexécuter ce script : l'écouteur n'est posé qu'une fois.
+  const drapeaux = window as unknown as { __onglets?: boolean };
+  if (!drapeaux.__onglets) {
+    drapeaux.__onglets = true;
+    document.addEventListener('astro:page-load', montrerOngletActif);
+  }
+</script>

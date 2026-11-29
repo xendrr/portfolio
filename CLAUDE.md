@@ -13,9 +13,10 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 ## 2. Stack
 
 - **Astro**, sortie 100 % statique (`output: 'static'`), sans adaptateur ni SSR.
-- **Content Collections** (schémas Zod dans `src/content.config.ts`) : `realisations`, `stages`, `veille`, `competences`, `certifications`, `documentation`, `profil`.
+- **Content Collections** (schémas Zod dans `src/content.config.ts`) : `realisations`, `stages`, `veille`, `competences`, `certifications`, `documentation`, `profil`, `contact`.
 - CSS maison dans `src/styles/` (`tokens.css`, `base.css`, `layout.css`), sans Tailwind. Un composant peut porter un `<style>` local.
-- JavaScript client minimal : seul le widget de la carte de profil en a besoin. Le reste (filtres, dépliages) est en HTML/CSS natif (`<details>`, boutons radio + `:has()`).
+- JavaScript client minimal, sans dépendance : widget de la carte, thème clair / sombre (script en ligne dans `<head>`), âge (`src/scripts/age.ts`), visionneuse (`Visionneuse.astro`), onglet actif visible sur mobile. Les filtres et dépliages restent en HTML/CSS natif (`<details>`, boutons radio + `:has()`).
+- **View Transitions** : `<ClientRouter />` dans `Layout.astro`. Les scripts écoutent `astro:page-load` et sont idempotents (le widget démarre une seule fois). Carte de profil en `transition:persist`. Contenu du panneau animé (`transition:animate`, ~180 ms), pilule d'onglet qui glisse (`view-transition-name: pilule` en CSS), rien sous `prefers-reduced-motion`. Ne **pas** nommer (`view-transition-name`) un élément qui porte un `backdrop-filter` : il perdrait son flou pendant la transition.
 - Polices auto-hébergées : `@fontsource-variable/inter` (texte) et `@fontsource/ibm-plex-mono` (widget, commandes, code). Aucune requête vers Google Fonts.
 - Markdown sans coloration syntaxique ; deux plugins maison dans `src/lib/markdown.mjs` (tableaux défilants, paragraphes « À compléter »).
 - Déploiement : Cloudflare Workers (static assets) via `wrangler.jsonc`, branché sur GitHub : un push sur `main` met le site en ligne.
@@ -25,42 +26,65 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 
 ## 3. Direction visuelle
 
-Rendu **Apple, thème sombre uniquement** (pas de bouton de thème). Pas de jaune, d'émojis, de dégradés, de glassmorphism ni de néon ; ombres très légères ou nulles.
+Rendu **Apple, thèmes sombre et clair**. Pas de jaune, d'émojis ni de néon ; ombres très légères ou nulles. Le fond est une grille de traits fins et des lueurs bleu-violet (CSS pur sur `body::before` et `body::after`, fixes, sans image), et la carte et le panneau sont en verre translucide (`backdrop-filter`, repli opaque).
 
-| Rôle | Valeur |
-|---|---|
-| Fond de page | `#000000` |
-| Carte et panneau | `#1c1c1e` |
-| Tuiles, barres, pastilles | `#2c2c2e` (survol `#3a3a3c`) |
-| Séparateurs | `#38383a` |
-| Texte / secondaire | `#f5f5f7` / `#a1a1a6` |
-| Accent, liens, focus | `#2997ff` |
-| Voyants « terminé » / « en cours » | `#30d158` / `#ff9f0a` |
+Thème : suit `prefers-color-scheme`, choix mémorisé dans `localStorage` et posé en `data-theme` (`light` / `dark`) sur `<html>` ; bouton rond ◐ à droite de la barre d'onglets. Toutes les couleurs sont des variables de `src/styles/tokens.css` (autres ambiances de fond B et C en commentaire).
+
+| Rôle | Sombre | Clair |
+|---|---|---|
+| Fond de page | `#000000` | `#f5f5f7` |
+| Carte et panneau (verre) | `rgba(28,28,30,.72)` | `rgba(255,255,255,.72)` |
+| Tuiles, barres, pastilles | `#2c2c2e` (survol `#3a3a3c`) | `rgba(0,0,0,.05)` (survol `.09`) |
+| Texte / secondaire | `#f5f5f7` / `#a8a8ad` | `#1d1d1f` / `#5f5f64` |
+| Accent (focus, barres) / lien | `#2997ff` / `#2997ff` | `#0071e3` / `#005bb8` |
+| Voyants « terminé » / « en cours » | `#30d158` / `#ff9f0a` | `#248a3d` / `#c93400` |
+
+Le texte secondaire et le lien clairs sont un peu plus foncés que ceux d'Apple pour tenir AA sur le verre teinté ; les contrastes sont documentés en tête de `tokens.css`.
 
 - Rayons : 22 px (carte, panneau), 16 px (tuiles), 999 px (pilules).
 - Police : `-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`. Titres en 600, letter-spacing légèrement négatif.
-- Survol : éclaircissement du fond en 150 ms. Aucune animation sous `prefers-reduced-motion`.
-- Qualité minimale : responsive jusqu'à 360 px, contrastes WCAG AA, focus visible (anneau `#2997ff`), cibles de 44 px, HTML sémantique, `lang="fr"`.
+- Survol : changement de fond en 150 ms. Aucune animation sous `prefers-reduced-motion`.
+- Qualité minimale : responsive jusqu'à 360 px, contrastes WCAG AA dans les deux thèmes, focus visible (anneau `--accent`), cibles de 44 px, HTML sémantique, `lang="fr"`.
 
 ## 4. Mise en page
 
 Modèle « carte de profil + panneau à onglets » (`src/layouts/Layout.astro`).
 
-- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar « AB » (ou `public/photo.jpg` s'il existe), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV » (`/cv.pdf`), icône GitHub. À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Veille, Projet professionnel, Mentions légales).
+- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : déposer `src/assets/photo.jpg`** (recadrée en carré, ~160 px). À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Projet professionnel, Mentions légales).
 - **Mobile** : la carte passe au-dessus en version compacte ; les onglets défilent horizontalement.
-- **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Stage, Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
-- L'e-mail et LinkedIn ne figurent que sur `/contact`. Le JSON-LD `Person` de l'accueil garde `sameAs`.
+- **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Veille, Stage, Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
+- L'e-mail ne figure que sur `/contact` (LinkedIn aussi sur la carte). Le JSON-LD `Person` de l'accueil garde `sameAs`. Aucun lien ni e-mail en dur dans les composants : tout vient de `profil.yaml` et `contact.yaml`.
 - `/projets` et `/galerie` n'existent plus (redirigés dans `astro.config.mjs`), ainsi que `/profil`. Ne pas les recréer sans demander.
 
 ### Widget ville / météo / heure
 
-Dans la carte. Données dans `src/data/profil.yaml` (`ville` MARSEILLE, `latitude`, `longitude`, `fuseau`). Contour de la France dessiné en SVG dans le composant, avec un point sur la ville : aucun service de carte. La météo vient d'Open-Meteo, côté client, en une requête sans clé ; en cas d'échec la ligne reste masquée sans décalage. L'heure est mise à jour chaque minute. Les mentions légales citent Open-Meteo.
+Dans la carte. Données dans `src/data/profil.yaml` (`ville`, `latitude`, `longitude`, `fuseau`). Contour de la France dessiné en SVG dans le composant, avec un point sur la ville : aucun service de carte. La météo vient d'Open-Meteo, côté client, en une requête sans clé ; en cas d'échec la ligne reste masquée sans décalage. L'heure est mise à jour chaque minute. Les mentions légales citent Open-Meteo.
 
 ## 5. Contenu
 
+### Où modifier quoi (tout sans toucher à un fichier `.astro`)
+
+Site **uniquement en français**. Chaque fichier de données commence par un commentaire qui explique ses champs.
+
+| Quoi | Fichier |
+|---|---|
+| Profil : nom, grand titre, texte d'accueil, naissance, widget, liens CV / GitHub / LinkedIn | `src/data/profil.yaml` |
+| Contact : une entrée par ligne (`libelle`, `valeur`, `lien`), dans l'ordre du fichier | `src/data/contact.yaml` |
+| Photo de profil | `src/assets/photo.jpg` |
+| Réalisations (TP, projets…) | `src/content/realisations/<slug>.md` |
+| PDF des réalisations | `public/docs/` |
+| Images des réalisations | `public/realisations/<slug>/` |
+| Compétences et langues | `src/data/competences.yaml` |
+| Certifications | `src/data/certifications.yaml` |
+| Attestations (images ou PDF) | `public/certifications/` |
+| Stages | `src/content/stages/<nom>.md` |
+| Veille | `src/content/veille/<slug>.md` |
+
+Chaque dossier de contenu a un `exemple.md` en `draft: true` qui montre tous les champs.
+
 ### Accueil
 
-Phrase d'accroche, deux lignes de présentation à la première personne, puis « Réalisations récentes » : 4 tuiles (voyant, titre, technologies) liées à leur fiche.
+Grand titre (`titre`) et texte d'accueil (`accroche`) lus dans `profil.yaml`, puis « Réalisations récentes » : 4 tuiles (voyant, titre, technologies) liées à leur fiche. `{age}` dans l'accroche est remplacé par l'âge calculé depuis `naissance` (jour et mois compris, fuseau `Europe/Paris`) : au build, puis recalculé dans le navigateur pour changer le jour de l'anniversaire sans redéployer. La date de naissance n'est affichée nulle part (elle reste dans un attribut `data-naissance` du HTML, nécessaire au recalcul).
 
 ### Réalisations — `src/content/realisations/*.md`
 
@@ -77,18 +101,20 @@ technologies: ["Ubuntu Server 22.04", "WireGuard"]
 pdf: "/docs/vpn-wireguard.pdf"   # facultatif
 parent: infrastructure-sio-lan   # facultatif : projet qui regroupe la fiche
 service: "DHCP"                  # facultatif : nom sous ce projet
+images:                          # facultatif : vignettes sous le texte
+  - { src: "capture.png", legende: "…" }   # public/realisations/<slug>/
 draft: false
 ```
 
 - Corps : 2 à 4 lignes factuelles (quoi, avec quoi, résultat). L'auteur les réécrit lui-même.
-- `/realisations` : tuiles et filtres Tous / Projets / TP. `/realisations/[slug]` : titre, pastilles (type, période, état, compétences), corps, boutons « Ouvrir le PDF » et « Télécharger », aperçu PDF intégré sur desktop uniquement.
+- `/realisations` : tuiles et filtres Tous / Projets / TP. `/realisations/[slug]` : titre, pastilles (type, période, état, compétences), corps, boutons « Ouvrir le PDF » et « Télécharger », aperçu PDF intégré sur desktop uniquement. Les `images` s'ouvrent dans la visionneuse (flèches ← →), la même que celle des certifications. Les filtres Projets / TP lisent `type` ; les services d'un projet lisent `parent`.
 - `infrastructure-sio-lan` n'a pas de PDF : il liste les tuiles de ses services (fiches avec `parent`). `portfolio` n'a pas de PDF : lien vers le dépôt GitHub.
 - `active-directory` est en `draft: true`.
 - `/documentation` : liste des PDF de `src/data/documentation.yaml` (titre, taille lue au build, lien vers la fiche). Un fichier absent fait échouer le build.
 
 ### Compétences — `src/data/competences.yaml`
 
-Chaque entrée (`groupe: competence | langue`, `categorie`, `niveau` 0–100) affiche une barre fine avec le pourcentage écrit ; la barre est décorative (`aria-hidden`). Les langues ajoutent une `mention` facultative (Français, Russe, Ukrainien : 100 « Natif » ; Anglais : 80 « C1 »). Les compétences techniques ont des `details` dépliables (`<details>`). Les niveaux techniques valent 50 en attendant que l'auteur les remplisse. Le numéro en tête de clé fixe l'ordre. Le tableau de couverture C1–C6 reste en bas, replié.
+Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Bases de données 45, Python 40. Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). Le numéro en tête de clé fixe l'ordre. Le tableau de couverture C1–C6 reste en bas, replié.
 
 ### Stage — `src/content/stages/*.md`
 
@@ -96,9 +122,9 @@ Plusieurs stages possibles. Frontmatter : `entreprise`, `ville`, `periode`, `pos
 
 ### Autres pages
 
-- Certifications : `src/data/certifications.yaml`, deux listes (obtenues, en cours et prévues) avec voyant et statut écrit, jamais de logo officiel, un champ « À compléter » n'est pas affiché.
+- Certifications : `src/data/certifications.yaml`, deux listes (obtenues, en cours et prévues) avec voyant et statut écrit, jamais de logo officiel, un champ « À compléter » n'est pas affiché. Champs facultatifs : `detail` (ligne sous l'organisme, ex. « NSE 1 ») et `preuve` (fichier de `public/certifications/`, image ou PDF) qui ajoute un bouton « œil » ouvrant la visionneuse (`<dialog>` natif, Échap ou clic sur le fond pour fermer).
 - Veille : `src/content/veille/*.md` (trame : pourquoi ce sujet, résumé, points techniques, avantages/limites, impacts, expérimentation, analyse, sources). Aucune fiche publiée : état vide propre.
-- Contact (e-mail, LinkedIn, GitHub), Projet professionnel (à compléter), Mentions légales (éditeur, Cloudflare, Open-Meteo), 404.
+- Contact (lignes de `contact.yaml`), Projet professionnel (à compléter), Mentions légales (éditeur, Cloudflare, Open-Meteo), 404.
 - `public/cv.pdf` et les PDF de `public/docs/` sont publiés tels quels : ne pas les modifier.
 
 ## 6. Rédaction

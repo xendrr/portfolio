@@ -1,6 +1,34 @@
-# Données du widget ville / météo / heure de la carte de profil.
+# Profil : carte de profil (à gauche), page d'accueil et widget ville / météo / heure.
+# Tout se modifie ici, sans toucher aux fichiers .astro.
+#
+#   nom         : nom affiché dans la carte de profil
+#   titre       : grand titre de l'onglet Profil
+#   accroche    : texte d'accueil sous le grand titre. Chaque ligne devient un
+#                 paragraphe. `{age}` est remplacé par l'âge calculé à partir de
+#                 `naissance` : au build, puis à chaque chargement de la page
+#                 (l'âge change le jour de l'anniversaire sans redéployer).
+#   naissance   : date de naissance, au format AAAA-MM-JJ. Elle ne sert qu'au
+#                 calcul de l'âge et n'est affichée nulle part.
+#   ville       : ville affichée dans le widget, en majuscules
+#   latitude    : coordonnées de la ville (point sur la carte et météo Open-Meteo)
+#   longitude
+#   fuseau      : fuseau horaire de l'heure affichée et du calcul de l'âge
+#   liens       : cv (chemin d'un fichier de public/), github et linkedin
+#                 (adresses complètes). Utilisés par la carte de profil et le
+#                 balisage de la page d'accueil ; la page Contact a sa propre
+#                 liste dans contact.yaml.
 profil:
+  nom: "Alexandre Bahar"
+  titre: "Infrastructure, réseaux, services."
+  accroche: |
+    Alexandre, {age} ans, étudiant à Marseille au lycée Marie Curie. Je suis actuellement en 2e année de BTS SIO, option SISR.
+    Ce portfolio rassemble mes TP, mes projets, ma veille et mes réalisations.
+  naissance: 2006-07-31
   ville: "MARSEILLE"
   latitude: 43.2965
   longitude: 5.3698
   fuseau: "Europe/Paris"
+  liens:
+    cv: "/cv.pdf"
+    github: "https://github.com/xendrr"
+    linkedin: "https://www.linkedin.com/in/alexandre-bahar-395177385/"

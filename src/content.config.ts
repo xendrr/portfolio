@@ -19,6 +19,17 @@ const realisations = defineCollection({
     // Slug du projet qui regroupe cette réalisation, et son nom sous ce projet.
     parent: z.string().optional(),
     service: z.string().optional(),
+    // Images affichées en vignettes sous le texte, ouvertes dans la visionneuse.
+    // `src` : chemin d'un fichier de public/realisations/<slug>/ ("/realisations/<slug>/x.png"
+    // ou seulement "x.png"). `legende` : texte alternatif et légende.
+    images: z
+      .array(
+        z.object({
+          src: z.string().regex(/\.(png|jpe?g|webp|gif|avif)$/i, 'Image .png, .jpg, .webp, .gif ou .avif attendue'),
+          legende: z.string().optional(),
+        })
+      )
+      .default([]),
     draft: z.boolean().default(false),
   }),
 });
@@ -50,14 +61,22 @@ const stages = defineCollection({
 
 const competences = defineCollection({
   loader: file('src/data/competences.yaml'),
-  // Toutes les entrées ont une barre en pourcentage ; une langue ajoute une mention.
-  schema: z.object({
-    groupe: z.enum(['competence', 'langue']),
-    categorie: z.string(),
-    niveau: z.number().int().min(0).max(100),
-    mention: z.string().optional(),
-    details: z.array(z.string()).default([]),
-  }),
+  // Une compétence a toujours un niveau (barre et pourcentage). Une langue peut
+  // n'avoir qu'une mention (« Natif ») ; `afficher_pourcentage: false` garde la
+  // barre mais masque le chiffre.
+  schema: z
+    .object({
+      groupe: z.enum(['competence', 'langue']),
+      categorie: z.string(),
+      niveau: z.number().int().min(0).max(100).optional(),
+      afficher_pourcentage: z.boolean().default(true),
+      mention: z.string().optional(),
+      details: z.array(z.string()).default([]),
+    })
+    .refine((e) => e.groupe === 'langue' || e.niveau !== undefined, {
+      message: 'Une compétence technique doit avoir un niveau (0 à 100).',
+      path: ['niveau'],
+    }),
 });
 
 const certifications = defineCollection({
@@ -69,16 +88,42 @@ const certifications = defineCollection({
     date: z.string().default(''),
     description: z.string().default(''),
     verification: z.string().default(''),
+    // Ligne affichée sous le nom de l'organisme (par exemple « NSE 1 »).
+    detail: z.string().optional(),
+    // Attestation dans public/certifications/ : image ou PDF.
+    preuve: z
+      .string()
+      .regex(/\.(png|jpe?g|webp|pdf)$/i, 'Fichier .png, .jpg, .webp ou .pdf attendu')
+      .optional(),
   }),
 });
 
 const profil = defineCollection({
   loader: file('src/data/profil.yaml'),
   schema: z.object({
+    nom: z.string(),
+    titre: z.string(),
+    // Texte d'accueil : une ligne = un paragraphe, `{age}` = âge calculé.
+    accroche: z.string(),
+    naissance: z.coerce.date(),
     ville: z.string(),
     latitude: z.number(),
     longitude: z.number(),
     fuseau: z.string(),
+    liens: z.object({
+      cv: z.string(),
+      github: z.string().url(),
+      linkedin: z.string().url(),
+    }),
+  }),
+});
+
+const contact = defineCollection({
+  loader: file('src/data/contact.yaml'),
+  schema: z.object({
+    libelle: z.string(),
+    valeur: z.string(),
+    lien: z.string().optional(),
   }),
 });
 
@@ -103,4 +148,5 @@ export const collections = {
   certifications,
   documentation,
   profil,
+  contact,
 };

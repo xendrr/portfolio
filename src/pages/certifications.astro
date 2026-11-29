@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Statut from '../components/Statut.astro';
 import { estACompleter } from '../lib/libelles';
+import { cheminDansDossier } from '../lib/fichiers';
 
 // L'ordre d'affichage suit le numéro en tête de clé dans certifications.yaml.
 const entrees = (await getCollection('certifications')).sort((a, b) => a.id.localeCompare(b.id));
@@ -39,16 +40,39 @@ const sections = [
           <p class="vide">{section.vide}</p>
         ) : (
           <ul class="liste">
-            {section.liste.map((e) => (
+            {section.liste.map((e) => {
+              // Attestation : fichier de public/certifications/ (un fichier absent fait échouer le build).
+              const preuve = e.data.preuve ? cheminDansDossier(e.data.preuve, 'certifications') : undefined;
+              return (
               <li class="liste__element">
                 <div class="liste__haut">
-                  <h3 class="tuile__titre">{e.data.nom}</h3>
-                  <Statut etat={e.data.statut} />
+                  <h3 class="tuile__titre" id={`titre-${e.id}`}>{e.data.nom}</h3>
+                  <div class="liste__droite">
+                    <Statut etat={e.data.statut} />
+                    {preuve && (
+                      <button
+                        type="button"
+                        class="bouton-icone"
+                        data-visionneuse
+                        data-src={preuve}
+                        data-legende={`${e.data.nom} : attestation`}
+                        aria-label="Voir l'attestation"
+                        aria-describedby={`titre-${e.id}`}
+                        aria-haspopup="dialog"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p class="liste__sec">
                   {e.data.organisme}
                   {!estACompleter(e.data.date) && <> · {e.data.date}</>}
                 </p>
+                {e.data.detail && <p class="liste__sec">{e.data.detail}</p>}
                 {!estACompleter(e.data.description) && <p>{e.data.description}</p>}
                 {e.data.verification && (
                   <p>
@@ -58,7 +82,8 @@ const sections = [
                   </p>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

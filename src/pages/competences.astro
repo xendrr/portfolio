@@ -3,10 +3,6 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { CODES_COMPETENCES, COMPETENCES } from '../lib/libelles';
 
-// 50 est la valeur provisoire de competences.yaml : tant qu'un niveau la
-// garde, on n'affiche ni jauge ni pourcentage (CLAUDE.md §5).
-const NIVEAU_PROVISOIRE = 50;
-
 const realisations = (await getCollection('realisations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
@@ -21,6 +17,9 @@ const nonCouvertes = parCompetence.filter((c) => c.nombre === 0).map((c) => c.co
 const entrees = (await getCollection('competences')).sort((a, b) => a.id.localeCompare(b.id));
 const domaines = entrees.filter((e) => e.data.groupe === 'competence').map((e) => e.data);
 const langues = entrees.filter((e) => e.data.groupe === 'langue').map((e) => e.data);
+
+// Un niveau européen (A1 à C2) est lu « Niveau C1 » par les lecteurs d'écran.
+const lecture = (mention: string) => (/^[ABC][12]$/.test(mention) ? `Niveau ${mention}` : mention);
 ---
 
 <Layout
@@ -70,19 +69,31 @@ const langues = entrees.filter((e) => e.data.groupe === 'langue').map((e) => e.d
     <h2 id="titre-langues">Langues</h2>
     <ul class="barres">
       {
-        langues.map((l) => (
-          <li class="barre-ligne">
-            <div class="barre-ligne__haut">
-              <span class="barre-ligne__nom">{l.categorie}</span>
-              <span class="barre-ligne__valeur">
-                {l.niveau} %{l.mention && <> · {l.mention}</>}
-              </span>
-              <span class="barre" aria-hidden="true">
-                <span style={`inline-size: ${l.niveau}%`} />
-              </span>
-            </div>
-          </li>
-        ))
+        langues.map((l) => {
+          const pourcentage = l.niveau !== undefined && l.afficher_pourcentage ? `${l.niveau} %` : '';
+          return (
+            <li class="barre-ligne">
+              <div class="barre-ligne__haut">
+                <span class="barre-ligne__nom">{l.categorie}</span>
+                <span class="barre-ligne__valeur">
+                  {pourcentage}
+                  {pourcentage && l.mention && ' · '}
+                  {l.mention && (
+                    <>
+                      <span aria-hidden={lecture(l.mention) !== l.mention ? 'true' : undefined}>{l.mention}</span>
+                      {lecture(l.mention) !== l.mention && <span class="visuellement-cache">{lecture(l.mention)}</span>}
+                    </>
+                  )}
+                </span>
+                {l.niveau !== undefined && (
+                  <span class="barre" aria-hidden="true">
+                    <span style={`inline-size: ${l.niveau}%`} />
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })
       }
     </ul>
   </section>

@@ -1,8 +1,10 @@
 ---
+import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { tailleFichier } from '../lib/fichiers';
 
-const taille = tailleFichier('cv.pdf');
+const { liens } = (await getEntry('profil', 'profil'))!.data;
+const taille = tailleFichier(liens.cv.replace(/^\//, ''));
 ---
 
 <Layout title="CV" description="CV d'Alexandre Bahar, étudiant en BTS SIO option SISR, au format PDF.">
@@ -11,7 +13,7 @@ const taille = tailleFichier('cv.pdf');
   </header>
 
   <p>
-    <a class="bouton" href="/cv.pdf" target="_blank" rel="noopener">
+    <a class="bouton" href={liens.cv} target="_blank" rel="noopener">
       Télécharger le CV <span class="liste__sec">PDF, {taille}</span>
       <span class="visuellement-cache"> (nouvel onglet)</span>
     </a>

@@ -1,19 +1,36 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Tuile from '../components/Tuile.astro';
+import { calculerAge } from '../lib/age';
+
+const profil = (await getEntry('profil', 'profil'))!.data;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Alexandre Bahar',
+  name: profil.nom,
   url: 'https://alexandrebahar.com',
   jobTitle: 'Étudiant BTS SIO option SISR',
-  sameAs: ['https://www.linkedin.com/in/alexandre-bahar-395177385/', 'https://github.com/xendrr'],
+  sameAs: [profil.liens.linkedin, profil.liens.github],
 };
 const recentes = (await getCollection('realisations', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 4);
+
+// Texte d'accueil de profil.yaml : une ligne = un paragraphe, `{age}` = âge du jour.
+// L'âge est calculé au build (HTML exact) puis corrigé dans le navigateur par
+// src/scripts/age.ts. La date de naissance n'est jamais affichée.
+const naissance = profil.naissance.toISOString().slice(0, 10);
+const age = calculerAge(naissance, profil.fuseau);
+const echapper = (texte: string) =>
+  texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const spanAge = `<span data-age data-naissance="${naissance}" data-fuseau="${echapper(profil.fuseau)}">${age}</span>`;
+const paragraphes = profil.accroche
+  .split('\n')
+  .map((ligne) => ligne.trim())
+  .filter(Boolean)
+  .map((ligne) => echapper(ligne).replaceAll('{age}', spanAge));
 ---
 
 <Layout
@@ -24,13 +41,9 @@ const recentes = (await getCollection('realisations', ({ data }) => !data.draft)
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </Fragment>
 
-  <h1 class="accroche">Infrastructure, réseaux, services.</h1>
+  <h1 class="accroche">{profil.titre}</h1>
   <div class="presentation">
-    <p>
-      J'étudie en 2<sup>e</sup> année de BTS SIO, option SISR. Je monte et je documente des services réseau sous
-      Linux dans des laboratoires virtuels.
-    </p>
-    <p>Ce portfolio rassemble mes réalisations et leurs procédures pour l'épreuve E5.</p>
+    {paragraphes.map((p) => <p set:html={p} />)}
   </div>
 
   <section class="section" aria-labelledby="titre-recentes">
@@ -40,10 +53,3 @@ const recentes = (await getCollection('realisations', ({ data }) => !data.draft)
     </ul>
   </section>
 </Layout>
-
-<style>
-  sup {
-    font-size: 0.7em;
-    line-height: 0;
-  }
-</style>

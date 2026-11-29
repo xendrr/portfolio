@@ -1,7 +1,18 @@
 /*
- * Tokens du site : thème sombre uniquement, finitions façon Apple.
- * Contrastes WCAG AA : texte et texte secondaire ≥ 6:1 sur les trois surfaces,
- * accent ≥ 6:1 sur la carte et le panneau.
+ * Tokens du site : thème sombre par défaut, thème clair via data-theme="light"
+ * sur <html> (voir le script en ligne de Layout.astro). Toutes les couleurs
+ * passent par des variables.
+ *
+ * Contrastes WCAG AA vérifiés dans les pires cas (verre translucide posé sur
+ * la lueur pleine du fond) :
+ * - texte principal ≥ 13:1 ;
+ * - texte secondaire ≥ 4,6:1 sur le panneau, les tuiles et les tuiles survolées ;
+ * - lien ≥ 4,8:1 (clair) et ≥ 4,6:1 (sombre) sur le panneau et les tuiles ;
+ * - éléments graphiques (barres, point et contour de la carte) ≥ 3:1.
+ * En clair, le texte secondaire (#5f5f64) et le lien (#005bb8) sont un peu plus
+ * foncés que ceux d'Apple (#6e6e73, #0071e3), qui n'atteignent pas 4,5:1 sur
+ * le verre teinté par la lueur. L'accent #0071e3 reste utilisé pour les
+ * éléments non textuels (focus, barres, point).
  */
 
 :root {
@@ -9,24 +20,45 @@
 
   /* Surfaces */
   --fond: #000000;
-  --surface: #1c1c1e; /* carte et panneau */
+  --surface: rgba(28, 28, 30, 0.72); /* carte et panneau : verre translucide */
+  --surface-opaque: #1c1c1e; /* repli sans backdrop-filter */
+  --surface-bord: rgba(255, 255, 255, 0.08);
   --surface-2: #2c2c2e; /* tuiles, barres, pastilles */
   --surface-3: #3a3a3c; /* survol des tuiles */
+  --surface-puits: #1c1c1e; /* zone posée sur une tuile (tableau de couverture) */
 
   /* Texte */
   --encre: #f5f5f7;
-  --encre-2: #a1a1a6;
+  --encre-2: #a8a8ad;
+  --sur-encre: #000000; /* texte posé sur un fond --encre (bouton, onglet actif) */
+  --encre-survol: #ffffff; /* fond d'un bouton --encre au survol */
 
   /* Traits */
   --trait: #38383a;
 
-  /* Accent : liens, focus */
+  /* Accent (focus, barres, point) et lien (texte) */
   --accent: #2997ff;
+  --lien: #2997ff;
 
   /* Voyants d'état */
   --voyant-ok: #30d158;
   --voyant-encours: #ff9f0a;
   --voyant-eteint: #8e8e93;
+
+  /* Barres de compétences et carte de France du widget */
+  --barre-fond: #3a3a3c;
+  --pays-fond: #3a3a3c;
+  --pays-trait: #8e8e93;
+
+  /*
+   * Fond : grille fine + lueurs (option A, bleu-violet). Pour changer d'ambiance :
+   *   B turquoise : grille rgba(45,212,191,.14) ; lueurs rgba(13,148,136,.40) et rgba(37,99,235,.28)
+   *   C coucher de soleil : grille rgba(251,146,160,.14) ; lueurs rgba(234,88,12,.38) et rgba(219,39,119,.32)
+   * (en clair : mêmes teintes, opacité environ divisée par deux).
+   */
+  --grille: rgba(120, 160, 255, 0.14);
+  --lueur-1: rgba(37, 99, 235, 0.4);
+  --lueur-2: rgba(124, 58, 237, 0.3);
 
   /* Typographie : SF sur Mac et iPhone, Inter ailleurs */
   --police-texte: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', sans-serif;
@@ -60,4 +92,75 @@
 
   --cible: 2.75rem; /* 44 px */
   --transition: 150ms ease;
+}
+
+/* Thème clair choisi (data-theme posé par le script de Layout.astro). */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --fond: #f5f5f7;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-opaque: #ffffff;
+  --surface-bord: rgba(0, 0, 0, 0.08);
+  --surface-2: rgba(0, 0, 0, 0.05);
+  --surface-3: rgba(0, 0, 0, 0.09);
+  --surface-puits: rgba(255, 255, 255, 0.7);
+
+  --encre: #1d1d1f;
+  --encre-2: #5f5f64;
+  --sur-encre: #ffffff;
+  --encre-survol: #000000;
+
+  --trait: rgba(0, 0, 0, 0.12);
+
+  --accent: #0071e3;
+  --lien: #005bb8;
+
+  --voyant-ok: #248a3d;
+  --voyant-encours: #c93400;
+  --voyant-eteint: #8e8e93;
+
+  --barre-fond: rgba(0, 0, 0, 0.08);
+  --pays-fond: rgba(0, 0, 0, 0.09);
+  --pays-trait: #6e6e73;
+
+  --grille: rgba(70, 110, 230, 0.1);
+  --lueur-1: rgba(37, 99, 235, 0.2);
+  --lueur-2: rgba(124, 58, 237, 0.15);
+}
+
+/* Sans JavaScript : on suit directement le réglage du système. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --fond: #f5f5f7;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-opaque: #ffffff;
+    --surface-bord: rgba(0, 0, 0, 0.08);
+    --surface-2: rgba(0, 0, 0, 0.05);
+    --surface-3: rgba(0, 0, 0, 0.09);
+    --surface-puits: rgba(255, 255, 255, 0.7);
+
+    --encre: #1d1d1f;
+    --encre-2: #5f5f64;
+    --sur-encre: #ffffff;
+    --encre-survol: #000000;
+
+    --trait: rgba(0, 0, 0, 0.12);
+
+    --accent: #0071e3;
+    --lien: #005bb8;
+
+    --voyant-ok: #248a3d;
+    --voyant-encours: #c93400;
+
+    --barre-fond: rgba(0, 0, 0, 0.08);
+    --pays-fond: rgba(0, 0, 0, 0.09);
+    --pays-trait: #6e6e73;
+
+    --grille: rgba(70, 110, 230, 0.1);
+    --lueur-1: rgba(37, 99, 235, 0.2);
+    --lueur-2: rgba(124, 58, 237, 0.15);
+  }
 }

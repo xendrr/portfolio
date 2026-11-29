@@ -1,0 +1,141 @@
+---
+// Visionneuse : un seul <dialog> réutilisé par les attestations (certifications)
+// et les images des réalisations. Tout élément portant `data-visionneuse` l'ouvre :
+//   data-src      chemin de l'image ou du PDF
+//   data-legende  légende (et nom accessible de la fenêtre)
+//   data-groupe   facultatif : les éléments du même groupe se parcourent avec ← →
+---
+
+<dialog id="visionneuse" class="visionneuse" aria-label="Visionneuse">
+  <div class="visionneuse__scene" data-vis-fond>
+    <button type="button" class="visionneuse__bouton visionneuse__bouton--fermer" data-vis-fermer aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+    <button type="button" class="visionneuse__bouton visionneuse__bouton--prec" data-vis-prec aria-label="Image précédente" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6"></path>
+      </svg>
+    </button>
+    <button type="button" class="visionneuse__bouton visionneuse__bouton--suiv" data-vis-suiv aria-label="Image suivante" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </svg>
+    </button>
+
+    <figure class="visionneuse__cadre">
+      <img class="visionneuse__img" data-vis-img alt="" hidden />
+      <iframe class="visionneuse__pdf" data-vis-pdf title="" hidden></iframe>
+    </figure>
+
+    <div class="visionneuse__pied" aria-live="polite">
+      <span class="visionneuse__legende" data-vis-legende></span>
+      <a class="visionneuse__lien" data-vis-lien href="/" target="_blank" rel="noopener">
+        Ouvrir en plein écran<span class="visuellement-cache"> (nouvel onglet)</span>
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // Écouteurs posés sur le document : ils restent valables après chaque navigation
+  // (View Transitions), le <dialog> étant recréé avec la page.
+  let groupe: HTMLElement[] = [];
+  let position = 0;
+  let declencheur: HTMLElement | null = null;
+
+  const dialogue = () => document.querySelector<HTMLDialogElement>('#visionneuse');
+
+  function afficher(i: number) {
+    const d = dialogue();
+    if (!d || groupe.length === 0) return;
+    position = (i + groupe.length) % groupe.length;
+    const { src = '', legende = '' } = groupe[position].dataset;
+
+    const img = d.querySelector<HTMLImageElement>('[data-vis-img]')!;
+    const pdf = d.querySelector<HTMLIFrameElement>('[data-vis-pdf]')!;
+    const estPdf = /\.pdf($|[?#])/i.test(src);
+
+    img.hidden = estPdf;
+    pdf.hidden = !estPdf;
+    if (estPdf) {
+      img.removeAttribute('src');
+      pdf.src = src;
+      pdf.title = legende || 'Document';
+    } else {
+      pdf.removeAttribute('src');
+      img.src = src;
+      img.alt = legende;
+    }
+
+    let texte = legende;
+    if (groupe.length > 1) texte = `${legende ? `${legende} · ` : ''}${position + 1} / ${groupe.length}`;
+    d.querySelector('[data-vis-legende]')!.textContent = texte;
+    d.setAttribute('aria-label', legende || 'Visionneuse');
+
+    const lien = d.querySelector<HTMLAnchorElement>('[data-vis-lien]')!;
+    lien.href = src;
+
+    d.querySelector<HTMLElement>('[data-vis-prec]')!.hidden = groupe.length < 2;
+    d.querySelector<HTMLElement>('[data-vis-suiv]')!.hidden = groupe.length < 2;
+  }
+
+  function ouvrir(bouton: HTMLElement) {
+    const d = dialogue();
+    if (!d) return;
+    const nom = bouton.dataset.groupe;
+    groupe = nom
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-visionneuse]')).filter((e) => e.dataset.groupe === nom)
+      : [bouton];
+    declencheur = bouton;
+    afficher(Math.max(0, groupe.indexOf(bouton)));
+    d.showModal();
+  }
+
+  // Le routeur réexécute les scripts du <body> à chaque navigation : les écouteurs
+  // ne sont posés qu'une fois, sinon une flèche avancerait de plusieurs images.
+  const drapeaux = window as unknown as { __visionneuse?: boolean };
+  if (!drapeaux.__visionneuse) {
+    drapeaux.__visionneuse = true;
+
+    document.addEventListener('click', (evenement) => {
+      const cible = evenement.target as Element | null;
+      if (!cible) return;
+
+      const bouton = cible.closest<HTMLElement>('[data-visionneuse]');
+      if (bouton) {
+        ouvrir(bouton);
+        return;
+      }
+
+      const d = dialogue();
+      if (!d?.open) return;
+      // Clic sur le fond (hors image, boutons et légende) ou sur ✕ : fermeture.
+      if (cible === d || cible.hasAttribute('data-vis-fond') || cible.closest('[data-vis-fermer]')) d.close();
+      else if (cible.closest('[data-vis-prec]')) afficher(position - 1);
+      else if (cible.closest('[data-vis-suiv]')) afficher(position + 1);
+    });
+
+    document.addEventListener('keydown', (evenement) => {
+      if (!dialogue()?.open || groupe.length < 2) return;
+      if (evenement.key === 'ArrowLeft') afficher(position - 1);
+      else if (evenement.key === 'ArrowRight') afficher(position + 1);
+    });
+
+    // L'événement « close » ne remonte pas : on l'écoute en phase de capture.
+    // Échap ferme le <dialog> nativement ; le focus revient sur le bouton d'origine.
+    document.addEventListener(
+      'close',
+      (evenement) => {
+        const d = evenement.target as HTMLDialogElement;
+        if (d.id !== 'visionneuse') return;
+        d.querySelector('[data-vis-pdf]')?.removeAttribute('src');
+        d.querySelector('[data-vis-img]')?.removeAttribute('src');
+        if (declencheur?.isConnected) declencheur.focus();
+        declencheur = null;
+      },
+      true
+    );
+  }
+</script>

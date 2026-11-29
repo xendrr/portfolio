@@ -23,6 +23,39 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+ * Fond fixe en CSS pur, sans canvas ni image : une lueur de couleur (sous) et
+ * une grille de traits fins qui s'efface depuis le coin haut droit (dessus).
+ * Les deux calques restent derrière le contenu (z-index négatif, body sans
+ * contexte d'empilement).
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+body::before {
+  z-index: -1;
+  background-image: linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(130% 100% at 100% 0%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(130% 100% at 100% 0%, #000 25%, transparent 80%);
+}
+
+body::after {
+  z-index: -2;
+  background-image: radial-gradient(70% 60% at 100% 0%, var(--lueur-1), transparent 70%),
+    radial-gradient(60% 55% at 85% 100%, var(--lueur-2), transparent 70%);
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 h1,
 h2,
 h3,
@@ -72,7 +105,7 @@ svg {
 }
 
 a {
-  color: var(--accent);
+  color: var(--lien);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -120,6 +153,10 @@ pre code {
 button {
   font: inherit;
   color: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 ::selection {
@@ -195,9 +232,17 @@ tbody tr:last-child > * {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::backdrop {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Transitions de page (View Transitions) : aucune animation. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

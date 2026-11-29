@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/tokens.css';
@@ -8,6 +9,7 @@ import SEO from '../components/SEO.astro';
 import CarteProfil from '../components/CarteProfil.astro';
 import Onglets from '../components/Onglets.astro';
 import PiedDePage from '../components/PiedDePage.astro';
+import Visionneuse from '../components/Visionneuse.astro';
 
 interface Props {
   title: string;
@@ -16,6 +18,19 @@ interface Props {
 }
 
 const { title, description, image } = Astro.props;
+
+// Le script en ligne de <head> (thème clair / sombre) s'exécute avant le premier
+// affichage pour éviter le flash. Le choix mémorisé (localStorage) l'emporte sur
+// le réglage du système. Avec les View Transitions, la page suivante arrive sans
+// data-theme : le script le lui donne avant l'échange du document.
+
+// Le contenu du panneau change avec un fondu court et un léger glissement
+// (keyframes `contenu-sortie` et `contenu-entree` dans layout.css).
+const changementDePage = {
+  old: { name: 'contenu-sortie', duration: '180ms', easing: 'ease-in', fillMode: 'forwards' },
+  new: { name: 'contenu-entree', duration: '180ms', easing: 'ease-out', fillMode: 'backwards' },
+};
+const animationContenu = { forwards: changementDePage, backwards: changementDePage };
 ---
 
 <!doctype html>
@@ -23,14 +38,54 @@ const { title, description, image } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      (function () {
+        var CLE = 'theme';
+        var sombre = window.matchMedia('(prefers-color-scheme: dark)');
+        function memorise() {
+          try {
+            var valeur = localStorage.getItem(CLE);
+            return valeur === 'light' || valeur === 'dark' ? valeur : null;
+          } catch (erreur) {
+            return null;
+          }
+        }
+        function courant() {
+          return memorise() || (sombre.matches ? 'dark' : 'light');
+        }
+        function appliquer(doc, theme) {
+          doc.documentElement.setAttribute('data-theme', theme);
+          var meta = doc.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f5f7' : '#000000');
+        }
+        appliquer(document, courant());
+        if (window.__themeInit) return;
+        window.__themeInit = true;
+        document.addEventListener('astro:before-swap', function (evenement) {
+          appliquer(evenement.newDocument, courant());
+        });
+        sombre.addEventListener('change', function () {
+          if (!memorise()) appliquer(document, courant());
+        });
+        document.addEventListener('click', function (evenement) {
+          if (!evenement.target.closest || !evenement.target.closest('[data-theme-toggle]')) return;
+          var suivant = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          try {
+            localStorage.setItem(CLE, suivant);
+          } catch (erreur) {}
+          appliquer(document, suivant);
+        });
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <SEO title={title} description={description} image={image} />
     <slot name="head" />
+    <ClientRouter />
   </head>
   <body>
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -39,12 +94,17 @@ const { title, description, image } = Astro.props;
       <div class="colonne">
         <div class="panneau">
           <Onglets />
-          <main id="contenu" tabindex="-1">
+          <main id="contenu" tabindex="-1" transition:name="contenu" transition:animate={animationContenu}>
             <slot />
           </main>
         </div>
         <PiedDePage />
       </div>
     </div>
+    <Visionneuse />
   </body>
 </html>
+
+<script>
+  import '../scripts/age';
+</script>

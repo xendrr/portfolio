@@ -1,40 +1,29 @@
 # Compétences affichées sur la page /competences.
 #
-# LES NIVEAUX SONT À REMPLIR PAR MOI : tous les `niveau` valent 50 par défaut,
-# c'est une valeur provisoire sans signification. Mettre une valeur de 0 à 100.
-#
 # Les lignes de `details` marquées « à vérifier » sont des compétences
 # attendues d'un BTS SIO option SISR, pré-remplies à titre de proposition :
 # supprimer celles que je ne maîtrise pas, reformuler les autres.
 #
 # Chaque entrée :
-#   clé          : identifiant unique. Le numéro en tête fixe l'ordre
-#                  d'affichage : renuméroter pour réordonner la liste.
-#   groupe       : competence | langue  (sépare les deux sections de la page)
-#   categorie    : le nom affiché
-#   niveau       : 0 à 100, affiché en barre et en pourcentage
-#   details      : compétences précises, affichées quand on déplie la ligne
-#                  (catégories uniquement)
-#
-# Pour les langues, `niveau` (0 à 100) donne la barre et `mention` est un
-# texte facultatif affiché à côté du pourcentage (« Natif », « C1 »).
+#   clé                  : identifiant unique. Le numéro en tête fixe l'ordre
+#                          d'affichage : renuméroter pour réordonner la liste.
+#   groupe               : competence | langue  (sépare les deux sections de la page)
+#   categorie            : le nom affiché
+#   niveau               : 0 à 100, affiché en barre et en pourcentage.
+#                          Obligatoire pour une compétence ; facultatif pour une
+#                          langue (sans `niveau`, ni barre ni pourcentage).
+#   afficher_pourcentage : true (par défaut) ou false. Avec false, la barre reste
+#                          mais le pourcentage n'est pas écrit.
+#   mention              : texte facultatif affiché à droite (« Natif », « C1 »).
+#                          Un niveau européen comme « C1 » est lu « Niveau C1 »
+#                          par les lecteurs d'écran.
+#   details              : compétences précises, affichées quand on déplie la
+#                          ligne (compétences techniques uniquement)
 
-01-administration-systeme-windows:
-  groupe: competence
-  categorie: "Administration système Windows"
-  niveau: 50
-  details:
-    - "Active Directory : utilisateurs, groupes, unités d'organisation" # à vérifier
-    - "Stratégies de groupe (GPO)" # à vérifier
-    - "Services DNS et DHCP sous Windows Server" # à vérifier
-    - "Partages de fichiers et permissions NTFS" # à vérifier
-    - "Sauvegarde et restauration d'un serveur" # à vérifier
-    - "PowerShell : scripts d'administration courants" # à vérifier
-
-02-administration-systeme-linux:
+01-administration-systeme-linux:
   groupe: competence
   categorie: "Administration système Linux"
-  niveau: 50
+  niveau: 70
   details:
     - "Installation et configuration d'une distribution serveur (Debian, Ubuntu)" # à vérifier
     - "Gestion des utilisateurs, des groupes et des droits" # à vérifier
@@ -43,10 +32,10 @@
     - "Accès distant en SSH et authentification par clé" # à vérifier
     - "Scripts shell et tâches planifiées (cron)" # à vérifier
 
-03-reseau-tcp-ip:
+02-reseau-tcp-ip:
   groupe: competence
   categorie: "Réseau TCP/IP"
-  niveau: 50
+  niveau: 60
   details:
     - "Adressage IPv4, masques et découpage en sous-réseaux" # à vérifier
     - "Modèles OSI et TCP/IP" # à vérifier
@@ -54,6 +43,18 @@
     - "Routage statique et routage dynamique" # à vérifier
     - "Mise en place des services DHCP et DNS" # à vérifier
     - "Analyse de trames avec Wireshark" # à vérifier
+
+03-administration-systeme-windows:
+  groupe: competence
+  categorie: "Administration système Windows"
+  niveau: 55
+  details:
+    - "Active Directory : utilisateurs, groupes, unités d'organisation" # à vérifier
+    - "Stratégies de groupe (GPO)" # à vérifier
+    - "Services DNS et DHCP sous Windows Server" # à vérifier
+    - "Partages de fichiers et permissions NTFS" # à vérifier
+    - "Sauvegarde et restauration d'un serveur" # à vérifier
+    - "PowerShell : scripts d'administration courants" # à vérifier
 
 04-cybersecurite:
   groupe: competence
@@ -67,32 +68,10 @@
     - "Sauvegarde et plan de reprise d'activité" # à vérifier
     - "Bonnes pratiques : mots de passe, hameçonnage, mises à jour" # à vérifier
 
-05-scripting-python:
-  groupe: competence
-  categorie: "Scripting Python"
-  niveau: 50
-  details:
-    - "Bases du langage : variables, conditions, boucles, fonctions" # à vérifier
-    - "Manipulation de fichiers et de chaînes de caractères" # à vérifier
-    - "Scripts d'automatisation de tâches d'administration" # à vérifier
-    - "Appel d'API REST et traitement de réponses JSON" # à vérifier
-    - "Gestion des erreurs et journalisation" # à vérifier
-
-06-developpement-web:
-  groupe: competence
-  categorie: "Développement web"
-  niveau: 50
-  details:
-    - "HTML sémantique et CSS" # à vérifier
-    - "JavaScript côté client : bases" # à vérifier
-    - "Intégration responsive et accessibilité" # à vérifier
-    - "Génération d'un site statique (Astro)" # à vérifier
-    - "Versionnage avec Git et déploiement continu" # à vérifier
-
-07-bases-de-donnees:
+05-bases-de-donnees:
   groupe: competence
   categorie: "Bases de données"
-  niveau: 50
+  niveau: 45
   details:
     - "Modèle relationnel et schéma de données" # à vérifier
     - "SQL : sélections, filtres et jointures" # à vérifier
@@ -100,26 +79,35 @@
     - "Sauvegarde et restauration d'une base" # à vérifier
     - "Gestion des droits d'accès aux données" # à vérifier
 
+06-scripting-python:
+  groupe: competence
+  categorie: "Scripting Python"
+  niveau: 40
+  details:
+    - "Bases du langage : variables, conditions, boucles, fonctions" # à vérifier
+    - "Manipulation de fichiers et de chaînes de caractères" # à vérifier
+    - "Scripts d'automatisation de tâches d'administration" # à vérifier
+    - "Appel d'API REST et traitement de réponses JSON" # à vérifier
+    - "Gestion des erreurs et journalisation" # à vérifier
+
 01-francais:
   groupe: langue
   categorie: "Français"
-  niveau: 100
   mention: "Natif"
 
 02-russe:
   groupe: langue
   categorie: "Russe"
-  niveau: 100
   mention: "Natif"
 
 03-ukrainien:
   groupe: langue
   categorie: "Ukrainien"
-  niveau: 100
   mention: "Natif"
 
 04-anglais:
   groupe: langue
   categorie: "Anglais"
   niveau: 80
+  afficher_pourcentage: false
   mention: "C1"

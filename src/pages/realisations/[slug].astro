@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import Statut from '../../components/Statut.astro';
 import Tuile from '../../components/Tuile.astro';
 import { COMPETENCES, TYPES, estACompleter } from '../../lib/libelles';
-import { tailleFichier } from '../../lib/fichiers';
+import { cheminDansDossier, tailleFichier } from '../../lib/fichiers';
 
 export async function getStaticPaths() {
   const realisations = await getCollection('realisations', ({ data }) => !data.draft);
@@ -19,6 +19,12 @@ const toutes = await getCollection('realisations', ({ data }) => !data.draft);
 const services = toutes
   .filter((r) => r.data.parent === entry.id)
   .sort((a, b) => (a.data.service ?? a.data.title).localeCompare(b.data.service ?? b.data.title, 'fr'));
+
+// Images du frontmatter : « x.png » ou « /realisations/<slug>/x.png » (un fichier absent fait échouer le build).
+const images = data.images.map((image, i) => ({
+  src: cheminDansDossier(image.src, `realisations/${entry.id}`),
+  legende: image.legende ?? `${data.title} : image ${i + 1}`,
+}));
 
 const taille = data.pdf ? tailleFichier(data.pdf.replace(/^\//, '')) : undefined;
 ---
@@ -45,6 +51,31 @@ const taille = data.pdf ? tailleFichier(data.pdf.replace(/^\//, '')) : undefined
     <div class="prose fiche__texte">
       <Content />
     </div>
+
+    {
+      images.length > 0 && (
+        <section class="section" aria-labelledby="titre-images">
+          <h2 id="titre-images">Images</h2>
+          <ul class="vignettes">
+            {images.map((image) => (
+              <li>
+                <button
+                  type="button"
+                  class="vignette"
+                  data-visionneuse
+                  data-src={image.src}
+                  data-legende={image.legende}
+                  data-groupe={entry.id}
+                  aria-haspopup="dialog"
+                >
+                  <img src={image.src} alt={image.legende} loading="lazy" decoding="async" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     {
       services.length > 0 && (

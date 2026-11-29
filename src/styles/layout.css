@@ -8,7 +8,7 @@
   padding: var(--e-3) var(--e-4);
   border-radius: var(--rayon-pilule);
   background: var(--encre);
-  color: #000;
+  color: var(--sur-encre);
 }
 
 .lien-evitement:focus {
@@ -28,11 +28,26 @@
   min-width: 0;
 }
 
-/* Carte de profil */
+/* Carte de profil et panneau : verre translucide façon Apple */
+
+.carte,
+.panneau {
+  background: var(--surface);
+  border: 0.5px solid var(--surface-bord);
+  border-radius: var(--rayon-grand);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Navigateur sans backdrop-filter : surface opaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .carte,
+  .panneau {
+    background: var(--surface-opaque);
+  }
+}
 
 .carte {
-  background: var(--surface);
-  border-radius: var(--rayon-grand);
   padding: var(--e-4);
 }
 
@@ -54,6 +69,11 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   object-fit: cover;
+}
+
+/* Photo de profil (src/assets/photo.jpg) : même rayon que l'avatar. */
+.avatar--photo {
+  background: none;
 }
 
 .carte__nom {
@@ -97,7 +117,7 @@
   border: 0;
   border-radius: var(--rayon-pilule);
   background: var(--encre);
-  color: #000;
+  color: var(--sur-encre);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
@@ -106,7 +126,7 @@
 }
 
 .bouton:hover {
-  background: #fff;
+  background: var(--encre-survol);
   text-decoration: none;
 }
 
@@ -129,10 +149,19 @@
   place-items: center;
   inline-size: var(--cible);
   block-size: var(--cible);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--encre);
   transition: background var(--transition);
+}
+
+/* Les deux ronds GitHub et LinkedIn de la carte : centrés, 12 px d'écart. */
+.carte__reseaux {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
 }
 
 .bouton-icone:hover {
@@ -167,8 +196,8 @@
 }
 
 .widget__pays {
-  fill: #3a3a3c;
-  stroke: #636366;
+  fill: var(--pays-fond);
+  stroke: var(--pays-trait);
   stroke-width: 0.8;
   stroke-linejoin: round;
 }
@@ -202,16 +231,20 @@
 /* Panneau et onglets */
 
 .panneau {
-  background: var(--surface);
-  border-radius: var(--rayon-grand);
   overflow: hidden;
 }
 
 .onglets {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding-right: var(--e-3);
   border-bottom: 1px solid var(--trait);
 }
 
 .onglets ul {
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: var(--e-1);
   margin: 0;
@@ -246,7 +279,14 @@
 
 .onglets a[aria-current='page'] {
   background: var(--encre);
-  color: #000;
+  color: var(--sur-encre);
+  /* La pilule de l'onglet actif glisse vers le nouvel onglet (View Transitions). */
+  view-transition-name: pilule;
+}
+
+.onglets .bouton-icone svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
 }
 
 main {
@@ -311,6 +351,13 @@ main:focus {
     font-size: 2.25rem;
   }
 
+  /* Photo : environ 160 px affichés. */
+  .avatar--photo {
+    inline-size: 10rem;
+    block-size: 10rem;
+    border-radius: 2.5rem;
+  }
+
   .carte__nom {
     font-size: 1.5rem;
   }
@@ -329,7 +376,7 @@ main:focus {
     align-items: stretch;
   }
 
-  .carte__actions .bouton-icone {
+  .carte__reseaux {
     align-self: center;
   }
 
@@ -520,7 +567,7 @@ main:focus {
 
 .filtres input:checked + label {
   background: var(--encre);
-  color: #000;
+  color: var(--sur-encre);
 }
 
 .filtres input:focus-visible + label {
@@ -653,7 +700,7 @@ details[open] > summary .barre-ligne__nom::after {
   grid-column: 1 / -1;
   block-size: 6px;
   border-radius: var(--rayon-pilule);
-  background: #3a3a3c;
+  background: var(--barre-fond);
   overflow: hidden;
 }
 
@@ -719,7 +766,7 @@ details[open] > summary .barre-ligne__nom::after {
 }
 
 .couverture .tableau-defilant {
-  background: var(--surface);
+  background: var(--surface-puits);
 }
 
 /* Listes : certifications, documentation, stages, veille */
@@ -787,16 +834,28 @@ details[open] > summary .barre-ligne__nom::after {
   color: var(--encre-2);
 }
 
+.meta dt,
 .meta dd {
   margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.meta dd {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
+/* Cible de 44 px obtenue par le padding : la ligne de base du texte reste celle du libellé. */
 .meta a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--cible);
+  display: inline-block;
+  padding-block: 0.55rem;
+}
+
+/* Page Contact : libellés et valeurs sur la même ligne de base. */
+.contact {
+  align-items: baseline;
+  row-gap: var(--e-1);
 }
 
 .liens-utiles {
@@ -818,4 +877,256 @@ details[open] > summary .barre-ligne__nom::after {
 
 .liens-utiles a:hover {
   background: var(--surface-3);
+  color: var(--encre);
+}
+
+/* Certifications : bouton « œil » et pastilles de droite */
+
+.liste__droite {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.liste__element .bouton-icone {
+  background: color-mix(in srgb, var(--encre) 10%, transparent);
+}
+
+.liste__element .bouton-icone:hover {
+  background: color-mix(in srgb, var(--encre) 18%, transparent);
+}
+
+/* Vignettes des réalisations (ouvertes dans la visionneuse) */
+
+.vignettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vignette {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--surface-2);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  cursor: zoom-in;
+}
+
+.vignette img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: opacity var(--transition);
+}
+
+.vignette:hover img {
+  opacity: 0.85;
+}
+
+/* Visionneuse : un seul <dialog> réutilisé (certifications et images) */
+
+.visionneuse {
+  inline-size: 100vw;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5f5f7;
+  overflow: hidden;
+}
+
+.visionneuse::backdrop {
+  background: rgba(0, 0, 0, 0.66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.visionneuse[open] {
+  animation: visionneuse-entree 200ms ease-out;
+}
+
+.visionneuse[open]::backdrop {
+  animation: visionneuse-fondu 200ms ease-out;
+}
+
+@keyframes visionneuse-entree {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes visionneuse-fondu {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Le fond de la visionneuse est sombre dans les deux thèmes : anneau de focus blanc. */
+.visionneuse :focus-visible {
+  outline-color: #ffffff;
+}
+
+.visionneuse__scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--e-3);
+}
+
+.visionneuse__cadre {
+  display: flex;
+  margin: 0;
+}
+
+.visionneuse__img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 90vw;
+  max-block-size: 85vh;
+  object-fit: contain;
+  border-radius: var(--rayon);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.visionneuse__pdf {
+  display: block;
+  inline-size: 90vw;
+  block-size: 85vh;
+  border: 0;
+  border-radius: var(--rayon);
+  background: #ffffff;
+}
+
+.visionneuse__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-1) var(--e-4);
+  min-block-size: var(--cible);
+  max-inline-size: 90vw;
+  font-size: var(--taille-petit);
+  text-align: center;
+}
+
+.visionneuse__legende {
+  color: rgba(245, 245, 247, 0.9);
+}
+
+.visionneuse__lien {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--cible);
+  color: #f5f5f7;
+  opacity: 0.85;
+}
+
+.visionneuse__lien:hover {
+  opacity: 1;
+}
+
+.visionneuse__bouton {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: var(--cible);
+  block-size: var(--cible);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transition: background var(--transition);
+}
+
+.visionneuse__bouton:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.visionneuse__bouton svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.visionneuse__bouton--fermer {
+  inset-block-start: var(--e-3);
+  inset-inline-end: var(--e-3);
+}
+
+.visionneuse__bouton--prec,
+.visionneuse__bouton--suiv {
+  inset-block-start: 50%;
+  margin-block-start: calc(var(--cible) / -2);
+}
+
+.visionneuse__bouton--prec {
+  inset-inline-start: var(--e-3);
+}
+
+.visionneuse__bouton--suiv {
+  inset-inline-end: var(--e-3);
+}
+
+.visionneuse__bouton[hidden] {
+  display: none;
+}
+
+/* Transitions de page (View Transitions d'Astro) */
+
+@keyframes contenu-sortie {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes contenu-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(contenu) {
+  animation-duration: 180ms;
+}
+
+::view-transition-group(pilule) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

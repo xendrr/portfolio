@@ -14,6 +14,14 @@
 #   verification : lien Credly ou page officielle de vérification,
 #                  facultatif — le bouton « Vérifier » n'apparaît que
 #                  si ce champ est rempli
+#   detail       : facultatif — une ligne affichée sous le nom de l'organisme,
+#                  par exemple « NSE 1 »
+#   preuve       : facultatif — fichier de l'attestation, à déposer dans
+#                  public/certifications/ (image .png, .jpg, .webp ou .pdf).
+#                  Écrire son chemin, par exemple "/certifications/fortinet.pdf"
+#                  (ou seulement "fortinet.pdf"). Quand il est rempli, la carte
+#                  affiche un bouton « œil » qui ouvre l'attestation par-dessus
+#                  la page. Un fichier absent fait échouer le build.
 
 01-cisco-notions-reseaux:
   nom: "Notions de base sur les réseaux"
@@ -42,6 +50,7 @@
 04-fortinet:
   nom: "Formation Fortinet"
   organisme: "Fortinet Training Institute"
+  detail: "NSE 1"
   statut: en-cours
   date: "À compléter"
   description: "À compléter."

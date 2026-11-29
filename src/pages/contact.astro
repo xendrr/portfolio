@@ -1,5 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+
+// Les lignes suivent le numéro en tête de clé dans src/data/contact.yaml.
+const lignes = (await getCollection('contact')).sort((a, b) => a.id.localeCompare(b.id));
+
+// Un lien http(s) s'ouvre dans un nouvel onglet ; mailto: et les liens internes non.
+const externe = (lien: string) => /^https?:\/\//i.test(lien);
 ---
 
 <Layout title="Contact" description="Coordonnées et profils professionnels d'Alexandre Bahar.">
@@ -8,21 +15,26 @@ import Layout from '../layouts/Layout.astro';
   </header>
 
   <dl class="meta contact">
-    <dt>E-mail</dt>
-    <dd><a href="mailto:alexandrebaharfrance@gmail.com">alexandrebaharfrance@gmail.com</a></dd>
-
-    <dt>LinkedIn</dt>
-    <dd>
-      <a href="https://www.linkedin.com/in/alexandre-bahar-395177385/" target="_blank" rel="noopener">
-        alexandre-bahar-395177385<span class="visuellement-cache"> (nouvel onglet)</span>
-      </a>
-    </dd>
-
-    <dt>GitHub</dt>
-    <dd>
-      <a href="https://github.com/xendrr" target="_blank" rel="noopener">
-        xendrr<span class="visuellement-cache"> (nouvel onglet)</span>
-      </a>
-    </dd>
+    {
+      lignes.map(({ data }) => (
+        <>
+          <dt>{data.libelle}</dt>
+          <dd>
+            {data.lien ? (
+              externe(data.lien) ? (
+                <a href={data.lien} target="_blank" rel="noopener">
+                  {data.valeur}
+                  <span class="visuellement-cache"> (nouvel onglet)</span>
+                </a>
+              ) : (
+                <a href={data.lien}>{data.valeur}</a>
+              )
+            ) : (
+              data.valeur
+            )}
+          </dd>
+        </>
+      ))
+    }
   </dl>
 </Layout>
