@@ -20,10 +20,19 @@
 #   details              : compétences précises, affichées quand on déplie la
 #                          ligne (compétences techniques uniquement)
 
-01-administration-systeme-linux:
+01-virtualisation:
+  groupe: competence
+  categorie: "Virtualisation"
+  niveau: 70
+  details:
+    - "Proxmox VE : création de machines virtuelles, utilisateurs et pools"
+    - "VirtualBox : réseaux NAT, interne et pont, export et import en .ova, instantanés"
+    - "KVM / QEMU"
+
+02-administration-systeme-linux:
   groupe: competence
   categorie: "Administration système Linux"
-  niveau: 70
+  niveau: 60
   details:
     - "Installation et configuration d'une distribution serveur (Debian, Ubuntu)" # à vérifier
     - "Gestion des utilisateurs, des groupes et des droits" # à vérifier
@@ -32,7 +41,7 @@
     - "Accès distant en SSH et authentification par clé" # à vérifier
     - "Scripts shell et tâches planifiées (cron)" # à vérifier
 
-02-reseau-tcp-ip:
+03-reseau-tcp-ip:
   groupe: competence
   categorie: "Réseau TCP/IP"
   niveau: 60
@@ -44,7 +53,7 @@
     - "Mise en place des services DHCP et DNS" # à vérifier
     - "Analyse de trames avec Wireshark" # à vérifier
 
-03-administration-systeme-windows:
+04-administration-systeme-windows:
   groupe: competence
   categorie: "Administration système Windows"
   niveau: 55
@@ -56,7 +65,7 @@
     - "Sauvegarde et restauration d'un serveur" # à vérifier
     - "PowerShell : scripts d'administration courants" # à vérifier
 
-04-cybersecurite:
+05-cybersecurite:
   groupe: competence
   categorie: "Cybersécurité"
   niveau: 50
@@ -68,7 +77,7 @@
     - "Sauvegarde et plan de reprise d'activité" # à vérifier
     - "Bonnes pratiques : mots de passe, hameçonnage, mises à jour" # à vérifier
 
-05-bases-de-donnees:
+06-bases-de-donnees:
   groupe: competence
   categorie: "Bases de données"
   niveau: 45
@@ -79,7 +88,7 @@
     - "Sauvegarde et restauration d'une base" # à vérifier
     - "Gestion des droits d'accès aux données" # à vérifier
 
-06-scripting-python:
+07-scripting-python:
   groupe: competence
   categorie: "Scripting Python"
   niveau: 40
