@@ -11,6 +11,8 @@ export default defineConfig({
   // casser les liens déjà partagés ou indexés.
   redirects: {
     '/profil': '/',
+    // La fiche VPN a été renommée lors de la refonte (novembre 2026).
+    '/realisations/vpn': '/realisations/vpn-wireguard',
   },
   integrations: [sitemap()]
 });

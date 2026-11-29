@@ -7,7 +7,7 @@ statut: termine
 competences: [C1, C5]
 technologies: ["Windows Server", "AD DS"]
 resume: "Mise en place d'un contrôleur de domaine Active Directory dans une machine virtuelle Windows Server."
-draft: false
+draft: true
 ---
 
 ## Contexte

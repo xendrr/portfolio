@@ -14,6 +14,14 @@ const realisations = defineCollection({
     competences: z.array(competence),
     technologies: z.array(z.string()),
     resume: z.string(),
+    // Nom court affiché dans l'arborescence de l'accueil (sinon le titre).
+    libelle: z.string().optional(),
+    // Slug du projet qui regroupe cette réalisation (vérifié par src/lib/arborescence.ts).
+    parent: z.string().optional(),
+    // Nom affiché sous le projet parent (sinon le libellé).
+    service: z.string().optional(),
+    // Procédure complète dans public/docs/.
+    pdf: z.string().regex(/^[a-z0-9-]+\.pdf$/).optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -87,4 +95,25 @@ const certifications = defineCollection({
   }),
 });
 
-export const collections = { realisations, veille, galerie, competences, stage, certifications };
+const documentation = defineCollection({
+  loader: file('src/data/documentation.yaml'),
+  schema: z.object({
+    titre: z.string(),
+    description: z.string(),
+    // Nom du fichier dans public/docs/ (minuscules, sans accents).
+    fichier: z.string().regex(/^[a-z0-9-]+\.pdf$/),
+    // Slug de la fiche de réalisation liée.
+    realisation: z.string(),
+    date: z.string(),
+  }),
+});
+
+export const collections = {
+  realisations,
+  veille,
+  galerie,
+  competences,
+  stage,
+  certifications,
+  documentation,
+};

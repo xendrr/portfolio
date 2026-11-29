@@ -1,0 +1,54 @@
+# Procédures PDF affichées sur la page /documentation.
+#
+# Chaque entrée :
+#   clé          : identifiant unique. Le numéro en tête fixe l'ordre
+#                  d'affichage : renuméroter pour réordonner la liste.
+#   titre        : intitulé de la procédure
+#   description  : une phrase qui dit ce que contient le document
+#   fichier      : nom du PDF dans public/docs/ (minuscules, sans accents).
+#                  Sa taille est lue au build ; un fichier absent fait
+#                  échouer le build.
+#   realisation  : slug de la fiche liée dans src/content/realisations/
+#   date         : date de la procédure, en toutes lettres
+
+01-dhcp:
+  titre: "Installation et configuration d'un serveur DHCP"
+  description: "Serveur isc-dhcp-server sur Ubuntu Server 22.04 : adresse fixe, deux plages d'adresses, tests côté client et lecture des baux."
+  fichier: dhcp.pdf
+  realisation: serveur-dhcp
+  date: "Novembre 2026"
+
+02-dns-bind9:
+  titre: "Installation, configuration et tests d'un serveur DNS BIND9"
+  description: "Zones directe et inverse du domaine sio.lan, redirecteurs, diagnostic d'un SERVFAIL lié à DNSSEC et distribution du DNS par le DHCP."
+  fichier: dns-bind9.pdf
+  realisation: serveur-dns-bind9
+  date: "Novembre 2026"
+
+03-ocs-glpi:
+  titre: "Installation d'OCS Inventory et de GLPI"
+  description: "OCS Inventory 2.12.6, GLPI 10.0.28 et plugin OCS Inventory NG sur le même serveur, de l'agent jusqu'à l'import dans le parc GLPI."
+  fichier: ocs-glpi.pdf
+  realisation: ocs-inventory-glpi
+  date: "Novembre 2026"
+
+04-vpn-wireguard:
+  titre: "VPN WireGuard entre deux clients et un serveur"
+  description: "Architecture, génération et échange des clés, configuration du tunnel, tests entre deux réseaux locaux et erreurs corrigées."
+  fichier: vpn-wireguard.pdf
+  realisation: vpn-wireguard
+  date: "12 novembre 2026"
+
+05-apache2:
+  titre: "Installation d'un serveur web Apache2"
+  description: "Installation d'Apache2 sur Ubuntu Server, ouverture du port 80 et remplacement de la page par défaut."
+  fichier: apache2.pdf
+  realisation: serveur-web-apache
+  date: "17 septembre 2026"
+
+06-nginx:
+  titre: "Installation d'un serveur web Nginx"
+  description: "Installation de Nginx, profils de pare-feu UFW, page personnalisée et tableau récapitulatif des commandes."
+  fichier: nginx.pdf
+  realisation: serveur-web-nginx
+  date: "À compléter"
