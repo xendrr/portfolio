@@ -88,6 +88,7 @@ const animationContenu = { forwards: changementDePage, backwards: changementDePa
     <ClientRouter />
   </head>
   <body>
+    <canvas class="fond" id="fond" aria-hidden="true" transition:persist></canvas>
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
     <div class="page">
       <CarteProfil />
@@ -107,4 +108,5 @@ const animationContenu = { forwards: changementDePage, backwards: changementDePa
 
 <script>
   import '../scripts/age';
+  import '../scripts/fond';
 </script>

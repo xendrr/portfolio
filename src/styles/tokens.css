@@ -6,12 +6,13 @@
  * Contrastes WCAG AA vérifiés dans les pires cas (verre translucide posé sur
  * la lueur pleine du fond) :
  * - texte principal ≥ 13:1 ;
- * - texte secondaire ≥ 4,6:1 sur le panneau, les tuiles et les tuiles survolées ;
- * - lien ≥ 4,8:1 (clair) et ≥ 4,6:1 (sombre) sur le panneau et les tuiles ;
+ * - texte secondaire ≥ 5:1 sur le panneau, les tuiles et les tuiles survolées ;
+ * - lien ≥ 4,6:1 (clair et sombre) sur le panneau et les tuiles ;
  * - éléments graphiques (barres, point et contour de la carte) ≥ 3:1.
- * En clair, le texte secondaire (#5f5f64) et le lien (#005bb8) sont un peu plus
+ * En clair, le texte secondaire (#55555a) et le lien (#0055aa) sont un peu plus
  * foncés que ceux d'Apple (#6e6e73, #0071e3), qui n'atteignent pas 4,5:1 sur
- * le verre teinté par la lueur. L'accent #0071e3 reste utilisé pour les
+ * le verre teinté par la lueur (une sous-couche --verre-sous assombrit ou éclaircit
+ * légèrement le verre derrière le texte). L'accent #0071e3 reste utilisé pour les
  * éléments non textuels (focus, barres, point).
  */
 
@@ -20,16 +21,21 @@
 
   /* Surfaces */
   --fond: #000000;
-  --surface: rgba(28, 28, 30, 0.72); /* carte et panneau : verre translucide */
+  --surface: rgba(28, 28, 30, 0.38); /* carte et panneau : Liquid Glass */
+  --verre-sous: rgba(0, 0, 0, 0.25); /* assombrit le verre derrière le texte (lisibilité AA) */
+  --verre-halo: rgba(255, 255, 255, 0.08); /* reflet sous le curseur */
+  --verre-bord: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.14));
+  --verre-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 20px 60px rgba(0, 0, 0, 0.35);
   --surface-opaque: #1c1c1e; /* repli sans backdrop-filter */
   --surface-bord: rgba(255, 255, 255, 0.08);
-  --surface-2: #2c2c2e; /* tuiles, barres, pastilles */
-  --surface-3: #3a3a3c; /* survol des tuiles */
-  --surface-puits: #1c1c1e; /* zone posée sur une tuile (tableau de couverture) */
+  --surface-2: rgba(255, 255, 255, 0.06); /* tuiles, barres, pastilles : verre léger */
+  --surface-3: rgba(255, 255, 255, 0.1); /* survol des tuiles */
+  --surface-reflet: rgba(255, 255, 255, 0.1); /* fin reflet en haut des éléments intérieurs */
+  --surface-puits: rgba(0, 0, 0, 0.25); /* zone posée sur une tuile (tableau de couverture) */
 
   /* Texte */
   --encre: #f5f5f7;
-  --encre-2: #a8a8ad;
+  --encre-2: #b4b4b9;
   --sur-encre: #000000; /* texte posé sur un fond --encre (bouton, onglet actif) */
   --encre-survol: #ffffff; /* fond d'un bouton --encre au survol */
 
@@ -38,7 +44,7 @@
 
   /* Accent (focus, barres, point) et lien (texte) */
   --accent: #2997ff;
-  --lien: #2997ff;
+  --lien: #5cb0ff;
 
   /* Voyants d'état */
   --voyant-ok: #30d158;
@@ -99,22 +105,27 @@
   color-scheme: light;
 
   --fond: #f5f5f7;
-  --surface: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.42);
+  --verre-sous: rgba(255, 255, 255, 0.3);
+  --verre-halo: rgba(255, 255, 255, 0.3);
+  --verre-bord: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 45%, rgba(0, 0, 0, 0.03) 70%, rgba(255, 255, 255, 0.5));
+  --verre-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.08);
   --surface-opaque: #ffffff;
   --surface-bord: rgba(0, 0, 0, 0.08);
-  --surface-2: rgba(0, 0, 0, 0.05);
-  --surface-3: rgba(0, 0, 0, 0.09);
+  --surface-2: rgba(0, 0, 0, 0.04);
+  --surface-3: rgba(0, 0, 0, 0.08);
+  --surface-reflet: rgba(255, 255, 255, 0.6);
   --surface-puits: rgba(255, 255, 255, 0.7);
 
   --encre: #1d1d1f;
-  --encre-2: #5f5f64;
+  --encre-2: #55555a;
   --sur-encre: #ffffff;
   --encre-survol: #000000;
 
   --trait: rgba(0, 0, 0, 0.12);
 
   --accent: #0071e3;
-  --lien: #005bb8;
+  --lien: #0055aa;
 
   --voyant-ok: #248a3d;
   --voyant-encours: #c93400;
@@ -135,22 +146,27 @@
     color-scheme: light;
 
     --fond: #f5f5f7;
-    --surface: rgba(255, 255, 255, 0.72);
+    --surface: rgba(255, 255, 255, 0.42);
+    --verre-sous: rgba(255, 255, 255, 0.3);
+    --verre-halo: rgba(255, 255, 255, 0.3);
+    --verre-bord: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 45%, rgba(0, 0, 0, 0.03) 70%, rgba(255, 255, 255, 0.5));
+    --verre-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.08);
     --surface-opaque: #ffffff;
     --surface-bord: rgba(0, 0, 0, 0.08);
-    --surface-2: rgba(0, 0, 0, 0.05);
-    --surface-3: rgba(0, 0, 0, 0.09);
+    --surface-2: rgba(0, 0, 0, 0.04);
+    --surface-3: rgba(0, 0, 0, 0.08);
+    --surface-reflet: rgba(255, 255, 255, 0.6);
     --surface-puits: rgba(255, 255, 255, 0.7);
 
     --encre: #1d1d1f;
-    --encre-2: #5f5f64;
+    --encre-2: #55555a;
     --sur-encre: #ffffff;
     --encre-survol: #000000;
 
     --trait: rgba(0, 0, 0, 0.12);
 
     --accent: #0071e3;
-    --lien: #005bb8;
+    --lien: #0055aa;
 
     --voyant-ok: #248a3d;
     --voyant-encours: #c93400;

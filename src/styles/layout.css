@@ -28,15 +28,40 @@
   min-width: 0;
 }
 
-/* Carte de profil et panneau : verre translucide façon Apple */
+/*
+ * Carte de profil et panneau : Liquid Glass.
+ * - fond très translucide + sous-couche (--verre-sous) pour garder le texte lisible ;
+ * - halo blanc sous le curseur (--gx / --gy, posés par src/scripts/fond.ts) ;
+ * - bordure de 1 px en dégradé (::before, masque) : claire en haut à gauche,
+ *   presque invisible en bas à droite.
+ */
 
 .carte,
 .panneau {
-  background: var(--surface);
-  border: 0.5px solid var(--surface-bord);
+  --gx: -9999px;
+  --gy: -9999px;
+  position: relative;
+  background: radial-gradient(260px circle at var(--gx) var(--gy), var(--verre-halo), transparent 70%),
+    linear-gradient(var(--verre-sous), var(--verre-sous)), var(--surface);
   border-radius: var(--rayon-grand);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--verre-ombre);
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+  backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+}
+
+.carte::before,
+.panneau::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--verre-bord);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 /* Navigateur sans backdrop-filter : surface opaque. */
@@ -44,6 +69,16 @@
   .carte,
   .panneau {
     background: var(--surface-opaque);
+  }
+}
+
+/* Transparence réduite demandée : verre presque opaque, sans flou. */
+@media (prefers-reduced-transparency: reduce) {
+  .carte,
+  .panneau {
+    background: var(--surface-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -65,6 +100,7 @@
   block-size: 3.5rem;
   border-radius: 1.1rem;
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -90,6 +126,7 @@
   padding: 2px var(--e-3);
   border-radius: var(--rayon-pilule);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre);
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -132,6 +169,7 @@
 
 .bouton--discret {
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre);
 }
 
@@ -153,6 +191,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre);
   transition: background var(--transition);
 }
@@ -180,6 +219,7 @@
   padding: var(--e-3);
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   font-family: var(--police-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
@@ -274,6 +314,7 @@
 
 .onglets a:hover {
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre);
 }
 
@@ -417,6 +458,7 @@ main:focus {
   padding: var(--e-5);
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre-2);
 }
 
@@ -484,6 +526,7 @@ main:focus {
   padding: var(--e-4);
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   transition: background var(--transition);
 }
 
@@ -553,6 +596,7 @@ main:focus {
   padding: 0 var(--e-4);
   border-radius: var(--rayon-pilule);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   color: var(--encre-2);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -594,6 +638,7 @@ main:focus {
   padding: 2px var(--e-3);
   border-radius: var(--rayon-pilule);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   font-size: 0.8125rem;
   color: var(--encre);
 }
@@ -617,6 +662,7 @@ main:focus {
   border-radius: var(--rayon);
   overflow: hidden;
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
 }
 
 .fiche__apercu object {
@@ -648,6 +694,7 @@ main:focus {
 .barre-ligne {
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
 }
 
 .barre-ligne__haut {
@@ -725,6 +772,7 @@ details[open] > summary .barre-ligne__nom::after {
 .couverture {
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
 }
 
 .couverture > summary {
@@ -783,6 +831,7 @@ details[open] > summary .barre-ligne__nom::after {
   padding: var(--e-4);
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
 }
 
 .liste__element > * + * {
@@ -828,6 +877,7 @@ details[open] > summary .barre-ligne__nom::after {
   padding: var(--e-4) var(--e-5);
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
 }
 
 .meta dt {
@@ -872,6 +922,7 @@ details[open] > summary .barre-ligne__nom::after {
   padding: 0 var(--e-4);
   border-radius: var(--rayon-petit);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   text-decoration: none;
 }
 
@@ -914,6 +965,7 @@ details[open] > summary .barre-ligne__nom::after {
   border: 0;
   border-radius: var(--rayon);
   background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--surface-reflet);
   overflow: hidden;
   aspect-ratio: 4 / 3;
   cursor: zoom-in;
