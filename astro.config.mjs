@@ -26,6 +26,8 @@ export default defineConfig({
   },
   // Les liens de la barre d'onglets sont préchargés dès le chargement (data-astro-prefetch="load").
   prefetch: { prefetchAll: true },
+  // Pas de barre d'outils Astro en dev (elle gêne l'interface /admin).
+  devToolbar: { enabled: false },
   // /admin (interface Sveltia CMS) ne doit pas figurer dans le sitemap.
   integrations: [
     sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/admin') }),

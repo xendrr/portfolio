@@ -129,14 +129,14 @@ collections:
                   - { label: Langue, value: langue }
                 hint: "Sépare les deux sections de la page."
               - { name: categorie, label: Catégorie, widget: string, hint: "Nom affiché (Virtualisation, Anglais…)." }
-              - { name: niveau, label: Niveau, widget: number, value_type: int, min: 0, max: 100, required: false, hint: "De 0 à 100. Obligatoire pour une compétence ; facultatif pour une langue (sans niveau, ni barre ni pourcentage)." }
+              - { name: niveau, label: Niveau, widget: number, value_type: int, min: 0, max: 100, required: false, hint: "De 0 à 100, affiché en barre et en pourcentage. Obligatoire pour une compétence ; facultatif pour une langue (sans niveau : ni barre ni pourcentage)." }
               - { name: afficher_pourcentage, label: Afficher le pourcentage, widget: boolean, default: true, hint: "Décocher pour garder la barre sans écrire le chiffre." }
-              - { name: mention, label: Mention, widget: string, required: false, hint: "Texte à droite, par exemple « Natif » ou « C1 »." }
+              - { name: mention, label: Mention, widget: string, required: false, hint: "Facultatif. Texte à droite, par exemple « Natif » ou « C1 ». Un niveau européen (A1 à C2) est lu « Niveau C1 » par les lecteurs d'écran." }
               - name: details
                 label: Détails
                 widget: list
                 required: false
-                hint: "Compétences précises, affichées quand on déplie la ligne (compétences techniques seulement)."
+                hint: "Facultatif. Compétences précises, une par ligne, affichées quand on déplie la ligne (compétences techniques seulement)."
 
   # ---------------------------------------------------------- Certifications
   - name: certifications
@@ -168,8 +168,8 @@ collections:
                   - { label: En cours, value: en-cours }
                   - { label: Prévue, value: prevue }
                 hint: "Les obtenues vont dans la première section, les autres dans la seconde."
-              - { name: date, label: Date, widget: string, required: false, hint: "Mois d'obtention ou visé, par exemple 2026-03. « À compléter » masque le champ." }
-              - { name: description, label: Description, widget: string, required: false, hint: "Une phrase. « À compléter. » masque le champ." }
+              - { name: date, label: Date, widget: string, required: false, hint: "Mois d'obtention ou visé, par exemple 2026-03. Vide ou « À compléter » : le champ n'est pas affiché." }
+              - { name: description, label: Description, widget: string, required: false, hint: "Une phrase. Vide ou « À compléter. » : le champ n'est pas affiché." }
               - { name: verification, label: Lien de vérification, widget: string, required: false, hint: "Page Credly ou officielle. Le bouton « Vérifier » n'apparaît que s'il est rempli." }
               - name: preuve
                 label: Preuve
@@ -179,7 +179,7 @@ collections:
                 accept: image/png, image/jpeg, image/webp, application/pdf
                 media_folder: /public/certifications
                 public_folder: /certifications
-                hint: "Attestation en image (.png, .jpg, .webp) ou en PDF. Elle s'ouvre par-dessus la page."
+                hint: "Facultatif. Attestation en image (.png, .jpg, .webp) ou en PDF, enregistrée dans public/certifications/. Un bouton « œil » l'ouvre par-dessus la page."
 
   # ------------------------------------------------------------ Réalisations
   - name: realisations
@@ -238,7 +238,7 @@ collections:
         accept: application/pdf
         media_folder: /public/docs
         public_folder: /docs
-        hint: "Facultatif. Nom en minuscules, sans espaces (corrigé automatiquement à l'envoi)."
+        hint: "Facultatif. Procédure en PDF, enregistrée dans public/docs/ (nom mis en minuscules, sans espaces, à l'envoi). Bouton « Ouvrir le PDF » sur la fiche."
       - name: parent
         label: Projet parent
         widget: relation
@@ -249,17 +249,17 @@ collections:
         display_fields: [title]
         filters:
           - { field: type, values: [projet] }
-        hint: "Facultatif. Projet qui regroupe cette fiche (par exemple l'infrastructure SIO LAN)."
-      - { name: service, label: Service, widget: string, required: false, hint: "Facultatif. Nom affiché sous le projet parent (DHCP, DNS…)." }
+        hint: "Facultatif : laisser vide pour une fiche indépendante. Projet qui regroupe cette fiche (par exemple l'infrastructure SIO LAN) ; elle apparaît alors dans ses services."
+      - { name: service, label: Service, widget: string, required: false, hint: "Facultatif. Nom affiché sous le projet parent (DHCP, DNS…). Sans projet parent, laisser vide." }
       - name: images
         label: Images
         widget: list
         required: false
         collapsed: true
         summary: "{{fields.legende}}"
-        hint: "Facultatif. Vignettes sous le texte, ouvertes dans la visionneuse."
+        hint: "Facultatif. Vignettes sous le texte, ouvertes dans la visionneuse (flèches ← →). Uniquement des fichiers envoyés."
         fields:
-          - { name: src, label: Image, widget: image, choose_url: false, hint: "Enregistrée dans public/realisations/<nom de la fiche>/." }
+          - { name: src, label: Image, widget: image, choose_url: false, media_folder: "/public/realisations/{{slug}}", public_folder: "/realisations/{{slug}}", hint: "Envoyer un fichier (pas d'adresse externe) : il est enregistré dans public/realisations/<nom de la fiche>/. Enregistrer d'abord la fiche avec son titre pour que le dossier porte le bon nom." }
           - { name: legende, label: Légende, widget: string, required: false, hint: "Légende et texte alternatif." }
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : la fiche n'est jamais publiée." }
       - { name: body, label: Texte, widget: markdown, hint: "2 à 4 lignes factuelles : quoi, avec quoi, résultat." }
@@ -291,7 +291,9 @@ collections:
         required: false
         choose_url: false
         accept: application/pdf
-        hint: "Facultatif. Enregistré dans public/docs/."
+        media_folder: /public/docs
+        public_folder: /docs
+        hint: "Facultatif. Enregistré dans public/docs/ (nom normalisé à l'envoi)."
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : le stage n'est jamais publié." }
       - { name: body, label: Texte, widget: markdown, hint: "Quelques lignes : ce que j'ai fait, avec quoi, et le résultat." }
 

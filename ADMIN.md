@@ -32,6 +32,8 @@ Le jeton à accès fin reste utilisable en secours.
 
 ## Tester en local (sans rien mettre en ligne)
 
+> **Attention : le jeton écrit sur le vrai GitHub, même sur localhost.** Si tu te connectes avec le jeton (« Se connecter avec un jeton »), même depuis `http://localhost:4321/admin/`, chaque enregistrement fait un commit sur `main` du dépôt `xendrr/portfolio`, et Cloudflare redéploie. Pour tester sans toucher à GitHub, utilise uniquement le bouton **Travailler avec le dépôt local**, et ne colle jamais le jeton en local.
+
 1. `npm run dev`, puis ouvrir `http://localhost:4321/admin/` dans **Chrome ou Edge** (le mode local demande l'API d'accès aux fichiers).
 2. Cliquer sur **Travailler avec le dépôt local**, puis choisir le dossier `portfolio` et autoriser l'accès.
 3. Modifier une valeur, enregistrer : le fichier change sur le disque (pas de commit) et le résultat se voit sur `http://localhost:4321`.
@@ -40,6 +42,7 @@ Le jeton à accès fin reste utilisable en secours.
 ## À savoir
 
 - Les fichiers envoyés sont renommés en minuscules, sans accents ni espaces : `Mon Schéma.PNG` devient `mon-schema.png`.
-- L'enregistrement par le CMS réécrit les fichiers : les commentaires des fichiers YAML et du frontmatter des fiches disparaissent.
+- L'enregistrement par le CMS réécrit les fichiers : les commentaires des fichiers YAML et du frontmatter des fiches disparaissent. Les explications de chaque champ sont dans les aides (hints) de `public/admin/config.yml`.
+- Un champ facultatif laissé vide (`''` ou `null`) est lu comme absent par les schémas de `src/content.config.ts` : un enregistrement du CMS ne doit pas faire échouer le build. Si un schéma est durci, le tester avec un enregistrement vide avant de pousser.
 - Les fiches `exemple.md` et les brouillons modèles n'apparaissent pas dans les listes.
 - Si le schéma d'un contenu change dans `src/content.config.ts`, mettre `public/admin/config.yml` à jour en même temps.

@@ -27,6 +27,8 @@ export function tailleFichier(cheminPublic: string): string {
  * tel quel, « x.png » devient « /dossier/x.png ». Le fichier doit exister.
  */
 export function cheminDansDossier(chemin: string, dossier: string): string {
+  // Adresse externe : gardée telle quelle, sans vérification de fichier.
+  if (/^https?:\/\//i.test(chemin)) return chemin;
   const complet = chemin.startsWith('/') ? chemin : `/${dossier}/${chemin}`;
   octets(complet.replace(/^\//, ''));
   return complet;

@@ -3,9 +3,15 @@ import { glob, file } from 'astro/loaders';
 
 const competence = z.enum(['C1', 'C2', 'C3', 'C4', 'C5', 'C6']);
 
-// PDF de public/docs/, par exemple "/docs/vpn-wireguard.pdf". Les fichiers envoyés
-// par l'interface /admin sont acceptés : lettres, chiffres, point, tiret, souligné.
-const pdfDocs = z.string().regex(/^\/docs\/[\w.-]+\.pdf$/i, 'Chemin attendu : /docs/<nom>.pdf');
+// L'interface /admin (Sveltia CMS) enregistre un champ facultatif laissé vide sous la
+// forme '' ou null : on le lit comme « absent ». Tout schéma de fichier ou de texte
+// facultatif passe par ces deux aides pour qu'un enregistrement du CMS ne casse jamais le build.
+const videEnAbsent = (v: unknown) => (v === '' || v === null ? undefined : v);
+const facultatif = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(videEnAbsent, schema.optional());
+const texte = z.preprocess(videEnAbsent, z.string().default(''));
+
+// PDF publié dans public/ (en principe public/docs/, par exemple "/docs/vpn-wireguard.pdf").
+const pdfDocs = z.string().regex(/^\/[\w./-]+\.pdf$/i, 'Chemin attendu : /docs/<nom>.pdf');
 
 // Les fichiers de src/data/ qui contiennent une liste ordonnée ont la forme
 // `cle:` suivi d'une liste `- …` : le chargeur crée une seule entrée (identifiant = la clé) dont
@@ -23,21 +29,28 @@ const realisations = defineCollection({
     competences: z.array(competence),
     technologies: z.array(z.string()),
     // PDF de la procédure, par exemple "/docs/vpn-wireguard.pdf" (dans public/docs/).
-    pdf: pdfDocs.optional(),
+    pdf: facultatif(pdfDocs),
     // Slug du projet qui regroupe cette réalisation, et son nom sous ce projet.
-    parent: z.string().optional(),
-    service: z.string().optional(),
+    parent: facultatif(z.string()),
+    service: facultatif(z.string()),
     // Images affichées en vignettes sous le texte, ouvertes dans la visionneuse.
     // `src` : chemin d'un fichier de public/realisations/<slug>/ ("/realisations/<slug>/x.png"
-    // ou seulement "x.png"). `legende` : texte alternatif et légende.
-    images: z
-      .array(
-        z.object({
-          src: z.string().regex(/\.(png|jpe?g|webp|gif|avif)$/i, 'Image .png, .jpg, .webp, .gif ou .avif attendue'),
-          legende: z.string().optional(),
-        })
-      )
-      .default([]),
+    // ou seulement "x.png"). Une adresse https:// est aussi acceptée (non vérifiée au build).
+    // `legende` : texte alternatif et légende.
+    images: z.preprocess(
+      (v) => (v === null ? undefined : v),
+      z
+        .array(
+          z.object({
+            src: z.string().refine(
+              (s) => /^https?:\/\//i.test(s) || /\.(png|jpe?g|webp|gif|avif)$/i.test(s),
+              'Image .png, .jpg, .webp, .gif ou .avif attendue'
+            ),
+            legende: facultatif(z.string()),
+          })
+        )
+        .default([])
+    ),
     draft: z.boolean().default(false),
   }),
 });
@@ -62,7 +75,7 @@ const stages = defineCollection({
     ville: z.string(),
     periode: z.string(),
     poste: z.string(),
-    pdf: pdfDocs.optional(),
+    pdf: facultatif(pdfDocs),
     draft: z.boolean().default(false),
   }),
 });
@@ -78,10 +91,10 @@ const competences = defineCollection({
         id: z.string().optional(),
         groupe: z.enum(['competence', 'langue']),
         categorie: z.string(),
-        niveau: z.number().int().min(0).max(100).optional(),
+        niveau: facultatif(z.number().int().min(0).max(100)),
         afficher_pourcentage: z.boolean().default(true),
-        mention: z.string().optional(),
-        details: z.array(z.string()).default([]),
+        mention: facultatif(z.string()),
+        details: z.preprocess(videEnAbsent, z.array(z.string()).default([])),
       })
       .refine((e) => e.groupe === 'langue' || e.niveau !== undefined, {
         message: 'Une compétence technique doit avoir un niveau (0 à 100).',
@@ -97,16 +110,15 @@ const certifications = defineCollection({
     nom: z.string(),
     organisme: z.string(),
     statut: z.enum(['obtenue', 'en-cours', 'prevue']),
-    date: z.string().default(''),
-    description: z.string().default(''),
-    verification: z.string().default(''),
+    date: texte,
+    description: texte,
+    verification: texte,
     // Ligne affichée sous le nom de l'organisme (par exemple « NSE 1 »).
-    detail: z.string().optional(),
+    detail: facultatif(z.string()),
     // Attestation dans public/certifications/ : image ou PDF.
-    preuve: z
-      .string()
-      .regex(/\.(png|jpe?g|webp|pdf)$/i, 'Fichier .png, .jpg, .webp ou .pdf attendu')
-      .optional(),
+    preuve: facultatif(
+      z.string().regex(/\.(png|jpe?g|webp|pdf)$/i, 'Fichier .png, .jpg, .webp ou .pdf attendu')
+    ),
   })),
 });
 
@@ -123,10 +135,13 @@ const profil = defineCollection({
     longitude: z.number(),
     fuseau: z.string(),
     // Photo dans public/images/, par exemple "/images/photo.jpg". Vide : initiales « AB ».
-    photo: z
-      .string()
-      .regex(/^(\/images\/[^/]+\.(png|jpe?g|webp|avif))?$/i, 'Chemin attendu : /images/<nom>.jpg (ou .png, .webp, .avif)')
-      .default(''),
+    photo: z.preprocess(
+      videEnAbsent,
+      z
+        .string()
+        .regex(/^(\/[^\s]+\.(png|jpe?g|webp|avif)|https?:\/\/\S+)$/i, 'Chemin attendu : /images/<nom>.jpg (ou .png, .webp, .avif)')
+        .default('')
+    ),
     liens: z.object({
       // Chemin d'un fichier de public/ ; une barre oblique initiale est ajoutée si elle manque.
       cv: z.string().transform((s) => '/' + s.replace(/^\/+/, '')),
@@ -143,7 +158,7 @@ const contact = defineCollection({
       id: z.string().optional(),
       libelle: z.string(),
       valeur: z.string(),
-      lien: z.string().optional(),
+      lien: facultatif(z.string()),
     })
   ),
 });
