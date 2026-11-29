@@ -299,8 +299,6 @@
   background: var(--encre);
   pointer-events: none;
   transform-origin: center;
-  /* La pilule glisse vers le nouvel onglet (View Transitions). */
-  view-transition-name: pilule;
 }
 
 .onglets__pilule[data-etat='cale'] {
@@ -315,11 +313,28 @@
   display: none;
 }
 
-.onglets[data-pilule] a[aria-current='page'],
-.onglets[data-pilule] a[aria-current='page']:hover {
+/* Avec la pilule : le fond vient d'elle ; le lien `courant` (onglet affiché actif) a le texte foncé. */
+.onglets[data-pilule] a[aria-current='page']:not(.courant) {
   background: none;
+  color: var(--encre-2);
+}
+
+.onglets[data-pilule] a.courant,
+.onglets[data-pilule] a.courant:hover {
+  background: none;
+  color: var(--sur-encre);
   cursor: grab;
   touch-action: none;
+}
+
+.onglets {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.onglets a {
+  -webkit-user-drag: none;
 }
 
 .onglets ul.glisse,
@@ -332,7 +347,7 @@
   background: none;
 }
 
-.onglets ul.glisse a[aria-current='page'] {
+.onglets ul.glisse a.courant {
   color: var(--encre-2);
 }
 
@@ -967,6 +982,40 @@ details[open] > summary .barre-ligne__nom::after {
   row-gap: var(--e-1);
 }
 
+.contact dd {
+  white-space: nowrap;
+}
+
+/* Mobile : libellé au-dessus de la valeur, une seule colonne. */
+@media (max-width: 639.98px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--e-4);
+    row-gap: 0;
+  }
+
+  .contact dt {
+    font-size: var(--taille-petit);
+    color: var(--encre-2);
+  }
+
+  .contact dd {
+    font-size: var(--taille-texte);
+  }
+
+  .contact dd + dt {
+    margin-top: var(--e-3);
+  }
+}
+
+/* Écran très étroit : la valeur ne passe à la ligne qu'en dernier recours. */
+@media (max-width: 359.98px) {
+  .contact dd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .liens-utiles {
   display: grid;
   gap: var(--e-2);
@@ -1221,7 +1270,7 @@ details[open] > summary .barre-ligne__nom::after {
 @keyframes contenu-entree {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -1229,13 +1278,9 @@ details[open] > summary .barre-ligne__nom::after {
   }
 }
 
+/* L'ancien contenu disparaît (120 ms), puis le nouveau apparaît (180 ms, après 100 ms) : jamais les deux à la fois. */
 ::view-transition-old(root),
 ::view-transition-new(root),
 ::view-transition-group(contenu) {
-  animation-duration: 180ms;
-}
-
-::view-transition-group(pilule) {
-  animation-duration: 260ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-duration: 280ms;
 }

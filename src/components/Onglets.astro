@@ -14,13 +14,18 @@ const onglets = [
 const actif = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---
 
-<nav class="onglets" aria-label="Rubriques">
+<nav class="onglets" aria-label="Rubriques" transition:persist="onglets">
   <ul>
     <li class="onglets__pilule" aria-hidden="true"></li>
     {
       onglets.map((o) => (
         <li>
-          <a href={o.href} aria-current={actif(o.href) ? 'page' : undefined}>
+          <a
+            href={o.href}
+            draggable="false"
+            class={actif(o.href) ? 'courant' : undefined}
+            aria-current={actif(o.href) ? 'page' : undefined}
+          >
             {o.label}
           </a>
         </li>
@@ -66,7 +71,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
     const liste = document.querySelector<HTMLElement>('.onglets ul');
     const pilule = liste?.querySelector<HTMLElement>('.onglets__pilule');
     const liens = liste ? Array.from(liste.querySelectorAll<HTMLAnchorElement>('a')) : [];
-    const actif = liens.find((l) => l.getAttribute('aria-current') === 'page');
+    const actif = liens.find((l) => l.classList.contains('courant')) ?? liens.find((l) => l.getAttribute('aria-current') === 'page');
     return { liste, pilule, liens, actif };
   }
 
@@ -76,7 +81,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   }
 
   /** Place la pilule sous l'onglet actif (chargement, navigation, redimensionnement). */
-  function placer() {
+  function placer(anime = false) {
     if (etat) return;
     const { liste, pilule, actif } = elements();
     if (!liste || !pilule) return;
@@ -85,11 +90,48 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
       nav?.removeAttribute('data-pilule');
       return;
     }
-    pilule.dataset.etat = '';
+    pilule.dataset.etat = anime === true ? 'cale' : '';
     pilule.style.top = actif.offsetTop + 'px';
     pilule.style.height = actif.offsetHeight + 'px';
     poser(pilule, actif.offsetLeft, actif.offsetWidth);
     nav?.setAttribute('data-pilule', '');
+  }
+
+  /** Onglet affiché comme actif (texte foncé sur la pilule), avant même le changement de page. */
+  function marquer(lien: HTMLAnchorElement, liens: HTMLAnchorElement[]) {
+    for (const l of liens) l.classList.toggle('courant', l === lien);
+  }
+
+  function enPage(href: string, chemin: string) {
+    return href === '/' ? chemin === '/' : chemin === href || chemin.startsWith(href + '/');
+  }
+
+  /** Après l'échange de page (ou un retour dans l'historique) : aria-current et pilule justes. */
+  function aligner() {
+    const { liens } = elements();
+    const chemin = location.pathname.replace(/\/$/, '') || '/';
+    const lien = liens.find((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
+    for (const l of liens) {
+      if (l === lien) l.setAttribute('aria-current', 'page');
+      else l.removeAttribute('aria-current');
+    }
+    if (lien) marquer(lien, liens);
+    placer(true);
+  }
+
+  /** Dès que la navigation démarre : la pilule file vers l'onglet de destination et son texte devient foncé. */
+  function aller(vers: URL) {
+    if (etat) return;
+    const { liste, pilule, liens } = elements();
+    if (!liste || !pilule) return;
+    const chemin = vers.pathname.replace(/\/$/, '') || '/';
+    const lien = liens.find((l) => enPage(new URL(l.href).pathname.replace(/\/$/, '') || '/', chemin));
+    if (!lien) return;
+    marquer(lien, liens);
+    pilule.dataset.etat = 'cale';
+    pilule.style.top = lien.offsetTop + 'px';
+    pilule.style.height = lien.offsetHeight + 'px';
+    poser(pilule, lien.offsetLeft, lien.offsetWidth);
   }
 
   function montrerOngletActif() {
@@ -175,6 +217,7 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
 
     const cible = annule ? e.actif : e.survol;
     nettoyer(e);
+    marquer(cible, e.liens);
     poser(e.pilule, cible.offsetLeft, cible.offsetWidth);
     const attente = reduit() ? 0 : CALAGE;
     setTimeout(() => {
@@ -186,10 +229,12 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   function debut(ev: PointerEvent) {
     if (etat || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     const cible = ev.target as Element | null;
-    const lien = cible?.closest?.<HTMLAnchorElement>('.onglets a[aria-current="page"]');
+    const lien = cible?.closest?.<HTMLAnchorElement>('.onglets a.courant');
     if (!lien) return;
     const { liste, pilule, liens, actif } = elements();
     if (!liste || !pilule || !actif || actif !== lien || !liste.closest('.onglets')?.hasAttribute('data-pilule')) return;
+    // Souris : pas de glisser-déposer natif du lien ni de sélection de texte.
+    if (ev.pointerType === 'mouse') ev.preventDefault();
     const x = clientToContent(liste, ev.clientX);
     etat = {
       liste,
@@ -233,15 +278,19 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   if (!drapeaux.__onglets) {
     drapeaux.__onglets = true;
     document.addEventListener('pointerdown', debut);
+    document.addEventListener('dragstart', (ev) => {
+      if ((ev.target as Element | null)?.closest?.('.onglets')) ev.preventDefault();
+    });
+    document.addEventListener('astro:before-preparation', (ev) => aller((ev as unknown as { to: URL }).to));
     document.addEventListener('pointermove', deplacement);
     document.addEventListener('pointerup', () => relacher(false));
     document.addEventListener('pointercancel', () => relacher(true));
     document.addEventListener('astro:page-load', lierEtMettreAJour);
     // Après l'échange du document, avant la capture de la nouvelle vue : la pilule
     // est déjà sous le nouvel onglet, la transition la fait glisser jusqu'à lui.
-    document.addEventListener('astro:after-swap', placer);
-    window.addEventListener('resize', placer);
-    document.fonts?.ready.then(placer);
+    document.addEventListener('astro:after-swap', aligner);
+    window.addEventListener('resize', () => placer());
+    document.fonts?.ready.then(() => placer());
   }
   lierEtMettreAJour();
 </script>

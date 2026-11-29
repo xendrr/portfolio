@@ -27,8 +27,8 @@ const { title, description, image } = Astro.props;
 // Le contenu du panneau change avec un fondu court et un léger glissement
 // (keyframes `contenu-sortie` et `contenu-entree` dans layout.css).
 const changementDePage = {
-  old: { name: 'contenu-sortie', duration: '180ms', easing: 'ease-in', fillMode: 'forwards' },
-  new: { name: 'contenu-entree', duration: '180ms', easing: 'ease-out', fillMode: 'backwards' },
+  old: { name: 'contenu-sortie', duration: '120ms', easing: 'ease-in', fillMode: 'forwards' },
+  new: { name: 'contenu-entree', duration: '180ms', delay: '100ms', easing: 'ease-out', fillMode: 'backwards' },
 };
 const animationContenu = { forwards: changementDePage, backwards: changementDePage };
 ---
