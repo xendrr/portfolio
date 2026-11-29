@@ -27,5 +27,20 @@ export default defineConfig({
   // Les liens de la barre d'onglets sont préchargés dès le chargement (data-astro-prefetch="load").
   prefetch: { prefetchAll: true },
   // /admin (interface Sveltia CMS) ne doit pas figurer dans le sitemap.
-  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/admin') })],
+  integrations: [
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/admin') }),
+    {
+      // Serveur de dev uniquement : sert public/admin/index.html pour /admin et /admin/
+      // (en production, Cloudflare le fait déjà).
+      name: 'admin-dev',
+      hooks: {
+        'astro:server:setup': ({ server }) => {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url && /^\/admin\/?(\?.*)?$/.test(req.url)) req.url = '/admin/index.html';
+            next();
+          });
+        },
+      },
+    },
+  ],
 });
