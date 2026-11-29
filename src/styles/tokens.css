@@ -19,14 +19,14 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --fond: #0a0f1f;
-  --fond-degrade: linear-gradient(160deg, #111a33 0%, #0a0f1f 45%, #070a14 100%);
-  --surface: rgba(22, 26, 38, 0.72); /* carte et panneau : verre translucide, teinté bleu nuit */
-  --surface-opaque: #161a26; /* repli sans backdrop-filter */
+  --fond: #0a0a0c;
+  --fond-degrade: linear-gradient(180deg, #121316 0%, #0a0a0c 100%);
+  --surface: rgba(28, 28, 30, 0.72); /* carte et panneau : verre translucide */
+  --surface-opaque: #1c1c1e; /* repli sans backdrop-filter */
   --surface-bord: rgba(255, 255, 255, 0.08);
-  --surface-2: #2c2c2e; /* tuiles, barres, pastilles */
-  --surface-3: #3a3a3c; /* survol des tuiles */
-  --surface-puits: #1c1c1e; /* zone posée sur une tuile (tableau de couverture) */
+  --surface-2: #242426; /* tuiles, barres, pastilles */
+  --surface-3: #2c2c2e; /* survol des tuiles */
+  --surface-puits: #161618; /* zone posée sur une tuile (tableau de couverture) */
 
   /* Texte */
   --encre: #f5f5f7;
@@ -52,11 +52,10 @@
   --pays-trait: #8e8e93;
 
   /*
-   * Fond : presque uni, dégradé bleu nuit très léger + grille fine (option B).
-   * Autres ambiances possibles : A graphite (sombre #101218 → #08090c, grille blanche .06),
-   * C grille colorée (fond uni, lignes horizontales bleues et verticales violettes).
+   * Fond : presque uni, dégradé graphite très léger + grille fine (option graphite).
+   * Autre ambiance possible : bleu nuit (#111a33 → #070a14, grille rgba(140,170,255,.08)).
    */
-  --grille: rgba(140, 170, 255, 0.08);
+  --grille: rgba(255, 255, 255, 0.06);
 
   /* Typographie : SF sur Mac et iPhone, Inter ailleurs */
   --police-texte: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', sans-serif;

@@ -39,7 +39,7 @@ const animationContenu = { forwards: changementDePage, backwards: changementDePa
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0a0f1f" />
+    <meta name="theme-color" content="#0a0a0c" />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       (function () {
@@ -59,7 +59,7 @@ const animationContenu = { forwards: changementDePage, backwards: changementDePa
         function appliquer(doc, theme) {
           doc.documentElement.setAttribute('data-theme', theme);
           var meta = doc.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0f1f');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0a0c');
         }
         appliquer(document, courant());
         if (window.__themeInit) return;

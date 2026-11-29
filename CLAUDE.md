@@ -26,15 +26,15 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 
 ## 3. Direction visuelle
 
-Rendu **Apple, thèmes sombre et clair**. Pas de jaune, d'émojis ni de néon ; ombres très légères ou nulles. Le fond est presque uni : dégradé bleu nuit très léger (variable `--fond-degrade`) et grille de traits fins de 40 px qui s'efface depuis le haut à droite (CSS pur sur `body::before` et `body::after`, fixes, sans image, sans animation ni JavaScript ; ni lueurs ni canvas), et la carte et le panneau sont en verre translucide (`backdrop-filter`, repli opaque).
+Rendu **Apple, thèmes sombre et clair**. Pas de jaune, d'émojis ni de néon ; ombres très légères ou nulles. Le fond est presque uni : dégradé graphite très léger (variable `--fond-degrade`) et grille de traits fins de 40 px qui s'efface depuis le haut à droite (CSS pur sur `body::before` et `body::after`, fixes, sans image, sans animation ni JavaScript ; ni lueurs ni canvas), et la carte et le panneau sont en verre translucide (`backdrop-filter`, repli opaque).
 
 Thème : suit `prefers-color-scheme`, choix mémorisé dans `localStorage` et posé en `data-theme` (`light` / `dark`) sur `<html>` ; bouton rond ◐ à droite de la barre d'onglets. Toutes les couleurs sont des variables de `src/styles/tokens.css` (autres ambiances de fond A et C en commentaire).
 
 | Rôle | Sombre | Clair |
 |---|---|---|
-| Fond de page | `#0a0f1f` (dégradé `#111a33` → `#070a14`) | `#f5f6fa` (dégradé `#eef2fb` → `#f2f3f7`) |
-| Carte et panneau (verre) | `rgba(22,26,38,.72)` | `rgba(255,255,255,.72)` |
-| Tuiles, barres, pastilles | `#2c2c2e` (survol `#3a3a3c`) | `rgba(0,0,0,.05)` (survol `.09`) |
+| Fond de page | `#0a0a0c` (dégradé `#121316` → `#0a0a0c`) | `#f5f6fa` (dégradé `#eef2fb` → `#f2f3f7`) |
+| Carte et panneau (verre) | `rgba(28,28,30,.72)` | `rgba(255,255,255,.72)` |
+| Tuiles, barres, pastilles | `#242426` (survol `#2c2c2e`) | `rgba(0,0,0,.05)` (survol `.09`) |
 | Texte / secondaire | `#f5f5f7` / `#a8a8ad` | `#1d1d1f` / `#5f5f64` |
 | Accent (focus, barres) / lien | `#2997ff` / `#2997ff` | `#0071e3` / `#005bb8` |
 | Voyants « terminé » / « en cours » | `#30d158` / `#ff9f0a` | `#248a3d` / `#c93400` |
