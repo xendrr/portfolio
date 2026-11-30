@@ -132,8 +132,8 @@ competences:
   - id: anglais
     groupe: langue
     categorie: Anglais
-    niveau: 80
+    niveau: 90
     afficher_pourcentage: false
-    mention: C1
+    mention: Niveau C1
     details:
-      - TOEIC A VENIR
+      - Préparation au TOEIC
