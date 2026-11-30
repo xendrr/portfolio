@@ -36,6 +36,7 @@ const { title, description, image } = Astro.props;
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0a0c" />
     <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon-sombre.png" type="image/png" data-favicon />
     <script is:inline>
       (function () {
         var CLE = 'theme';
@@ -55,6 +56,8 @@ const { title, description, image } = Astro.props;
           doc.documentElement.setAttribute('data-theme', theme);
           var meta = doc.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0a0c');
+          var icone = doc.querySelector('link[data-favicon]');
+          if (icone) icone.setAttribute('href', theme === 'light' ? '/favicon-clair.png' : '/favicon-sombre.png');
         }
         appliquer(document, courant());
         if (window.__themeInit) return;
@@ -75,8 +78,6 @@ const { title, description, image } = Astro.props;
         });
       })();
     </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <SEO title={title} description={description} image={image} />
     <slot name="head" />

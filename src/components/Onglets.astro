@@ -35,9 +35,15 @@ const actif = (href: string) => (href === '/' ? path === '/' : path === href || 
   </ul>
   <div class="onglets__theme">
   <button type="button" class="bouton-icone" data-theme-toggle aria-label="Changer de thème">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9"></circle>
-      <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+    <svg class="theme-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <mask id="theme-masque">
+        <rect x="0" y="0" width="24" height="24" fill="#fff" stroke="none"></rect>
+        <circle class="theme-icone__coupe" cx="18" cy="6" r="6.5" fill="#000" stroke="none"></circle>
+      </mask>
+      <circle class="theme-icone__corps" cx="12" cy="12" r="9" fill="currentColor" stroke="none" mask="url(#theme-masque)"></circle>
+      <g class="theme-icone__rayons">
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
+      </g>
     </svg>
   </button>
   </div>
