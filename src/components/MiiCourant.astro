@@ -52,6 +52,11 @@
   .mii[data-court] {
     visibility: visible;
   }
+  /* GIF introuvable (par exemple supprimé pendant que la page était ouverte) : jamais d'icône
+     d'image cassée, le Mii reste caché. */
+  .mii[data-erreur] {
+    visibility: hidden;
+  }
   /* Conteneur qui porte la translation (animation). */
   .mii__coureur {
     position: absolute;
@@ -112,14 +117,29 @@
   let sens: Sens = 'gauche';
   let prechargees: HTMLImageElement[] = []; // gardées en mémoire : les GIF restent décodés
   let vue = ''; // GIF du dernier passage montré, retenu même d'une visite de Profil à l'autre
+  let disponibles = [...GIFS]; // GIF qui se chargent ; un GIF en erreur sort du tirage
+
+  const chemin = (src: string) => new URL(src, location.href).pathname;
 
   /** Change l'expression pour le passage suivant (jamais la même que la précédente) ;
    *  appelé seulement quand le Mii est caché, donc sans clignotement. */
   function changerExpression() {
     const img = mii?.querySelector('img');
-    if (!img) return;
-    const choix = GIFS.filter((src) => src !== vue);
+    if (!mii || !img) return;
+    if (!disponibles.length) return mii.setAttribute('data-erreur', ''); // plus aucun GIF
+    const autres = disponibles.filter((src) => src !== vue);
+    const choix = autres.length ? autres : disponibles;
+    mii.removeAttribute('data-erreur');
     img.src = choix[Math.floor(Math.random() * choix.length)];
+  }
+
+  /** Un GIF ne se charge pas : il sort du tirage. Mii caché pendant ce passage s'il court,
+   *  sinon une autre expression est choisie tout de suite. */
+  function ecarter(src: string) {
+    disponibles = disponibles.filter((gif) => gif !== chemin(src));
+    if (!mii?.querySelector('img') || chemin(mii.querySelector('img')!.src) !== chemin(src)) return;
+    if (mii.hasAttribute('data-court')) mii.setAttribute('data-erreur', '');
+    else changerExpression();
   }
 
   /** Copie le modèle de la page Profil dans <body> ; l'image se charge dès maintenant. */
@@ -133,11 +153,14 @@
     if (!prechargees.length) {
       prechargees = GIFS.map((src) => {
         const image = new Image();
+        image.addEventListener('error', () => ecarter(src));
         image.src = src;
         image.decode().catch(() => {});
         return image;
       });
     }
+    const img = mii.querySelector('img');
+    img?.addEventListener('error', () => ecarter(img.src));
     changerExpression(); // premier passage : expression au hasard
     document.body.append(mii);
     return true;
@@ -159,7 +182,7 @@
     const [de, a] = trajet(mii.clientWidth, coureur.offsetWidth, vers);
     animation?.cancel();
     mii.dataset.sens = vers;
-    vue = new URL(coureur.querySelector('img')?.src ?? '', location.href).pathname;
+    vue = chemin(coureur.querySelector('img')?.src ?? '');
     mii.setAttribute('data-court', '');
     animation = coureur.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${a}px)` }], {
       duration: DUREE,
