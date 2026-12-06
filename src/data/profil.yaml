@@ -7,7 +7,7 @@ profil:
   latitude: 43.2965
   longitude: 5.3698
   fuseau: Europe/Paris
-  photo: /images/photo.webp
+  photo: /images/mii-profil-salut.png
   liens:
     cv: /cv.pdf
     github: https://github.com/xendrr

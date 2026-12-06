@@ -1,21 +1,25 @@
 ---
-// Easter egg de l'onglet Profil : le Mii traverse le bas de la fenêtre, une fois de droite
-// à gauche, une fois de gauche à droite, avec une pause entre deux passages.
+// Easter egg de l'onglet Profil : le Mii traverse le bas de la fenêtre, avec une pause entre
+// deux passages. Premier passage de la visite de droite à gauche, puis alternance stricte du
+// sens, qui continue d'une visite de l'onglet Profil à l'autre (jamais deux fois de suite le
+// même sens, même après un passage interrompu).
 // Décoratif (aria-hidden, alt vide), sans effet sur les clics ni sur le défilement.
 //
 // Le modèle est un <template> : il n'existe que sur la page Profil et rien n'est chargé
 // tant que le script ne l'a pas copié dans <body>. Le Mii est placé dans <body> et non
 // dans le panneau, dont le backdrop-filter casserait le position: fixed.
 //
-// GIF : public/easter-egg/mii-run.gif, 512 × 512, fond transparent. Le Mii y court vers
-// la gauche : de gauche à droite, l'image est retournée (scaleX(-1) sur l'<img>) ; la
-// translation est sur le conteneur .mii__coureur, pour que les deux ne s'écrasent pas.
+// GIF : public/easter-egg/mii-run-*.gif (sourire, bisou, rire), 512 × 512, fond transparent,
+// même cadrage et même animation, seule l'expression change. Un GIF au hasard à chaque
+// passage, jamais deux fois de suite le même ; les trois sont préchargés. Le Mii y
+// court vers la gauche : de gauche à droite, l'image est retournée (scaleX(-1) sur l'<img>) ;
+// la translation est sur le conteneur .mii__coureur, pour que les deux ne s'écrasent pas.
 ---
 
 <template data-mii>
   <div class="mii" aria-hidden="true">
     <div class="mii__coureur">
-      <img class="mii__img" src="/easter-egg/mii-run.gif" alt="" width="512" height="512" decoding="async" draggable="false" />
+      <img class="mii__img" src="/easter-egg/mii-run-sourire.gif" alt="" width="512" height="512" decoding="async" draggable="false" />
     </div>
   </div>
 </template>
@@ -28,10 +32,9 @@
    * d'évitement (10). La visionneuse est un <dialog> modal (couche supérieure) : toujours
    * au-dessus.
    *
-   * Dans le GIF, le Mii occupe x 170–338 et y 85–445 sur 512 px : visible ≈ 70 % de la
-   * hauteur de l'image, 67 px de marge transparente sous les pieds. L'image est donc
-   * agrandie (taille = hauteur visible × 512 / 360) et descendue de 67 / 512 de sa taille
-   * pour que les pieds touchent le bas.
+   * Dans les GIF, le Mii occupe x 169–337 et y 153–511 sur 512 px : visible ≈ 70 % de la
+   * hauteur de l'image, les pieds sur la dernière ligne (aucune marge dessous). L'image est
+   * donc agrandie (taille = hauteur visible × 512 / 359) et posée au ras du bas.
    */
   .mii {
     --mii-taille: 156px; /* ≈ 110 px de Mii visible */
@@ -53,7 +56,7 @@
   .mii__coureur {
     position: absolute;
     left: 0;
-    bottom: calc(var(--mii-taille) * -67 / 512);
+    bottom: 0;
     width: var(--mii-taille);
     height: var(--mii-taille);
     will-change: transform;
@@ -86,11 +89,14 @@
 
 <script>
   const DELAI = 10_000; // ms : attente avant le premier passage, puis après la fin de chaque passage
-  const DUREE = 7_000; // ms : durée d'une traversée, à vitesse constante
+  const DUREE = 9_800; // ms : durée d'une traversée, à vitesse constante (7 s + 40 %)
 
-  // Partie visible du Mii dans le GIF d'origine (fractions de sa largeur, voir le CSS).
+  // Une expression par GIF ; même cadrage pour les trois.
+  const GIFS = ['sourire', 'bisou', 'rire'].map((nom) => `/easter-egg/mii-run-${nom}.gif`);
+
+  // Partie visible du Mii dans les GIF (fractions de leur largeur, voir le CSS).
   // Retourné, elle va de 1 − DROITE à 1 − GAUCHE.
-  const GAUCHE = 170 / 512;
+  const GAUCHE = 169 / 512;
   const DROITE = 338 / 512;
 
   type Sens = 'gauche' | 'droite'; // direction de la course
@@ -100,7 +106,21 @@
   let mii: HTMLElement | null = null;
   let minuteur = 0;
   let animation: Animation | null = null;
-  let sens: Sens = 'gauche'; // sens du prochain passage
+  // Sens du prochain passage. Gardé pendant toute la visite (le script ne s'exécute qu'une
+  // fois) : quitter Profil puis y revenir ne le remet pas à zéro. Il est inversé dès qu'un
+  // passage démarre, donc un passage interrompu compte dans l'alternance.
+  let sens: Sens = 'gauche';
+  let prechargees: HTMLImageElement[] = []; // gardées en mémoire : les GIF restent décodés
+  let vue = ''; // GIF du dernier passage montré, retenu même d'une visite de Profil à l'autre
+
+  /** Change l'expression pour le passage suivant (jamais la même que la précédente) ;
+   *  appelé seulement quand le Mii est caché, donc sans clignotement. */
+  function changerExpression() {
+    const img = mii?.querySelector('img');
+    if (!img) return;
+    const choix = GIFS.filter((src) => src !== vue);
+    img.src = choix[Math.floor(Math.random() * choix.length)];
+  }
 
   /** Copie le modèle de la page Profil dans <body> ; l'image se charge dès maintenant. */
   function installer() {
@@ -109,9 +129,17 @@
     const element = modele?.content.firstElementChild?.cloneNode(true);
     if (!(element instanceof HTMLElement)) return false;
     mii = element;
+    // Préchargement des trois GIF : chacun est décodé avant son premier passage, sans saccade.
+    if (!prechargees.length) {
+      prechargees = GIFS.map((src) => {
+        const image = new Image();
+        image.src = src;
+        image.decode().catch(() => {});
+        return image;
+      });
+    }
+    changerExpression(); // premier passage : expression au hasard
     document.body.append(mii);
-    // Préchargement : l'image est décodée avant le premier passage, sans saccade.
-    mii.querySelector('img')?.decode().catch(() => {});
     return true;
   }
 
@@ -131,6 +159,7 @@
     const [de, a] = trajet(mii.clientWidth, coureur.offsetWidth, vers);
     animation?.cancel();
     mii.dataset.sens = vers;
+    vue = new URL(coureur.querySelector('img')?.src ?? '', location.href).pathname;
     mii.setAttribute('data-court', '');
     animation = coureur.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${a}px)` }], {
       duration: DUREE,
@@ -144,6 +173,7 @@
         mii?.removeAttribute('data-court');
         courante.cancel();
         animation = null;
+        changerExpression(); // le Mii est caché et hors écran : aucun clignotement
         planifier(); // le passage suivant part DELAI après la fin de celui-ci
       })
       .catch(() => {}); // annulée : rien à faire
@@ -158,19 +188,20 @@
   function arreter(retirer = false) {
     clearTimeout(minuteur);
     minuteur = 0;
+    const interrompu = animation !== null;
     animation?.cancel();
     animation = null;
     mii?.removeAttribute('data-court');
+    if (interrompu && !retirer) changerExpression(); // un passage coupé compte aussi
     if (retirer) {
       mii?.remove();
       mii = null;
     }
   }
 
-  /** Repart du début du cycle si l'on est sur Profil : DELAI, puis droite → gauche. */
+  /** Relance l'attente si l'on est sur Profil : DELAI, puis passage dans le sens suivant. */
   function lancer() {
     arreter();
-    sens = 'gauche';
     if (reduit.matches || !installer()) return arreter(true);
     if (!document.hidden) planifier();
   }
@@ -183,8 +214,8 @@
     document.addEventListener('astro:page-load', lancer);
     // Départ de Profil : arrêt et retrait avant l'échange de page.
     document.addEventListener('astro:before-swap', () => arreter(true));
-    // Onglet du navigateur caché : rien ne court ; au retour, le cycle repart du début
-    // (aucun passage en retard n'est rattrapé).
+    // Onglet du navigateur caché : rien ne court ; au retour, l'attente de DELAI repart
+    // (aucun passage en retard n'est rattrapé), le sens continue l'alternance.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) arreter();
       else if (mii) lancer();
