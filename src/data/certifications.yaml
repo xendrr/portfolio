@@ -44,9 +44,10 @@ certifications:
     nom: "Attestation SecNumacadémie"
     organisme: "ANSSI"
     statut: obtenue
-    date: "À compléter"
-    description: "À compléter."
+    date: "Mars 2025"
+    description: "Attestation de suivi des quatre modules du MOOC de l'ANSSI : panorama de la SSI, sécurité de l'authentification, sécurité sur Internet, sécurité du poste de travail et nomadisme. Score de 100 % à chaque évaluation."
     verification: ""
+    preuve: "/certifications/secnumacademie.webp"
 
   - id: fortinet
     nom: "Formation Fortinet"
