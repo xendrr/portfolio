@@ -28,7 +28,7 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 
 Rendu **Apple, thèmes sombre et clair**. Pas de jaune, d'émojis ni de néon ; ombres très légères ou nulles. Le fond est presque uni : dégradé graphite très léger (variable `--fond-degrade`) et grille de traits fins de 40 px qui s'efface depuis le haut à droite (CSS pur sur `body::before` et `body::after`, fixes, sans image, sans animation ni JavaScript ; ni lueurs ni canvas), et la carte et le panneau sont en verre translucide (`backdrop-filter`, repli opaque).
 
-Thème : suit `prefers-color-scheme`, choix mémorisé dans `localStorage` et posé en `data-theme` (`light` / `dark`) sur `<html>` ; bouton rond ◐ à droite de la barre d'onglets. Toutes les couleurs sont des variables de `src/styles/tokens.css` (autres ambiances de fond A et C en commentaire).
+Thème : sombre à la première visite (quel que soit `prefers-color-scheme`), choix mémorisé dans `localStorage` et posé en `data-theme` (`light` / `dark`) sur `<html>` ; bouton rond ◐ à droite de la barre d'onglets. Toutes les couleurs sont des variables de `src/styles/tokens.css` (autres ambiances de fond A et C en commentaire).
 
 | Rôle | Sombre | Clair |
 |---|---|---|

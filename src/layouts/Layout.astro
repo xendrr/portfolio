@@ -20,8 +20,8 @@ interface Props {
 const { title, description, image } = Astro.props;
 
 // Le script en ligne de <head> (thème clair / sombre) s'exécute avant le premier
-// affichage pour éviter le flash. Le choix mémorisé (localStorage) l'emporte sur
-// le réglage du système. Avec les View Transitions, la page suivante arrive sans
+// affichage pour éviter le flash. Thème sombre par défaut ; le choix mémorisé
+// (localStorage) l'emporte. Avec les View Transitions, la page suivante arrive sans
 // data-theme : le script le lui donne avant l'échange du document.
 
 // Le contenu du panneau change avec une animation directionnelle (keyframes et sens
@@ -40,7 +40,6 @@ const { title, description, image } = Astro.props;
     <script is:inline>
       (function () {
         var CLE = 'theme';
-        var sombre = window.matchMedia('(prefers-color-scheme: dark)');
         function memorise() {
           try {
             var valeur = localStorage.getItem(CLE);
@@ -50,7 +49,8 @@ const { title, description, image } = Astro.props;
           }
         }
         function courant() {
-          return memorise() || (sombre.matches ? 'dark' : 'light');
+          // Première visite : sombre, quel que soit le réglage du système.
+          return memorise() || 'dark';
         }
         function appliquer(doc, theme) {
           doc.documentElement.setAttribute('data-theme', theme);
@@ -64,9 +64,6 @@ const { title, description, image } = Astro.props;
         window.__themeInit = true;
         document.addEventListener('astro:before-swap', function (evenement) {
           appliquer(evenement.newDocument, courant());
-        });
-        sombre.addEventListener('change', function () {
-          if (!memorise()) appliquer(document, courant());
         });
         document.addEventListener('click', function (evenement) {
           if (!evenement.target.closest || !evenement.target.closest('[data-theme-toggle]')) return;
