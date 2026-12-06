@@ -31,9 +31,6 @@
 
     <div class="visionneuse__pied" aria-live="polite">
       <span class="visionneuse__legende" data-vis-legende></span>
-      <a class="visionneuse__lien" data-vis-lien href="/" target="_blank" rel="noopener">
-        Ouvrir en plein écran<span class="visuellement-cache"> (nouvel onglet)</span>
-      </a>
     </div>
   </div>
 </dialog>
@@ -73,9 +70,6 @@
     if (groupe.length > 1) texte = `${legende ? `${legende} · ` : ''}${position + 1} / ${groupe.length}`;
     d.querySelector('[data-vis-legende]')!.textContent = texte;
     d.setAttribute('aria-label', legende || 'Visionneuse');
-
-    const lien = d.querySelector<HTMLAnchorElement>('[data-vis-lien]')!;
-    lien.href = src;
 
     d.querySelector<HTMLElement>('[data-vis-prec]')!.hidden = groupe.length < 2;
     d.querySelector<HTMLElement>('[data-vis-suiv]')!.hidden = groupe.length < 2;

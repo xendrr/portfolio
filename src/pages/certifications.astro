@@ -58,13 +58,13 @@ const sections = [
                         class="bouton-icone"
                         data-visionneuse
                         data-src={preuve}
-                        data-legende={`${e.data.nom} : attestation`}
+                        data-legende={/^attestation\b/i.test(e.data.nom) ? e.data.nom : `Attestation : ${e.data.nom}`}
                         aria-label="Voir l'attestation"
                         aria-describedby={`titre-${e.id}`}
                         aria-haspopup="dialog"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false">
+                          <path d="M2.75 12C4.5 8.1 7.9 5.75 12 5.75s7.5 2.35 9.25 6.25c-1.75 3.9-5.15 6.25-9.25 6.25S4.5 15.9 2.75 12Z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
                       </button>

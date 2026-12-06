@@ -1219,6 +1219,12 @@ details[open] > summary .barre-ligne__nom::after {
   background: #ffffff;
 }
 
+/* Le `display: block` ci-dessus annulerait l'attribut hidden. */
+.visionneuse__img[hidden],
+.visionneuse__pdf[hidden] {
+  display: none;
+}
+
 .visionneuse__pied {
   display: flex;
   flex-wrap: wrap;
@@ -1233,18 +1239,6 @@ details[open] > summary .barre-ligne__nom::after {
 
 .visionneuse__legende {
   color: rgba(245, 245, 247, 0.9);
-}
-
-.visionneuse__lien {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--cible);
-  color: #f5f5f7;
-  opacity: 0.85;
-}
-
-.visionneuse__lien:hover {
-  opacity: 1;
 }
 
 .visionneuse__bouton {
