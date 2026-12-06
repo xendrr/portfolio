@@ -1,0 +1,168 @@
+---
+// Easter egg de l'onglet Profil : toutes les 30 s, le Mii traverse le bas de la fenêtre.
+// Décoratif (aria-hidden, alt vide), sans effet sur les clics ni sur le défilement.
+//
+// Le modèle est un <template> : il n'existe que sur la page Profil et rien n'est chargé
+// tant que le script ne l'a pas copié dans <body>. Le Mii est placé dans <body> et non
+// dans le panneau, dont le backdrop-filter casserait le position: fixed.
+//
+// GIF : public/easter-egg/mii-run.gif, 512 × 512, fond transparent. Le Mii regarde vers
+// la gauche : il court donc de droite à gauche, sans retournement.
+---
+
+<template data-mii>
+  <div class="mii" aria-hidden="true">
+    <img class="mii__img" src="/easter-egg/mii-run.gif" alt="" width="512" height="512" decoding="async" draggable="false" />
+  </div>
+</template>
+
+<style is:global>
+  /*
+   * Bande fixe en bas de l'écran, de la largeur de la fenêtre et coupée sur les côtés :
+   * le Mii peut entrer et sortir hors écran sans jamais créer de défilement horizontal.
+   * z-index 9 : au-dessus du contenu et de la barre d'onglets collée (5), sous le lien
+   * d'évitement (10). La visionneuse est un <dialog> modal (couche supérieure) : toujours
+   * au-dessus.
+   *
+   * Dans le GIF, le Mii occupe x 170–338 et y 85–445 sur 512 px : visible ≈ 70 % de la
+   * hauteur de l'image, 67 px de marge transparente sous les pieds. L'image est donc
+   * agrandie (taille = hauteur visible × 512 / 360) et descendue de 67 / 512 de sa taille
+   * pour que les pieds touchent le bas.
+   */
+  .mii {
+    --mii-taille: 156px; /* ≈ 110 px de Mii visible */
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9;
+    height: var(--mii-taille);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+  }
+  .mii[data-court] {
+    visibility: visible;
+  }
+  .mii__img {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--mii-taille) * -67 / 512);
+    width: var(--mii-taille);
+    height: var(--mii-taille);
+    max-width: none;
+    will-change: transform;
+  }
+  /* Thème clair : contour très léger pour détacher les chaussures blanches du fond clair. */
+  [data-theme='light'] .mii__img {
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.18));
+  }
+  @media (max-width: 1023.98px) {
+    .mii {
+      --mii-taille: 114px; /* ≈ 80 px de Mii visible */
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mii {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const DELAI = 30_000; // ms : attente avant chaque passage (le premier compris)
+  const DUREE = 7_000; // ms : durée d'une traversée, à vitesse constante
+
+  // Partie visible du Mii dans l'image (fractions de sa largeur, voir le CSS).
+  const GAUCHE = 170 / 512;
+  const DROITE = 338 / 512;
+
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let mii: HTMLElement | null = null;
+  let minuteur = 0;
+  let animation: Animation | null = null;
+
+  /** Copie le modèle de la page Profil dans <body> ; l'image se charge dès maintenant. */
+  function installer() {
+    if (mii?.isConnected) return true;
+    const modele = document.querySelector<HTMLTemplateElement>('template[data-mii]');
+    const element = modele?.content.firstElementChild?.cloneNode(true);
+    if (!(element instanceof HTMLElement)) return false;
+    mii = element;
+    document.body.append(mii);
+    // Préchargement : l'image est décodée avant le premier passage, sans saccade.
+    mii.querySelector('img')?.decode().catch(() => {});
+    return true;
+  }
+
+  function passage() {
+    minuteur = 0;
+    const img = mii?.querySelector<HTMLElement>('.mii__img');
+    if (!mii || !img || document.hidden || reduit.matches) return;
+    planifier();
+
+    // De droite à gauche : le Mii entre juste par le bord droit et sort juste par le gauche.
+    const largeur = mii.clientWidth;
+    const taille = img.offsetWidth;
+    animation?.cancel();
+    mii.setAttribute('data-court', '');
+    animation = img.animate(
+      [{ transform: `translateX(${largeur - GAUCHE * taille}px)` }, { transform: `translateX(${-DROITE * taille}px)` }],
+      { duration: DUREE, easing: 'linear', fill: 'both' }
+    );
+    const courante = animation;
+    courante.finished
+      .then(() => {
+        if (animation !== courante) return;
+        mii?.removeAttribute('data-court');
+        courante.cancel();
+        animation = null;
+      })
+      .catch(() => {}); // annulée : rien à faire
+  }
+
+  function planifier() {
+    clearTimeout(minuteur);
+    minuteur = window.setTimeout(passage, DELAI);
+  }
+
+  /** Coupe le minuteur et le passage en cours ; `retirer` enlève aussi le Mii de la page. */
+  function arreter(retirer = false) {
+    clearTimeout(minuteur);
+    minuteur = 0;
+    animation?.cancel();
+    animation = null;
+    mii?.removeAttribute('data-court');
+    if (retirer) {
+      mii?.remove();
+      mii = null;
+    }
+  }
+
+  /** Démarre (ou redémarre à zéro) le compte à rebours si l'on est sur Profil. */
+  function lancer() {
+    arreter();
+    if (reduit.matches || !installer()) return arreter(true);
+    if (!document.hidden) planifier();
+  }
+
+  // Le script n'est exécuté qu'une fois ; écouteurs posés une seule fois (comme ailleurs).
+  const drapeaux = window as unknown as { __mii?: boolean };
+  if (!drapeaux.__mii) {
+    drapeaux.__mii = true;
+    // Arrivée sur une page : le Mii n'existe que si elle contient le modèle (Profil).
+    document.addEventListener('astro:page-load', lancer);
+    // Départ de Profil : arrêt et retrait avant l'échange de page.
+    document.addEventListener('astro:before-swap', () => arreter(true));
+    // Onglet du navigateur caché : rien ne court ; au retour, nouveau délai complet
+    // (aucun passage en retard n'est rattrapé).
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) arreter();
+      else if (mii) lancer();
+    });
+    reduit.addEventListener('change', lancer);
+  }
+  lancer();
+</script>

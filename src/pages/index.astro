@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection, getEntry } from 'astro:content';
 import Tuile from '../components/Tuile.astro';
+import MiiCourant from '../components/MiiCourant.astro';
 import { calculerAge } from '../lib/age';
 
 const profil = (await getEntry('profil', 'profil'))!.data;
@@ -52,4 +53,6 @@ const paragraphes = profil.accroche
       {recentes.map((r) => <Tuile realisation={r} />)}
     </ul>
   </section>
+
+  <MiiCourant />
 </Layout>
