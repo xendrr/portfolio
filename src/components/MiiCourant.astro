@@ -1,18 +1,22 @@
 ---
-// Easter egg de l'onglet Profil : toutes les 30 s, le Mii traverse le bas de la fenêtre.
+// Easter egg de l'onglet Profil : le Mii traverse le bas de la fenêtre, une fois de droite
+// à gauche, une fois de gauche à droite, avec une pause entre deux passages.
 // Décoratif (aria-hidden, alt vide), sans effet sur les clics ni sur le défilement.
 //
 // Le modèle est un <template> : il n'existe que sur la page Profil et rien n'est chargé
 // tant que le script ne l'a pas copié dans <body>. Le Mii est placé dans <body> et non
 // dans le panneau, dont le backdrop-filter casserait le position: fixed.
 //
-// GIF : public/easter-egg/mii-run.gif, 512 × 512, fond transparent. Le Mii regarde vers
-// la gauche : il court donc de droite à gauche, sans retournement.
+// GIF : public/easter-egg/mii-run.gif, 512 × 512, fond transparent. Le Mii y court vers
+// la gauche : de gauche à droite, l'image est retournée (scaleX(-1) sur l'<img>) ; la
+// translation est sur le conteneur .mii__coureur, pour que les deux ne s'écrasent pas.
 ---
 
 <template data-mii>
   <div class="mii" aria-hidden="true">
-    <img class="mii__img" src="/easter-egg/mii-run.gif" alt="" width="512" height="512" decoding="async" draggable="false" />
+    <div class="mii__coureur">
+      <img class="mii__img" src="/easter-egg/mii-run.gif" alt="" width="512" height="512" decoding="async" draggable="false" />
+    </div>
   </div>
 </template>
 
@@ -45,14 +49,24 @@
   .mii[data-court] {
     visibility: visible;
   }
-  .mii__img {
+  /* Conteneur qui porte la translation (animation). */
+  .mii__coureur {
     position: absolute;
     left: 0;
     bottom: calc(var(--mii-taille) * -67 / 512);
     width: var(--mii-taille);
     height: var(--mii-taille);
-    max-width: none;
     will-change: transform;
+  }
+  /* L'image ne porte que le retournement, selon le sens de la course. */
+  .mii__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .mii[data-sens='droite'] .mii__img {
+    transform: scaleX(-1);
   }
   /* Thème clair : contour très léger pour détacher les chaussures blanches du fond clair. */
   [data-theme='light'] .mii__img {
@@ -71,18 +85,22 @@
 </style>
 
 <script>
-  const DELAI = 30_000; // ms : attente avant chaque passage (le premier compris)
+  const DELAI = 10_000; // ms : attente avant le premier passage, puis après la fin de chaque passage
   const DUREE = 7_000; // ms : durée d'une traversée, à vitesse constante
 
-  // Partie visible du Mii dans l'image (fractions de sa largeur, voir le CSS).
+  // Partie visible du Mii dans le GIF d'origine (fractions de sa largeur, voir le CSS).
+  // Retourné, elle va de 1 − DROITE à 1 − GAUCHE.
   const GAUCHE = 170 / 512;
   const DROITE = 338 / 512;
+
+  type Sens = 'gauche' | 'droite'; // direction de la course
 
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let mii: HTMLElement | null = null;
   let minuteur = 0;
   let animation: Animation | null = null;
+  let sens: Sens = 'gauche'; // sens du prochain passage
 
   /** Copie le modèle de la page Profil dans <body> ; l'image se charge dès maintenant. */
   function installer() {
@@ -97,21 +115,28 @@
     return true;
   }
 
+  /** Positions de départ et d'arrivée du conteneur : le Mii entre et sort juste par les bords. */
+  function trajet(largeur: number, taille: number, vers: Sens) {
+    if (vers === 'gauche') return [largeur - GAUCHE * taille, -DROITE * taille];
+    return [-(1 - GAUCHE) * taille, largeur - (1 - DROITE) * taille];
+  }
+
   function passage() {
     minuteur = 0;
-    const img = mii?.querySelector<HTMLElement>('.mii__img');
-    if (!mii || !img || document.hidden || reduit.matches) return;
-    planifier();
+    const coureur = mii?.querySelector<HTMLElement>('.mii__coureur');
+    if (!mii || !coureur || document.hidden || reduit.matches) return;
 
-    // De droite à gauche : le Mii entre juste par le bord droit et sort juste par le gauche.
-    const largeur = mii.clientWidth;
-    const taille = img.offsetWidth;
+    const vers = sens;
+    sens = vers === 'gauche' ? 'droite' : 'gauche';
+    const [de, a] = trajet(mii.clientWidth, coureur.offsetWidth, vers);
     animation?.cancel();
+    mii.dataset.sens = vers;
     mii.setAttribute('data-court', '');
-    animation = img.animate(
-      [{ transform: `translateX(${largeur - GAUCHE * taille}px)` }, { transform: `translateX(${-DROITE * taille}px)` }],
-      { duration: DUREE, easing: 'linear', fill: 'both' }
-    );
+    animation = coureur.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${a}px)` }], {
+      duration: DUREE,
+      easing: 'linear',
+      fill: 'both',
+    });
     const courante = animation;
     courante.finished
       .then(() => {
@@ -119,6 +144,7 @@
         mii?.removeAttribute('data-court');
         courante.cancel();
         animation = null;
+        planifier(); // le passage suivant part DELAI après la fin de celui-ci
       })
       .catch(() => {}); // annulée : rien à faire
   }
@@ -141,9 +167,10 @@
     }
   }
 
-  /** Démarre (ou redémarre à zéro) le compte à rebours si l'on est sur Profil. */
+  /** Repart du début du cycle si l'on est sur Profil : DELAI, puis droite → gauche. */
   function lancer() {
     arreter();
+    sens = 'gauche';
     if (reduit.matches || !installer()) return arreter(true);
     if (!document.hidden) planifier();
   }
@@ -156,7 +183,7 @@
     document.addEventListener('astro:page-load', lancer);
     // Départ de Profil : arrêt et retrait avant l'échange de page.
     document.addEventListener('astro:before-swap', () => arreter(true));
-    // Onglet du navigateur caché : rien ne court ; au retour, nouveau délai complet
+    // Onglet du navigateur caché : rien ne court ; au retour, le cycle repart du début
     // (aucun passage en retard n'est rattrapé).
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) arreter();
