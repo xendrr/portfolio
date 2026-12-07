@@ -18,8 +18,4 @@ Pendant le BTS, ce sont les services réseau directement sous Linux en utilisant
 
 Le projet qui m'a le plus apporté est la mise en place d’un VPN (à l’aide de l’outil WireGuard), que je peux utiliser depuis mon pc portable pour me connecter au réseau de chez moi et accéder à mes fichiers de partout. 
 
-Je veux encore progresser en mathématiques, qui est mon point faible, et en scripting bash et powershell.
-
-Après le BTS, je souhaite poursuivre mes études, que ce soit en licence pro ou bien en prépa ATS. 
-
 À court terme, mon objectif est d'obtenir le BTS avec les meilleurs résultats possibles, et d’acquérir le plus d’expérience possible dans le milieu professionnel, grâce à mes stages en entreprise.
