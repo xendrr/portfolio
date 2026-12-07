@@ -282,4 +282,9 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
   .rss__captures {
     margin-top: var(--e-4);
   }
+
+  /* Captures d'écran : affichées en entier dans la vignette, sans recadrage. */
+  .rss__captures .vignette img {
+    object-fit: contain;
+  }
 </style>

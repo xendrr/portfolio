@@ -70,7 +70,31 @@ veille:
       type: Institution
       fiabilite: Alertes et avis officiels
   rss:
-    agregateur: ""
-    explication: ""
-    flux: []
-    captures: []
+    agregateur: "Feedly"
+    explication: |-
+      J'utilise Feedly, un agrégateur de flux RSS : au lieu d'aller sur chaque site, je reçois leurs nouveaux articles dans un seul fil.
+      J'ai classé mes 8 flux en trois dossiers : sources officielles, éditeurs et opérateurs, presse spécialisée.
+      Le flux « post-quantique » du blog de Cloudflare me remonte directement les articles liés à mon sujet ; les autres me servent à repérer les annonces et les alertes qui le concernent.
+    flux:
+      - nom: "CERT-FR"
+        url: "https://www.cert.ssi.gouv.fr/"
+        theme: "Sources officielles"
+      - nom: "Cloudflare, articles « Post-Quantum »"
+        url: "https://blog.cloudflare.com/tag/post-quantum/rss"
+        theme: "Éditeurs et opérateurs"
+      - nom: "IT-Connect (2 flux : général et cybersécurité)"
+        url: "https://www.it-connect.fr/"
+        theme: "Presse spécialisée"
+      - nom: "Le Monde Informatique (3 flux : général, cybersécurité, infrastructure)"
+        url: "https://www.lemondeinformatique.fr/"
+        theme: "Presse spécialisée"
+      - nom: "Cyberguerre (Numerama)"
+        url: "https://www.numerama.com/cyberguerre/"
+        theme: "Presse spécialisée"
+    captures:
+      - src: "feedly-dossiers.png"
+        legende: "Mes 8 flux dans Feedly, classés en trois dossiers : éditeurs et opérateurs, presse spécialisée, sources officielles."
+      - src: "feedly-cloudflare-quantum-leap.png"
+        legende: "Article « Project Quantum Leap » remonté par le flux post-quantique de Cloudflare : Cloudflare avance sa migration à 2027. Je l'analyse dans une fiche ci-dessous."
+      - src: "feedly-cloudflare-web-privacy.png"
+        legende: "Autre article du même flux (novembre 2026) : la priorité de la transition est l'échange de clés dans des protocoles comme TLS."
