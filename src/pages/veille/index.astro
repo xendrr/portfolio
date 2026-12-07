@@ -247,7 +247,8 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
   .chronologie li {
     position: relative;
     display: grid;
-    grid-template-columns: 9.5rem 1fr;
+    grid-template-columns: 10.5rem 1fr;
+    align-items: baseline;
     gap: var(--e-3);
     padding: var(--e-2) 0 var(--e-2) var(--e-4);
     border-left: 2px solid var(--trait);

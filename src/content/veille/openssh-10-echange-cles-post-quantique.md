@@ -10,11 +10,10 @@ draft: false
 
 ## Résumé
 
-OpenSSH 10.0, publiée le 9 avril 2025, utilise par défaut l'échange de clés hybride `mlkem768x25519-sha256`. Il combine ML-KEM (standard FIPS 203 du NIST) et X25519, une courbe elliptique classique : la session reste protégée tant que l'un des deux n'est pas cassé. OpenSSH proposait déjà un échange post-quantique par défaut depuis la version 9.0 (2022) ; la version 10.0 passe à l'algorithme standardisé par le NIST.
+OpenSSH est le logiciel SSH installé sur presque tous les serveurs Linux. Depuis sa version 10.0, sortie le 9 avril 2025, il utilise par défaut un échange de clés « hybride » : il combine un algorithme classique (X25519) et un algorithme post-quantique standardisé par le NIST (ML-KEM). Tant que l'un des deux n'est pas cassé, la connexion reste protégée.
 
-## Intérêt pour un technicien SISR
+## Intérêt pour ma spécialité
 
-- SSH est l'outil d'administration à distance des serveurs Linux : c'est le premier protocole où l'on peut observer la transition sur ses propres machines.
-- L'échange de clés est négocié : si le client et le serveur sont assez récents, l'algorithme post-quantique est choisi sans configuration ; sinon, ils se rabattent sur un algorithme commun plus ancien.
-- Seul l'échange de clés change : les clés d'hôte et les clés des utilisateurs (signatures) ne sont pas concernées.
-- Vérifications possibles : `ssh -V` pour la version, `ssh -Q kex` pour les algorithmes du client, `ssh -v` pour voir l'algorithme négocié et `sshd -T` côté serveur.
+- SSH est l'outil que j'utilise pour administrer mes serveurs : c'est là que je peux voir la transition concrètement.
+- Il n'y a rien à configurer : si le client et le serveur sont à jour, l'algorithme post-quantique est choisi automatiquement.
+- Un serveur qui n'est pas mis à jour reste sur l'ancien algorithme : maintenir ses serveurs à jour fait partie de la sécurité.

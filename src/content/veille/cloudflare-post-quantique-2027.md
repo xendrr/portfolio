@@ -10,10 +10,9 @@ draft: false
 
 ## Résumé
 
-Le 3 décembre 2026, Cloudflare a avancé de 2029 à fin 2027 son objectif de passage complet à la cryptographie post-quantique. L'entreprise chiffre déjà une majorité du trafic humain qui la traverse avec un échange de clés post-quantique, fondé sur ML-KEM (FIPS 203). L'annonce couvre TLS, SSH et les certificats ; le dernier point est le plus long, car il faut remplacer les signatures et pas seulement l'échange de clés.
+Le 3 décembre 2026, Cloudflare, qui protège et accélère une grande partie des sites web, a annoncé qu'il serait entièrement passé à la cryptographie post-quantique fin 2027, au lieu de 2029. La majorité des connexions HTTPS de visiteurs qui passent par Cloudflare utilise déjà un échange de clés post-quantique. Le plus long à migrer, ce sont les certificats.
 
-## Intérêt pour un technicien SISR
+## Intérêt pour ma spécialité
 
-- Cloudflare est un opérateur d'infrastructure : son calendrier montre ce qu'un déploiement à grande échelle permet déjà, et ce qui reste difficile.
-- Ce portfolio est hébergé chez Cloudflare : la connexion HTTPS entre un visiteur et Cloudflare peut déjà utiliser l'échange de clés post-quantique, sans réglage de ma part, si le navigateur le prend en charge.
-- L'échange de clés se migre en mettant à jour les clients et les serveurs. Les certificats demandent de changer toute la chaîne de confiance (autorités, serveurs, clients) : c'est ce chantier qu'il faut anticiper dans une PKI d'entreprise.
+- Mon portfolio est hébergé chez Cloudflare : un visiteur avec un navigateur récent s'y connecte déjà avec un échange de clés post-quantique, sans réglage de ma part.
+- Changer l'échange de clés est rapide : il suffit de mettre à jour les logiciels. Changer les certificats est plus long, car il faut changer toute la chaîne de confiance.

@@ -99,15 +99,11 @@ competences:
   - id: scripting-python
     groupe: competence
     categorie: Scripting Python
-    niveau: 30
+    niveau: 10
     afficher_pourcentage: true
     mention: ''
     details:
-      - 'Bases du langage : variables, conditions, boucles, fonctions'
-      - Manipulation de fichiers et de chaînes de caractères
-      - Scripts d'automatisation de tâches d'administration
-      - Appel d'API REST et traitement de réponses JSON
-      - Gestion des erreurs et journalisation
+      - 'Bases du langage, vues en cours de mathématiques : variables, conditions, boucles, fonctions'
   - id: francais
     groupe: langue
     categorie: Français

@@ -458,7 +458,7 @@ collections:
           - { label: "C5 · Mettre à disposition un service informatique", value: C5 }
           - { label: "C6 · Organiser son développement professionnel", value: C6 }
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : la fiche n'est jamais publiée." }
-      - { name: body, label: Texte, widget: markdown, hint: "Sections conseillées : ## Résumé, ## Intérêt pour un technicien SISR, ## Mon avis. Un titre sans texte dessous n'est pas affiché." }
+      - { name: body, label: Texte, widget: markdown, hint: "Sections conseillées : ## Résumé, ## Intérêt pour ma spécialité, ## Mon avis. Un titre sans texte dessous n'est pas affiché." }
 
   # ----------------------------------------------------------- Documentation
   - name: documentation
