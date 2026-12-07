@@ -13,12 +13,12 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 ## 2. Stack
 
 - **Astro**, sortie 100 % statique (`output: 'static'`), sans adaptateur ni SSR.
-- **Content Collections** (schémas Zod dans `src/content.config.ts`) : `realisations`, `stages`, `veille`, `competences`, `certifications`, `documentation`, `profil`, `contact`.
+- **Content Collections** (schémas Zod dans `src/content.config.ts`) : `realisations`, `stages`, `veille`, `veilleSujet` (`src/data/veille.yaml`, chargé par `fichierAvecMarkdown()` qui rend le champ Markdown `pourquoi`), `pages` (`src/content/pages/*.md`, texte du projet professionnel), `competences`, `certifications`, `documentation`, `profil`, `contact`.
 - CSS maison dans `src/styles/` (`tokens.css`, `base.css`, `layout.css`), sans Tailwind. Un composant peut porter un `<style>` local.
 - JavaScript client minimal, sans dépendance : widget de la carte, thème clair / sombre (script en ligne dans `<head>`), âge (`src/scripts/age.ts`), visionneuse (`Visionneuse.astro`), onglet actif visible sur mobile, easter egg du Mii qui traverse le bas de l'écran sur Profil (`MiiCourant.astro`, trois GIF `public/easter-egg/mii-run-*.gif` tirés au hasard à chaque passage, sens strictement alterné pendant toute la visite, délai et durée en constantes en tête du script). Les filtres et dépliages restent en HTML/CSS natif (`<details>`, boutons radio + `:has()`).
 - **View Transitions** : `<ClientRouter />` dans `Layout.astro`. Les scripts écoutent `astro:page-load` et sont idempotents (le widget démarre une seule fois). Carte de profil en `transition:persist`. Barre d'onglets aussi en `transition:persist`. Seul le contenu du panneau s'anime (`::view-transition-*(root)` désactivé) : animation directionnelle selon `data-sens` sur `<html>` (posé par `Onglets.astro` : vers la droite l'ancien contenu sort à gauche, ~220 ms), liens d'onglets préchargés (`data-astro-prefetch="load"`). Sur mobile, la barre d'onglets est collante (`.panneau` en `overflow: clip`) et le défilement est conservé d'un onglet à l'autre (position mémorisée à `astro:before-preparation`, restaurée à `astro:after-swap` ; le retour du navigateur garde le comportement d'Astro) ; balayage tactile gauche / droite pour changer d'onglet, pilule d'onglet (élément décoratif `.onglets__pilule`, sans `view-transition-name` : elle glisse en CSS dans la barre persistante ; le texte des onglets reste au-dessus ; l'onglet de destination passe en classe `courant` dès le départ de la navigation, `aria-current` est mis à jour à `astro:after-swap`) qui glisse d'un onglet à l'autre et que l'on peut attraper et faire glisser (script de `Onglets.astro`, seuil 6 px, calage ~250 ms puis navigation ; sur mobile le bouton ◐ est hors de la zone défilante, séparé par un trait vertical), rien sous `prefers-reduced-motion`. Ne **pas** nommer (`view-transition-name`) un élément qui porte un `backdrop-filter` : il perdrait son flou pendant la transition.
 - Polices auto-hébergées : `@fontsource-variable/inter` (texte) et `@fontsource/ibm-plex-mono` (widget, commandes, code). Aucune requête vers Google Fonts.
-- Markdown sans coloration syntaxique ; deux plugins maison dans `src/lib/markdown.mjs` (tableaux défilants, paragraphes « À compléter »).
+- Markdown sans coloration syntaxique ; trois plugins maison dans `src/lib/markdown.mjs` (tableaux défilants, paragraphes « À compléter », titres sans contenu retirés : une section laissée vide dans `/admin` n'est pas affichée).
 - Déploiement : Cloudflare Workers (static assets) via `wrangler.jsonc`, branché sur GitHub : un push sur `main` met le site en ligne.
 - Commandes : `npm run dev`, `npm run build` (sans erreur ni warning).
 - **Jamais** de mot de passe, token ou clé dans le dépôt. Seule exception : les PDF de `public/docs/` (lab virtuel, valeurs de démonstration publiées volontairement). Ne pas recopier ces valeurs dans les fiches ni en parler sur le site.
@@ -50,9 +50,9 @@ Le texte secondaire et le lien clairs sont un peu plus foncés que ceux d'Apple 
 
 Modèle « carte de profil + panneau à onglets » (`src/layouts/Layout.astro`).
 
-- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo du champ `photo` de `profil.yaml`, sinon `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : l'envoyer depuis `/admin` (Profil, champ Photo → `public/images/`) ou écrire son chemin dans `photo`** (carrée, ~320 px) ; repli : déposer `src/assets/photo.jpg`. À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Projet professionnel, Mentions légales).
+- **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo du champ `photo` de `profil.yaml`, sinon `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : l'envoyer depuis `/admin` (Profil, champ Photo → `public/images/`) ou écrire son chemin dans `photo`** (carrée, ~320 px) ; repli : déposer `src/assets/photo.jpg`. À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Mentions légales).
 - **Mobile** : la carte passe au-dessus en version compacte ; les onglets défilent horizontalement.
-- **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Veille, Expériences (`/stage`), Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
+- **Onglets** : Profil `/`, Projet pro (`/projet-professionnel`), Réalisations, Compétences, Certifications, Veille, Expériences (`/stage`), Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`. Sur desktop, espacement resserré (14 px, 12 px de marge) pour que les huit onglets tiennent sur une ligne à pleine largeur ; en dessous, la barre défile.
 - L'e-mail ne figure que sur `/contact` (LinkedIn aussi sur la carte). Le JSON-LD `Person` de l'accueil garde `sameAs`. Aucun lien ni e-mail en dur dans les composants : tout vient de `profil.yaml` et `contact.yaml`.
 - `/projets` et `/galerie` n'existent plus (redirigés dans `astro.config.mjs`), ainsi que `/profil`. Ne pas les recréer sans demander.
 
@@ -83,13 +83,16 @@ Site **uniquement en français**. Chaque fichier de données commence par un com
 | Attestations (images ou PDF) | `public/certifications/` |
 | Stages (onglet Expériences) | `src/content/stages/<entreprise>-<année>.md` |
 | Images des stages | `public/stages/<slug>/` |
-| Veille | `src/content/veille/<slug>.md` |
+| Veille : sujet (titre, pourquoi, axes, chronologie, sources, RSS) | `src/data/veille.yaml` |
+| Veille : fiches d'articles | `src/content/veille/<slug>.md` |
+| Captures du dispositif de veille | `public/veille/` |
+| Projet professionnel | `src/content/pages/projet-professionnel.md` |
 
 Chaque dossier de contenu a un `exemple.md` en `draft: true` qui montre tous les champs.
 
 ### Interface d'administration `/admin` (Sveltia CMS)
 
-`public/admin/index.html` charge Sveltia CMS depuis unpkg (`noindex`) ; `public/admin/config.yml` décrit les collections (backend GitHub `xendrr/portfolio`, branche `main`, libellés en français). Le site reste 100 % statique : aucune dépendance npm, aucun adaptateur. `/admin` est exclu du sitemap et du `robots.txt`. Chaque champ média enregistre le chemin attendu par les schémas (`/docs/…`, `/realisations/<slug>/…`, `/certifications/…`, `/images/…`). **Toute modification d'un schéma de `src/content.config.ts` doit être répercutée dans `config.yml`** (et inversement). Connexion et test local : `ADMIN.md`.
+`public/admin/index.html` charge Sveltia CMS depuis unpkg (`noindex`) ; `public/admin/config.yml` décrit les collections (backend GitHub `xendrr/portfolio`, branche `main`, libellés en français). Le site reste 100 % statique : aucune dépendance npm, aucun adaptateur. `/admin` est exclu du sitemap et du `robots.txt`. Chaque champ média enregistre le chemin attendu par les schémas (`/docs/…`, `/realisations/<slug>/…`, `/certifications/…`, `/images/…`, `/veille/…`). **Toute modification d'un schéma de `src/content.config.ts` doit être répercutée dans `config.yml`** (et inversement). Connexion et test local : `ADMIN.md`.
 
 ### Accueil
 
@@ -118,7 +121,7 @@ draft: false
 - Corps : 2 à 4 lignes factuelles (quoi, avec quoi, résultat). L'auteur les réécrit lui-même.
 - `/realisations` : tuiles et filtres Tous / Projets / TP. `/realisations/[slug]` : titre, pastilles (type, période, état, compétences), corps, boutons « Ouvrir le PDF » et « Télécharger », aperçu PDF intégré sur desktop uniquement. Les `images` s'ouvrent dans la visionneuse (flèches ← →), la même que celle des certifications. Les filtres Projets / TP lisent `type` ; les services d'un projet lisent `parent`.
 - `infrastructure-sio-lan` n'a pas de PDF : il liste les tuiles de ses services (fiches avec `parent`). `portfolio` n'a pas de PDF : lien vers le dépôt GitHub.
-- `active-directory` est en `draft: true`.
+- `active-directory` et `ssh-post-quantique` (manip de vérification de l'échange de clés SSH, type perso, C1 C5, publiée par l'auteur avec ses captures) sont en `draft: true`.
 - `/documentation` : liste des PDF de `src/data/documentation.yaml` (titre, taille lue au build, lien vers la fiche). Un fichier absent fait échouer le build.
 
 ### Compétences — `src/data/competences.yaml`
@@ -138,8 +141,9 @@ Un fichier par stage, nommé `<entreprise>-<année>.md`. Frontmatter : `entrepri
 ### Autres pages
 
 - Certifications : `src/data/certifications.yaml`, deux listes (obtenues, en cours et prévues) avec voyant et statut écrit, jamais de logo officiel, un champ « À compléter » n'est pas affiché. Champs facultatifs : `detail` (ligne sous l'organisme, ex. « NSE 1 ») et `preuve` (fichier de `public/certifications/`, image ou PDF) qui ajoute un bouton « œil » ouvrant la visionneuse (`<dialog>` natif, Échap ou clic sur le fond pour fermer).
-- Veille : `src/content/veille/*.md` (trame : pourquoi ce sujet, résumé, points techniques, avantages/limites, impacts, expérimentation, analyse, sources). Aucune fiche publiée : état vide propre.
-- Contact (lignes de `contact.yaml`), Projet professionnel (à compléter), Mentions légales (éditeur, Cloudflare, Open-Meteo), 404.
+- Veille (`/veille`) : en haut, le sujet lu dans `src/data/veille.yaml` (objet sous `veille:`) : `titre` (h1, « Veille » s'il est vide), `pourquoi` (Markdown), `axes` (titre + texte, une ligne = un paragraphe, tuiles numérotées), `chronologie` (date en texte libre + événement), `sources` (nom, url, type, fiabilite ; nouvel onglet), `rss` (`agregateur`, `explication`, `flux` : nom + url + theme, `captures` : src + legende dans `public/veille/`, ouvertes dans la visionneuse). Chaque section vide est masquée (la section RSS, vide pour l'instant, est remplie par l'auteur). Sujet actuel : la transition vers la cryptographie post-quantique. Puis « Fiches d'articles » : `src/content/veille/*.md` (sections « Résumé », « Intérêt pour un technicien SISR » ; « Mon avis » est écrit par l'auteur, ne pas la rédiger). Trois fiches publiées (Cloudflare, ANSSI, OpenSSH 10.0), triées par date de rédaction puis date de la source.
+- Projet professionnel (onglet « Projet pro », `/projet-professionnel`) : texte Markdown de `src/content/pages/projet-professionnel.md` (collection `pages`, `title` et `description` dans le frontmatter), éditable dans `/admin`. Objectif : prépa ATS puis école d'ingénieurs réseaux et cybersécurité ; autres pistes. La section « Conclusion » est vide (l'auteur l'écrit) : son titre n'est pas affiché tant qu'elle est vide.
+- Contact (lignes de `contact.yaml`), Mentions légales (éditeur, Cloudflare, Open-Meteo), 404.
 - `public/cv.pdf` et les PDF de `public/docs/` sont publiés tels quels : ne pas les modifier.
 
 ## 6. Rédaction

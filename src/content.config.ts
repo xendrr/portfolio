@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob, file } from 'astro/loaders';
+import type { Loader } from 'astro/loaders';
 
 const competence = z.enum(['C1', 'C2', 'C3', 'C4', 'C5', 'C6']);
 
@@ -40,6 +41,45 @@ const liste = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(videEnAbsent, 
 // `cle:` suivi d'une liste `- …` : le chargeur crée une seule entrée (identifiant = la clé) dont
 // les données sont la liste, dans l'ordre du fichier.
 
+/**
+ * Chargeur `file()` qui rend en plus un champ Markdown d'un fichier de données :
+ * le HTML est rangé dans l'entrée comme le corps d'un fichier .md, et la page
+ * l'affiche avec `render(entree)`. Un champ vide ne produit rien.
+ */
+function fichierAvecMarkdown(chemin: string, champ: string): Loader {
+  const base = file(chemin);
+  return {
+    name: 'fichier-avec-markdown',
+    load: async (ctx) => {
+      const rendus = new Map<string, Awaited<ReturnType<typeof ctx.renderMarkdown>>>();
+      const store = new Proxy(ctx.store, {
+        get(cible, cle) {
+          if (cle === 'set') {
+            return (entree: Parameters<typeof cible.set>[0]) =>
+              cible.set({ ...entree, rendered: rendus.get(entree.id) });
+          }
+          const valeur = Reflect.get(cible, cle);
+          return typeof valeur === 'function' ? valeur.bind(cible) : valeur;
+        },
+      });
+      await base.load({
+        ...ctx,
+        store,
+        parseData: async (props) => {
+          const data = await ctx.parseData(props);
+          const md = (data as Record<string, unknown>)[champ];
+          if (typeof md === 'string' && md.trim()) rendus.set(props.id, await ctx.renderMarkdown(md));
+          else rendus.delete(props.id);
+          return data;
+        },
+      });
+    },
+  };
+}
+
+// Texte court saisi dans le CMS : un nombre (« 1994 ») est lu comme du texte.
+const chaine = z.preprocess((v) => (typeof v === 'number' ? String(v) : v), z.string());
+
 const realisations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/realisations' }),
   schema: z.object({
@@ -73,6 +113,40 @@ const veille = defineCollection({
     sourceDate: z.date(),
     competences: z.array(competence),
     draft: z.boolean().default(false),
+  }),
+});
+
+// Présentation du sujet de veille (haut de /veille), dans src/data/veille.yaml.
+// `pourquoi` est en Markdown. Un champ ou une liste vide n'est pas affiché.
+const veilleSujet = defineCollection({
+  loader: fichierAvecMarkdown('src/data/veille.yaml', 'pourquoi'),
+  schema: z.object({
+    titre: texte,
+    pourquoi: texte,
+    // Une ligne de `texte` = un paragraphe.
+    axes: liste(z.object({ titre: chaine, texte })),
+    chronologie: liste(z.object({ date: chaine, evenement: chaine })),
+    sources: liste(z.object({ nom: chaine, url: z.string(), type: texte, fiabilite: texte })),
+    rss: z.preprocess(
+      (v) => v ?? {},
+      z.object({
+        agregateur: texte,
+        // Une ligne = un paragraphe.
+        explication: texte,
+        flux: liste(z.object({ nom: chaine, url: z.string(), theme: texte })),
+        // Fichiers de public/veille/, ouverts dans la visionneuse.
+        captures: images,
+      })
+    ),
+  }),
+});
+
+// Pages de texte éditables : src/content/pages/<slug>.md (projet professionnel).
+const pages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
   }),
 });
 
@@ -212,6 +286,8 @@ const documentation = defineCollection({
 export const collections = {
   realisations,
   veille,
+  veilleSujet,
+  pages,
   competences,
   stages,
   certifications,

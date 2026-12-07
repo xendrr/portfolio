@@ -517,8 +517,15 @@ main:focus {
     align-self: center;
   }
 
+  /* Huit onglets : espacement resserré pour qu'ils tiennent sur une ligne à pleine largeur. */
   .onglets ul {
-    padding: var(--e-4) var(--e-5);
+    gap: 2px;
+    padding: var(--e-4);
+  }
+
+  .onglets a {
+    padding-inline: 12px;
+    font-size: var(--taille-petit);
   }
 
   main {

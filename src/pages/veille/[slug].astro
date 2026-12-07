@@ -25,7 +25,7 @@ const { Content } = await render(entry);
       <dd>{data.theme}</dd>
 
       <dt>Source</dt>
-      <dd><a href={data.source} rel="noopener">{new URL(data.source).hostname}</a>, {formaterDate(data.sourceDate)}</dd>
+      <dd><a href={data.source} target="_blank" rel="noopener">{new URL(data.source).hostname.replace(/^www\./, '')}<span class="visuellement-cache"> (nouvel onglet)</span></a>, {formaterDate(data.sourceDate)}</dd>
 
       <dt>Rédigée le</dt>
       <dd>{formaterDate(data.date)}</dd>

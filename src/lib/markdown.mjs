@@ -31,6 +31,31 @@ export const pluginTableaux = {
   ],
 };
 
+const TITRE = /^h([2-6])$/;
+
+/**
+ * Titres sans contenu : une section dont le titre n'est suivi de rien (ou
+ * directement d'un titre de même niveau ou de niveau supérieur) n'est pas
+ * affichée. Une section laissée vide dans /admin reste ainsi invisible.
+ */
+export const pluginTitresVides = {
+  name: 'portfolio-titres-vides',
+  element: {
+    filter: ['h2', 'h3', 'h4', 'h5', 'h6'],
+    visit(noeud, ctx) {
+      const niveau = Number(TITRE.exec(noeud.tagName)[1]);
+      const parent = ctx.parent(noeud);
+      const index = ctx.indexOf(noeud);
+      if (!parent || index === undefined) return;
+      const suivant = parent.children
+        .slice(index + 1)
+        .find((n) => !(n.type === 'text' && !n.value.trim()) && n.type !== 'comment');
+      const m = suivant?.type === 'element' ? TITRE.exec(suivant.tagName) : null;
+      if (!suivant || (m && Number(m[1]) <= niveau)) ctx.removeNode(noeud);
+    },
+  },
+};
+
 const A_COMPLETER = /^À compléter\.?$/;
 
 /**

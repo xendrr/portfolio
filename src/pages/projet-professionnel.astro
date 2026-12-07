@@ -1,17 +1,19 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+
+// Texte dans src/content/pages/projet-professionnel.md (modifiable depuis /admin).
+// Un titre de section sans texte dessous n'est pas affiché (src/lib/markdown.mjs).
+const page = (await getEntry('pages', 'projet-professionnel'))!;
+const { Content } = await render(page);
 ---
 
-<Layout title="Projet professionnel" description="Objectif après le BTS SIO SISR et plan de progression.">
+<Layout title={page.data.title} description={page.data.description}>
   <header class="tete">
-    <h1>Projet professionnel</h1>
+    <h1>{page.data.title}</h1>
   </header>
 
   <div class="prose">
-    <h2>Objectif après le BTS</h2>
-    <p class="a-completer">À compléter.</p>
-
-    <h2>Plan de progression</h2>
-    <p class="a-completer">À compléter.</p>
+    <Content />
   </div>
 </Layout>

@@ -1,37 +1,285 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { formaterDate } from '../../lib/libelles';
+import { cheminDansDossier } from '../../lib/fichiers';
+
+// Sujet de veille : src/data/veille.yaml (modifiable depuis /admin). Un champ vide n'est pas affiché.
+const entree = await getEntry('veilleSujet', 'veille');
+const sujet = entree?.data;
+const { Content: Pourquoi } = entree?.rendered?.html ? await render(entree) : { Content: null };
+
+// Une ligne = un paragraphe.
+const paragraphes = (texte: string) =>
+  texte
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+const axes = sujet?.axes ?? [];
+const chronologie = sujet?.chronologie ?? [];
+const sources = sujet?.sources ?? [];
+const rss = sujet?.rss;
+const captures = (rss?.captures ?? []).map((c, i) => ({
+  src: cheminDansDossier(c.src, 'veille'),
+  legende: c.legende ?? `Capture ${i + 1} du dispositif de veille`,
+}));
+const avecRss = !!rss && (rss.agregateur || rss.explication || rss.flux.length > 0 || captures.length > 0);
+
+const hote = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
 
 const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.data.sourceDate.valueOf() - a.data.sourceDate.valueOf()
 );
 ---
 
-<Layout title="Veille" description="Fiches de veille technologique : sujets SISR analysés, sources et impact sur le métier.">
+<Layout
+  title="Veille"
+  description={sujet?.titre
+    ? `Veille technologique : ${sujet.titre}`
+    : 'Fiches de veille technologique : sujets SISR analysés, sources et impact sur le métier.'}
+>
   <header class="tete">
-    <h1>Veille</h1>
+    {sujet?.titre && <p class="veille__sur">Veille technologique</p>}
+    <h1 class:list={[{ veille__titre: !!sujet?.titre }]}>{sujet?.titre || 'Veille'}</h1>
   </header>
 
   {
-    fiches.length === 0 ? (
-      <div class="vide">
-        <p>Aucune fiche de veille publiée pour le moment.</p>
-        
-      </div>
-    ) : (
-      <ul class="liste">
-        {fiches.map((f) => (
-          <li class="liste__element">
-            <h2 class="tuile__titre">
-              <a href={`/veille/${f.id}`}>{f.data.title}</a>
-            </h2>
-            <p class="liste__sec">
-              {f.data.theme} · {formaterDate(f.data.date)}
-            </p>
-          </li>
-        ))}
-      </ul>
+    Pourquoi && (
+      <section class="section" aria-labelledby="titre-pourquoi">
+        <h2 id="titre-pourquoi">Pourquoi ce sujet</h2>
+        <div class="prose">
+          <Pourquoi />
+        </div>
+      </section>
     )
   }
+
+  {
+    axes.length > 0 && (
+      <section class="section" aria-labelledby="titre-axes">
+        <h2 id="titre-axes">Axes de recherche</h2>
+        <ol class="liste axes">
+          {axes.map((axe, i) => (
+            <li class="liste__element">
+              <h3 class="tuile__titre">
+                <span class="axes__numero" aria-hidden="true">{i + 1}</span>
+                {axe.titre}
+              </h3>
+              {paragraphes(axe.texte).map((p) => (
+                <p>{p}</p>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    chronologie.length > 0 && (
+      <section class="section" aria-labelledby="titre-chronologie">
+        <h2 id="titre-chronologie">Chronologie</h2>
+        <ol class="chronologie">
+          {chronologie.map((e) => (
+            <li>
+              <span class="chronologie__date">{e.date}</span>
+              <span class="chronologie__evenement">{e.evenement}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    sources.length > 0 && (
+      <section class="section" aria-labelledby="titre-sources">
+        <h2 id="titre-sources">Sources suivies</h2>
+        <ul class="liste">
+          {sources.map((s) => (
+            <li class="liste__element">
+              <div class="liste__haut">
+                <h3 class="tuile__titre">
+                  <a href={s.url} target="_blank" rel="noopener">
+                    {s.nom}
+                    <span class="visuellement-cache"> (nouvel onglet)</span>
+                  </a>
+                </h3>
+                {s.type && <span class="pastille">{s.type}</span>}
+              </div>
+              <p class="liste__sec">
+                {hote(s.url)}
+                {s.fiabilite && <> · {s.fiabilite}</>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    avecRss && rss && (
+      <section class="section" aria-labelledby="titre-rss">
+        <h2 id="titre-rss">Mon dispositif de veille</h2>
+        {(rss.agregateur || rss.explication) && (
+          <div class="prose">
+            {rss.agregateur && (
+              <p>
+                <strong>Agrégateur :</strong> {rss.agregateur}
+              </p>
+            )}
+            {paragraphes(rss.explication).map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        )}
+        {rss.flux.length > 0 && (
+          <ul class="liste rss__flux">
+            {rss.flux.map((f) => (
+              <li class="liste__element">
+                <div class="liste__haut">
+                  <h3 class="tuile__titre">
+                    <a href={f.url} target="_blank" rel="noopener">
+                      {f.nom}
+                      <span class="visuellement-cache"> (nouvel onglet)</span>
+                    </a>
+                  </h3>
+                  {f.theme && <span class="pastille">{f.theme}</span>}
+                </div>
+                <p class="liste__sec">{hote(f.url)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {captures.length > 0 && (
+          <ul class="vignettes rss__captures">
+            {captures.map((c) => (
+              <li>
+                <button
+                  type="button"
+                  class="vignette"
+                  data-visionneuse
+                  data-src={c.src}
+                  data-legende={c.legende}
+                  data-groupe="veille-rss"
+                  aria-haspopup="dialog"
+                >
+                  <img src={c.src} alt={c.legende} loading="lazy" decoding="async" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="titre-fiches">
+    <h2 id="titre-fiches">Fiches d'articles</h2>
+    {
+      fiches.length === 0 ? (
+        <p class="vide">Aucune fiche de veille publiée pour le moment.</p>
+      ) : (
+        <ul class="liste">
+          {fiches.map((f) => (
+            <li class="liste__element">
+              <h3 class="tuile__titre">
+                <a href={`/veille/${f.id}`}>{f.data.title}</a>
+              </h3>
+              <p class="liste__sec">
+                {f.data.theme} · source du {formaterDate(f.data.sourceDate)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
 </Layout>
+
+<style>
+  .veille__sur {
+    margin: 0 0 var(--e-2);
+    color: var(--encre-2);
+    font-size: var(--taille-petit);
+  }
+
+  .veille__titre {
+    max-width: var(--mesure);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .axes__numero {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.6em;
+    block-size: 1.6em;
+    margin-right: var(--e-2);
+    border-radius: 999px;
+    border: 1px solid var(--trait);
+    color: var(--encre-2);
+    font-family: var(--police-mono);
+    font-size: 0.8em;
+    vertical-align: 0.1em;
+  }
+
+  .axes p {
+    max-width: var(--mesure);
+  }
+
+  .chronologie {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chronologie li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--e-3);
+    padding: var(--e-2) 0 var(--e-2) var(--e-4);
+    border-left: 2px solid var(--trait);
+  }
+
+  .chronologie li::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--e-2) + 0.45em);
+    left: -6px;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .chronologie__date {
+    color: var(--encre-2);
+    font-family: var(--police-mono);
+    font-size: var(--taille-petit);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 539.98px) {
+    .chronologie li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .rss__flux,
+  .rss__captures {
+    margin-top: var(--e-4);
+  }
+</style>

@@ -1,0 +1,76 @@
+# Sujet de veille : présentation affichée en haut de la page Veille (/veille),
+# avant la liste des fiches d'articles (src/content/veille/). Modifiable depuis /admin.
+#
+# Champs (un champ ou une liste vide n'est pas affiché) :
+#   titre        sujet de veille, grand titre de la page
+#   pourquoi     pourquoi ce sujet, en Markdown
+#   axes         axes de recherche : titre + texte (une ligne = un paragraphe)
+#   chronologie  dates clés : date (texte libre, par exemple « 13 août 2024 ») + événement
+#   sources      sources suivies : nom, url, type, fiabilite
+#   rss          dispositif de veille :
+#                  agregateur   outil utilisé (lecteur RSS)
+#                  explication  comment il est utilisé (une ligne = un paragraphe)
+#                  flux         nom + url + theme
+#                  captures     src (fichier de public/veille/) + legende, ouvertes dans la visionneuse
+veille:
+  titre: "La transition vers la cryptographie post-quantique : quels impacts sur les infrastructures réseau ?"
+  pourquoi: |
+    Je me suis intéressé à ce sujet début décembre 2026, quand le Bitcoin a chuté d'environ 13 % après des appels américains à accélérer la transition post-quantique. En creusant, j'ai découvert que le sujet n'est pas nouveau : on sait depuis 1994 qu'un ordinateur quantique assez puissant pourrait casser RSA et les courbes elliptiques, et le NIST travaille sur des algorithmes de remplacement depuis 2015.
+
+    Ce qui m'intéresse en tant que technicien SISR, ce sont les conséquences concrètes sur les protocoles que j'utilise : SSH, TLS, VPN et certificats. Le Bitcoin reste un exemple, pas le cœur du sujet.
+  axes:
+    - titre: La menace
+      texte: |-
+        L'algorithme de Shor casse les problèmes mathématiques de RSA et des courbes elliptiques, utilisés pour l'échange de clés et les signatures.
+        Le principe « récolter maintenant, déchiffrer plus tard » : des données chiffrées aujourd'hui peuvent être stockées et déchiffrées plus tard.
+        Le chiffrement symétrique (AES) n'est pas remplacé.
+    - titre: Les solutions
+      texte: |-
+        Le NIST a publié le 13 août 2024 trois standards : FIPS 203 (ML-KEM, échange de clés), FIPS 204 (ML-DSA, signatures) et FIPS 205 (SLH-DSA, signatures).
+        L'ANSSI recommande l'hybridation : combiner un algorithme classique éprouvé et un algorithme post-quantique, pour ne pas être moins sûr qu'aujourd'hui si l'un des deux est cassé.
+    - titre: L'impact en SISR
+      texte: |-
+        SSH : OpenSSH utilise par défaut l'échange hybride mlkem768x25519-sha256 depuis la version 10.0 (avril 2025).
+        TLS / HTTPS : Cloudflare chiffre déjà une majorité du trafic humain en post-quantique et vise un passage complet fin 2027.
+        VPN : l'ANSSI a publié un guide sur la transition d'IPsec ; WireGuard repose sur Curve25519 et propose une clé prépartagée en option comme couche de résistance post-quantique.
+        Certificats et PKI : les signatures sont le chantier le plus long.
+    - titre: Le cas Bitcoin
+      texte: |-
+        Les transactions sont signées en ECDSA et les clés publiques de certaines adresses sont visibles sur la blockchain (environ 6 millions de BTC selon Glassnode, mai 2026).
+        Une proposition (BIP-360) existe depuis février 2026, mais la migration demande un consensus de toute la communauté : c'est un problème de gouvernance autant que technique.
+  chronologie:
+    - { date: "1994", evenement: "Algorithme de Shor" }
+    - { date: "2015", evenement: "Le NIST lance la sélection d'algorithmes post-quantiques" }
+    - { date: "2016", evenement: "Compétition publique du NIST" }
+    - { date: "2022", evenement: "OpenSSH 9.0 active un échange de clés post-quantique par défaut ; premier avis de l'ANSSI" }
+    - { date: "13 août 2024", evenement: "Standards FIPS 203, 204 et 205" }
+    - { date: "Avril 2025", evenement: "OpenSSH 10.0 passe à ML-KEM par défaut" }
+    - { date: "Juin 2026", evenement: "L'ANSSI annonce la fin des certifications de produits sans cryptographie post-quantique à partir de 2027" }
+    - { date: "3 décembre 2026", evenement: "Cloudflare avance son objectif de 2029 à 2027 ; le Bitcoin chute d'environ 13 %" }
+    - { date: "4 décembre 2026", evenement: "Avis de l'ANSSI : migrer les systèmes sensibles d'ici fin 2030" }
+  sources:
+    - nom: ANSSI
+      url: https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/
+      type: Institution
+      fiabilite: Autorité nationale de cybersécurité
+    - nom: NIST
+      url: https://csrc.nist.gov/projects/post-quantum-cryptography
+      type: Organisme de normalisation
+      fiabilite: Auteur des standards
+    - nom: OpenSSH
+      url: https://www.openssh.com/pq.html
+      type: Éditeur
+      fiabilite: Documentation officielle
+    - nom: Cloudflare
+      url: https://blog.cloudflare.com/tag/post-quantum/
+      type: Opérateur d'infrastructure
+      fiabilite: Retours de déploiement réels
+    - nom: CERT-FR
+      url: https://www.cert.ssi.gouv.fr/
+      type: Institution
+      fiabilite: Alertes et avis officiels
+  rss:
+    agregateur: ""
+    explication: ""
+    flux: []
+    captures: []

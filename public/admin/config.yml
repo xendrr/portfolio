@@ -329,11 +329,108 @@ collections:
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : le stage n'est jamais publié." }
       - { name: body, label: Texte, widget: markdown, required: false, hint: "Affiché seulement sur la page détaillée. Trame conseillée : contexte, besoin, objectifs, outils, mon rôle, démarche, résultat, compétences, apports, bilan." }
 
-  # ------------------------------------------------------------------ Veille
+  # ----------------------------------------------------- Projet professionnel
+  - name: projet_professionnel
+    label: Projet professionnel
+    label_singular: Projet professionnel
+    description: Texte de l'onglet « Projet pro ».
+    icon: flag
+    files:
+      - name: projet_professionnel
+        label: Projet professionnel
+        file: src/content/pages/projet-professionnel.md
+        format: frontmatter
+        fields:
+          - { name: title, label: Titre, widget: string, hint: "Grand titre de la page." }
+          - { name: description, label: Description, widget: string, hint: "Résumé pour les moteurs de recherche (une phrase, non affichée sur la page)." }
+          - name: body
+            label: Texte
+            widget: markdown
+            hint: "Une section = un titre de niveau 2 (## Titre) suivi de son texte. Un titre sans texte dessous (par exemple « ## Conclusion » laissé vide) n'est pas affiché."
+
+  # ------------------------------------------------------- Veille (le sujet)
+  - name: veille_sujet
+    label: Veille (sujet)
+    label_singular: Sujet de veille
+    description: Présentation du sujet en haut de la page Veille. Les fiches d'articles sont dans « Veille (fiches) ».
+    icon: travel_explore
+    files:
+      - name: veille_sujet
+        label: Sujet de veille
+        file: src/data/veille.yaml
+        fields:
+          - name: veille
+            label: Sujet de veille
+            widget: object
+            hint: "Un champ ou une liste laissé vide n'est pas affiché."
+            fields:
+              - { name: titre, label: Titre, widget: text, required: false, hint: "Sujet de veille, grand titre de la page (vide : « Veille »)." }
+              - { name: pourquoi, label: Pourquoi ce sujet, widget: markdown, required: false, hint: "Section « Pourquoi ce sujet »." }
+              - name: axes
+                label: Axes de recherche
+                widget: list
+                required: false
+                collapsed: true
+                summary: "{{fields.titre}}"
+                hint: "Tuiles numérotées, dans l'ordre de la liste."
+                fields:
+                  - { name: titre, label: Titre, widget: string }
+                  - { name: texte, label: Texte, widget: text, required: false, hint: "Une ligne = un paragraphe." }
+              - name: chronologie
+                label: Chronologie
+                widget: list
+                required: false
+                collapsed: true
+                summary: "{{fields.date}} · {{fields.evenement}}"
+                hint: "Dates clés, dans l'ordre de la liste."
+                fields:
+                  - { name: date, label: Date, widget: string, hint: "Texte libre : « 1994 », « Avril 2025 », « 13 août 2024 »." }
+                  - { name: evenement, label: Événement, widget: string }
+              - name: sources
+                label: Sources suivies
+                widget: list
+                required: false
+                collapsed: true
+                summary: "{{fields.nom}}"
+                fields:
+                  - { name: nom, label: Nom, widget: string }
+                  - { name: url, label: Adresse, widget: string, pattern: ['^https?://', "Adresse complète en http:// ou https://."] }
+                  - { name: type, label: Type, widget: string, required: false, hint: "Par exemple « Institution », « Éditeur »." }
+                  - { name: fiabilite, label: Fiabilité, widget: string, required: false, hint: "Pourquoi cette source est fiable, en quelques mots." }
+              - name: rss
+                label: Dispositif de veille (RSS)
+                widget: object
+                collapsed: true
+                hint: "Section « Mon dispositif de veille », affichée dès qu'un de ces champs est rempli."
+                fields:
+                  - { name: agregateur, label: Agrégateur, widget: string, required: false, hint: "Outil utilisé pour suivre les flux (lecteur RSS)." }
+                  - { name: explication, label: Explication, widget: text, required: false, hint: "Comment il est utilisé. Une ligne = un paragraphe." }
+                  - name: flux
+                    label: Flux suivis
+                    widget: list
+                    required: false
+                    collapsed: true
+                    summary: "{{fields.nom}}"
+                    fields:
+                      - { name: nom, label: Nom, widget: string }
+                      - { name: url, label: Adresse du flux, widget: string, pattern: ['^https?://', "Adresse complète en http:// ou https://."] }
+                      - { name: theme, label: Thème, widget: string, required: false }
+                  - name: captures
+                    label: Captures
+                    widget: list
+                    required: false
+                    collapsed: true
+                    summary: "{{fields.legende}}"
+                    hint: "Vignettes ouvertes dans la visionneuse (flèches ← →)."
+                    fields:
+                      - { name: src, label: Image, widget: image, choose_url: false, media_folder: /public/veille, public_folder: /veille, hint: "Envoyer un fichier : il est enregistré dans public/veille/." }
+                      - { name: legende, label: Légende, widget: string, required: false, hint: "Légende et texte alternatif." }
+
+  # ---------------------------------------------------------- Veille (fiches)
   - name: veille
-    label: Veille
+    label: Veille (fiches)
     label_singular: Fiche de veille
-    description: Une fiche par sujet de veille technologique.
+    description: Une fiche par article de veille, listée sous le sujet de la page Veille.
     icon: visibility
     folder: src/content/veille
     extension: md
@@ -361,7 +458,7 @@ collections:
           - { label: "C5 · Mettre à disposition un service informatique", value: C5 }
           - { label: "C6 · Organiser son développement professionnel", value: C6 }
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : la fiche n'est jamais publiée." }
-      - { name: body, label: Texte, widget: markdown, hint: "Pourquoi ce sujet, résumé, points techniques, avantages et limites, impacts, expérimentation, analyse, sources." }
+      - { name: body, label: Texte, widget: markdown, hint: "Sections conseillées : ## Résumé, ## Intérêt pour un technicien SISR, ## Mon avis. Un titre sans texte dessous n'est pas affiché." }
 
   # ----------------------------------------------------------- Documentation
   - name: documentation

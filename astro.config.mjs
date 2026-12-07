@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 
 import sitemap from '@astrojs/sitemap';
-import { pluginTableaux, pluginACompleter } from './src/lib/markdown.mjs';
+import { pluginTableaux, pluginACompleter, pluginTitresVides } from './src/lib/markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -22,7 +22,7 @@ export default defineConfig({
   markdown: {
     // Blocs de code mis en forme par le CSS, sans coloration syntaxique.
     syntaxHighlight: false,
-    processor: satteri({ hastPlugins: [pluginTableaux, pluginACompleter] }),
+    processor: satteri({ hastPlugins: [pluginTableaux, pluginACompleter, pluginTitresVides] }),
   },
   // Les liens de la barre d'onglets sont préchargés dès le chargement (data-astro-prefetch="load").
   prefetch: { prefetchAll: true },
