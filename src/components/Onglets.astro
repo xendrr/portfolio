@@ -1,16 +1,7 @@
 ---
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+import { ONGLETS as onglets } from '../lib/onglets';
 
-const onglets = [
-  { href: '/', label: 'Profil' },
-  { href: '/projet-professionnel', label: 'Projet pro' },
-  { href: '/realisations', label: 'Réalisations' },
-  { href: '/competences', label: 'Compétences' },
-  { href: '/certifications', label: 'Certifications' },
-  { href: '/veille', label: 'Veille' },
-  { href: '/stage', label: 'Expériences' },
-  { href: '/contact', label: 'Contact' },
-];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const actif = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---

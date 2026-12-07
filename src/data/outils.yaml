@@ -1,0 +1,170 @@
+# Outils et environnements affichés sur la page /outils (onglet « Outils »).
+#
+# Les outils sont regroupés par catégorie : les sections apparaissent dans
+# l'ordre de leur premier outil, et les outils dans l'ordre de la liste.
+# Éditable dans /admin (collection « Outils »).
+#
+# Chaque entrée :
+#   id        : identifiant unique (minuscules, sans accents)
+#   nom       : nom de l'outil, affiché en titre de la carte
+#   categorie : titre de la section (même orthographe pour regrouper)
+#   utilite   : à quoi sert l'outil, en quelques mots
+#   contexte  : où je l'ai utilisé (TP, stage, projet)
+#   niveau    : debutant | intermediaire | bon | avance
+#               (légende des niveaux en haut de la page)
+#   exemple   : ce que j'ai fait concrètement, en une ligne
+#   lien      : facultatif — chemin d'une page du site liée à l'exemple,
+#               par exemple /realisations/vpn-wireguard. Un chemin qui ne
+#               mène à aucune page fait échouer le build.
+
+outils:
+  # Virtualisation
+  - id: virtualbox
+    nom: "VirtualBox"
+    categorie: "Virtualisation"
+    utilite: "Créer des machines virtuelles et leurs réseaux"
+    contexte: "Tous mes TP réseau"
+    niveau: bon
+    exemple: "3 VM réparties dans deux réseaux internes pour le VPN"
+    lien: /realisations/vpn-wireguard
+
+  - id: proxmox-ve
+    nom: "Proxmox VE"
+    categorie: "Virtualisation"
+    utilite: "Hyperviseur pour serveurs"
+    contexte: "Serveurs du lycée"
+    niveau: intermediaire
+    exemple: "Machines virtuelles, comptes utilisateurs, accès à distance avec Tailscale"
+    lien: ""
+
+  # Systèmes
+  - id: ubuntu
+    nom: "Ubuntu Server et Ubuntu Desktop 22.04"
+    categorie: "Systèmes"
+    utilite: "Serveurs et postes clients de mes TP"
+    contexte: "Tous mes TP"
+    niveau: intermediaire
+    exemple: "Serveurs DHCP, DNS, OCS/GLPI et clients de test"
+    lien: /realisations/infrastructure-sio-lan
+
+  - id: netplan
+    nom: "Netplan"
+    categorie: "Systèmes"
+    utilite: "Configurer les adresses IP sous Ubuntu"
+    contexte: "TP DHCP, DNS, VPN"
+    niveau: intermediaire
+    exemple: "Adresse fixe 192.168.10.1 du serveur DHCP"
+    lien: /realisations/serveur-dhcp
+
+  # Services réseau
+  - id: isc-dhcp-server
+    nom: "isc-dhcp-server"
+    categorie: "Services réseau"
+    utilite: "Distribuer automatiquement les adresses IP"
+    contexte: "TP DHCP"
+    niveau: intermediaire
+    exemple: "Deux plages d'adresses sur le même réseau"
+    lien: /realisations/serveur-dhcp
+
+  - id: bind9
+    nom: "BIND9 et dig"
+    categorie: "Services réseau"
+    utilite: "Serveur DNS et tests de résolution"
+    contexte: "TP DNS"
+    niveau: intermediaire
+    exemple: "Zones directe et inverse de sio.lan, erreur SERVFAIL corrigée"
+    lien: /realisations/serveur-dns-bind9
+
+  - id: wireguard
+    nom: "WireGuard"
+    categorie: "Services réseau"
+    utilite: "VPN chiffré entre plusieurs machines"
+    contexte: "TP VPN"
+    niveau: intermediaire
+    exemple: "Tunnel entre deux réseaux locaux via un serveur"
+    lien: /realisations/vpn-wireguard
+
+  - id: openssh
+    nom: "OpenSSH (ssh, scp)"
+    categorie: "Services réseau"
+    utilite: "Administration et transfert de fichiers à distance"
+    contexte: "TP VPN"
+    niveau: intermediaire
+    exemple: "Échange des clés publiques WireGuard avec scp"
+    lien: /realisations/vpn-wireguard
+
+  # Web
+  - id: apache2
+    nom: "Apache2"
+    categorie: "Web"
+    utilite: "Serveur web"
+    contexte: "TP serveur web"
+    niveau: debutant
+    exemple: "Installation et page personnalisée"
+    lien: /realisations/serveur-web-apache
+
+  - id: nginx
+    nom: "Nginx"
+    categorie: "Web"
+    utilite: "Serveur web"
+    contexte: "TP serveur web"
+    niveau: debutant
+    exemple: "Installation et page personnalisée"
+    lien: /realisations/serveur-web-nginx
+
+  # Sécurité
+  - id: ufw
+    nom: "UFW"
+    categorie: "Sécurité"
+    utilite: "Pare-feu de Linux"
+    contexte: "TP serveurs web"
+    niveau: debutant
+    exemple: "Ouverture du port 80 pour Apache et Nginx"
+    lien: /realisations/serveur-web-apache
+
+  # Gestion de parc
+  - id: ocs-glpi
+    nom: "OCS Inventory et GLPI"
+    categorie: "Gestion de parc"
+    utilite: "Inventaire automatique et gestion du parc"
+    contexte: "TP OCS/GLPI"
+    niveau: debutant
+    exemple: "Une VM Ubuntu et une VM Windows 11 inventoriées puis importées dans GLPI"
+    lien: /realisations/ocs-inventory-glpi
+
+  - id: mariadb
+    nom: "MariaDB"
+    categorie: "Gestion de parc"
+    utilite: "Base de données des applications"
+    contexte: "TP OCS/GLPI"
+    niveau: debutant
+    exemple: "Création des bases et des utilisateurs pour OCS et GLPI"
+    lien: /realisations/ocs-inventory-glpi
+
+  # Outils de travail
+  - id: git-github
+    nom: "Git et GitHub"
+    categorie: "Outils de travail"
+    utilite: "Versionner et publier du code"
+    contexte: "Portfolio"
+    niveau: debutant
+    exemple: "Dépôt public du portfolio, mise en ligne à chaque modification"
+    lien: /realisations/portfolio
+
+  - id: cloudflare
+    nom: "Cloudflare"
+    categorie: "Outils de travail"
+    utilite: "Hébergement, nom de domaine et HTTPS"
+    contexte: "Portfolio"
+    niveau: debutant
+    exemple: "Hébergement de alexandrebahar.com"
+    lien: /realisations/portfolio
+
+  - id: feedly
+    nom: "Feedly"
+    categorie: "Outils de travail"
+    utilite: "Agrégateur de flux RSS"
+    contexte: "Veille technologique"
+    niveau: debutant
+    exemple: "8 flux classés en trois dossiers"
+    lien: /veille

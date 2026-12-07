@@ -1,0 +1,306 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { ONGLETS } from '../lib/onglets';
+
+// L'ordre d'affichage est l'ordre de la liste dans outils.yaml : les catégories
+// apparaissent dans l'ordre de leur premier outil.
+const outils = (await getEntry('outils', 'outils'))!.data;
+
+const NIVEAUX = {
+  debutant: {
+    rang: 1,
+    libelle: 'Débutant',
+    texte: "Je connais les notions de base, mais j'ai besoin d'aide pour les mettre en œuvre.",
+  },
+  intermediaire: {
+    rang: 2,
+    libelle: 'Intermédiaire',
+    texte: 'Je réalise des tâches courantes de manière autonome et sais rechercher une solution.',
+  },
+  bon: {
+    rang: 3,
+    libelle: 'Bon',
+    texte:
+      'Je maîtrise les principales fonctionnalités et peux mener un projet ou une intervention de complexité raisonnable.',
+  },
+  avance: {
+    rang: 4,
+    libelle: 'Avancé',
+    texte:
+      'Je conçois, sécurise, optimise ou dépanne des solutions complexes et peux justifier mes choix techniques.',
+  },
+} as const;
+
+type Niveau = keyof typeof NIVEAUX;
+
+// Pages du site vers lesquelles un outil peut renvoyer, avec leur titre (texte du lien
+// pour les lecteurs d'écran). Un lien vers une page qui n'existe pas fait échouer le build.
+const pagesFixes = Object.keys(import.meta.glob('./**/*.astro'))
+  .filter((f) => !f.includes('[') && !/\/404\.astro$/.test(f))
+  .map((f) => f.replace(/^\./, '').replace(/(\/index)?\.astro$/, '') || '/');
+const realisations = await getCollection('realisations', ({ data }) => !data.draft);
+const stages = await getCollection('stages', ({ data }) => !data.draft && data.fiche);
+const cibles = new Map<string, { titre: string; fiche: boolean }>([
+  ...pagesFixes.map((p) => [p, { titre: ONGLETS.find((o) => o.href === p)?.label ?? '', fiche: false }] as const),
+  ...realisations.map((r) => [`/realisations/${r.id}`, { titre: r.data.title, fiche: true }] as const),
+  ...stages.map((s) => [`/stage/${s.id}`, { titre: s.data.entreprise, fiche: true }] as const),
+]);
+
+for (const o of outils) {
+  if (o.lien && !cibles.has(o.lien.replace(/\/$/, '') || '/')) {
+    throw new Error(`outils.yaml : le lien « ${o.lien} » de l'outil « ${o.nom} » ne mène à aucune page du site.`);
+  }
+}
+
+const categories = [...new Set(outils.map((o) => o.categorie))].map((nom, i) => ({
+  id: `categorie-${i + 1}`,
+  nom,
+  outils: outils.filter((o) => o.categorie === nom),
+}));
+
+const cible = (lien: string) => cibles.get(lien.replace(/\/$/, '') || '/')!;
+---
+
+<Layout
+  title="Outils et environnements"
+  description="Outils et environnements utilisés en BTS SIO SISR : virtualisation, systèmes, services réseau, web, sécurité, gestion de parc, avec mon niveau et un exemple concret pour chacun."
+>
+  <header class="tete">
+    <h1>Outils et environnements</h1>
+  </header>
+
+  <section aria-labelledby="titre-niveaux">
+    <h2 id="titre-niveaux" class="niveaux__titre">Niveaux</h2>
+    <dl class="niveaux">
+      {
+        (Object.keys(NIVEAUX) as Niveau[]).map((n) => (
+          <div class="niveaux__ligne">
+            <dt>
+              <span class="pastille niveau" data-niveau={n}>
+                <span class="niveau__points" aria-hidden="true">
+                  {[1, 2, 3, 4].map((k) => (
+                    <i class:list={{ plein: k <= NIVEAUX[n].rang }} />
+                  ))}
+                </span>
+                {NIVEAUX[n].libelle}
+              </span>
+            </dt>
+            <dd>{NIVEAUX[n].texte}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    categories.map((c) => (
+      <section class="section" aria-labelledby={c.id}>
+        <h2 id={c.id}>{c.nom}</h2>
+        <ul class="outils">
+          {c.outils.map((o) => {
+            const niveau = NIVEAUX[o.niveau];
+            const page = o.lien ? cible(o.lien) : undefined;
+            return (
+              <li class="outil">
+                <div class="outil__haut">
+                  <h3 class="outil__nom">{o.nom}</h3>
+                  <span class="pastille niveau" data-niveau={o.niveau}>
+                    <span class="niveau__points" aria-hidden="true">
+                      {[1, 2, 3, 4].map((k) => (
+                        <i class:list={{ plein: k <= niveau.rang }} />
+                      ))}
+                    </span>
+                    <span class="visuellement-cache">Niveau : </span>
+                    {niveau.libelle}
+                  </span>
+                </div>
+                <p class="outil__utilite">{o.utilite}</p>
+                <dl class="outil__infos">
+                  <dt>Contexte</dt>
+                  <dd>{o.contexte}</dd>
+                  <dt>Exemple</dt>
+                  <dd>{o.exemple}</dd>
+                </dl>
+                {o.lien && page && (
+                  <a class="outil__lien" href={o.lien}>
+                    {page.fiche ? 'Voir la fiche' : 'Voir la page'}
+                    {page.titre && <span class="visuellement-cache"> « {page.titre} »</span>}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 6l6 6-6 6" />
+                    </svg>
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</Layout>
+
+<style>
+  /* Légende des niveaux */
+
+  .niveaux__titre {
+    margin-bottom: var(--e-4);
+  }
+
+  .niveaux {
+    display: grid;
+    gap: var(--e-4);
+    margin: 0;
+    padding: var(--e-4);
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+  }
+
+  .niveaux__ligne {
+    display: grid;
+    gap: var(--e-1);
+  }
+
+  .niveaux dt,
+  .niveaux dd {
+    margin: 0;
+  }
+
+  .niveaux dt {
+    display: flex;
+  }
+
+  .niveaux dd {
+    color: var(--encre-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Sur la tuile grise de la légende, la pastille prend un fond un peu plus marqué. */
+  .niveaux .pastille {
+    background: color-mix(in srgb, var(--encre) 10%, transparent);
+  }
+
+  /* Deux colonnes : pastilles alignées sur la plus large, texte à droite. */
+  @media (min-width: 640px) {
+    .niveaux {
+      grid-template-columns: max-content 1fr;
+      align-items: baseline;
+      gap: var(--e-3) var(--e-4);
+    }
+
+    .niveaux__ligne {
+      display: contents;
+    }
+  }
+
+  /* Pastille de niveau : quatre points (décoratifs) puis le libellé écrit. */
+
+  .niveau {
+    gap: var(--e-2);
+  }
+
+  .niveau__points {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .niveau__points i {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--encre) 28%, transparent);
+  }
+
+  .niveau__points i.plein {
+    background: var(--accent);
+  }
+
+  /* Cartes des outils */
+
+  .outils {
+    display: grid;
+    gap: var(--e-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .outils {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .outil {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    padding: var(--e-4);
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+  }
+
+  .outil__haut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-2) var(--e-3);
+  }
+
+  .outil__nom {
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .outil .pastille {
+    background: color-mix(in srgb, var(--encre) 10%, transparent);
+  }
+
+  .outil__utilite {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .outil__infos {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--e-1) var(--e-3);
+    margin: 0;
+    font-size: var(--taille-petit);
+    line-height: 1.45;
+  }
+
+  .outil__infos dt {
+    color: var(--encre-2);
+  }
+
+  .outil__infos dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .outil__lien {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--e-1);
+    min-height: var(--cible);
+    margin-top: auto;
+    margin-bottom: calc(var(--e-3) * -1);
+    color: var(--lien);
+    font-size: var(--taille-petit);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .outil__lien:hover {
+    text-decoration: underline;
+  }
+
+  .outil__lien svg {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+</style>

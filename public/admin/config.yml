@@ -139,6 +139,41 @@ collections:
                 required: false
                 hint: "Facultatif. Compétences précises, une par ligne, affichées quand on déplie la ligne (compétences techniques seulement)."
 
+  # ------------------------------------------------------------------ Outils
+  - name: outils
+    label: Outils
+    label_singular: Outils
+    description: Outils et environnements de l'onglet « Outils », regroupés par catégorie.
+    icon: handyman
+    files:
+      - name: outils
+        label: Outils
+        file: src/data/outils.yaml
+        fields:
+          - name: outils
+            label: Outils et environnements
+            widget: list
+            collapsed: true
+            summary: "{{fields.categorie}} · {{fields.nom}}"
+            hint: "Glisse les lignes pour changer l'ordre d'affichage. Les catégories apparaissent dans l'ordre de leur premier outil."
+            fields:
+              - { name: id, label: Identifiant, widget: uuid, use_b32_encoding: true, hint: "Généré automatiquement." }
+              - { name: nom, label: Nom, widget: string, hint: "Nom de l'outil, titre de la carte." }
+              - { name: categorie, label: Catégorie, widget: string, hint: "Titre de section (Virtualisation, Systèmes…). Écrire exactement la même catégorie pour regrouper des outils." }
+              - { name: utilite, label: Utilité, widget: string, hint: "À quoi sert l'outil, en quelques mots." }
+              - { name: contexte, label: Contexte, widget: string, hint: "Où je l'ai utilisé (TP, stage, projet)." }
+              - name: niveau
+                label: Niveau
+                widget: select
+                options:
+                  - { label: Débutant, value: debutant }
+                  - { label: Intermédiaire, value: intermediaire }
+                  - { label: Bon, value: bon }
+                  - { label: Avancé, value: avance }
+                hint: "Légende des quatre niveaux en haut de la page Outils."
+              - { name: exemple, label: Exemple, widget: string, hint: "Ce que j'ai fait concrètement, en une ligne." }
+              - { name: lien, label: Lien, widget: string, required: false, pattern: ['^(/[a-z0-9/-]*)?$', "Chemin d'une page du site, par exemple /realisations/vpn-wireguard."], hint: "Facultatif. Page du site liée à l'exemple (bouton « Voir la fiche »). Un chemin qui ne mène à aucune page fait échouer le build." }
+
   # ---------------------------------------------------------- Certifications
   - name: certifications
     label: Certifications

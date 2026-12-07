@@ -217,6 +217,24 @@ const certifications = defineCollection({
   })),
 });
 
+// Outils et environnements (onglet « Outils », /outils), regroupés par catégorie.
+const outils = defineCollection({
+  loader: file('src/data/outils.yaml'),
+  schema: z.array(
+    z.object({
+      id: z.string().optional(),
+      nom: chaine,
+      categorie: chaine,
+      utilite: chaine,
+      contexte: chaine,
+      niveau: z.enum(['debutant', 'intermediaire', 'bon', 'avance']),
+      exemple: chaine,
+      // Chemin d'une page du site (« /realisations/vpn-wireguard »), vérifié au build par /outils.
+      lien: facultatif(z.string().regex(/^\/[a-z0-9/-]*$/, 'Chemin attendu : /realisations/<nom> (page du site)')),
+    })
+  ),
+});
+
 const profil = defineCollection({
   loader: file('src/data/profil.yaml'),
   schema: z.object({
@@ -289,6 +307,7 @@ export const collections = {
   veilleSujet,
   pages,
   competences,
+  outils,
   stages,
   certifications,
   documentation,

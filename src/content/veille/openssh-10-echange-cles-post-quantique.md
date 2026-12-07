@@ -17,3 +17,7 @@ OpenSSH est le logiciel SSH installé sur presque tous les serveurs Linux. Depui
 - SSH est l'outil que j'utilise pour administrer mes serveurs : c'est là que je peux voir la transition concrètement.
 - Il n'y a rien à configurer : si le client et le serveur sont à jour, l'algorithme post-quantique est choisi automatiquement.
 - Un serveur qui n'est pas mis à jour reste sur l'ancien algorithme : maintenir ses serveurs à jour fait partie de la sécurité.
+
+## Mon avis
+
+C'est l'article le plus concret pour moi, parce qu'il concerne un outil que j'utilise en TP pour administrer mes serveurs. Ce qui m'a surpris, c'est que la transition a déjà commencé discrètement, en 2022 puis en 2025, sans que les administrateurs aient rien à faire à part mettre à jour. Contrairement aux annonces de décembre, il n'y a ici aucun effet d'annonce : c'est un projet libre qui applique les standards. Cela montre qu'une bonne partie de la protection passe simplement par des serveurs tenus à jour.

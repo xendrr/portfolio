@@ -15,8 +15,9 @@
   top: var(--e-4);
 }
 
+/* 1360 px au plus : la carte de profil garde sa largeur (17.5rem), seul le panneau s'élargit. */
 .page {
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: var(--e-3);
   display: grid;
@@ -517,14 +518,17 @@ main:focus {
     align-self: center;
   }
 
-  /* Huit onglets : espacement resserré pour qu'ils tiennent sur une ligne à pleine largeur. */
   .onglets ul {
-    gap: 2px;
     padding: var(--e-4);
   }
 
+  /*
+   * Neuf onglets sur une ligne : espacement normal (16 px de chaque côté) à partir de
+   * 1440 px de large ; entre 1280 et 1440 px il se resserre progressivement (10,5 px à
+   * 1280 px) pour que la barre tienne encore sur une ligne. En dessous, elle défile.
+   */
   .onglets a {
-    padding-inline: 12px;
+    padding-inline: clamp(10px, 3.4375vw - 33.5px, var(--e-4));
     font-size: var(--taille-petit);
   }
 
