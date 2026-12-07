@@ -106,7 +106,7 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
           {sources.map((s) => (
             <li class="liste__element">
               <div class="liste__haut">
-                <h3 class="tuile__titre">
+                <h3 class="veille__nom">
                   <a href={s.url} target="_blank" rel="noopener">
                     {s.nom}
                     <span class="visuellement-cache"> (nouvel onglet)</span>
@@ -146,7 +146,7 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
             {rss.flux.map((f) => (
               <li class="liste__element">
                 <div class="liste__haut">
-                  <h3 class="tuile__titre">
+                  <h3 class="veille__nom">
                     <a href={f.url} target="_blank" rel="noopener">
                       {f.nom}
                       <span class="visuellement-cache"> (nouvel onglet)</span>
@@ -190,7 +190,7 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
       ) : (
         <ul class="liste">
           {fiches.map((f) => (
-            <li class="liste__element">
+            <li class="liste__element veille__fiche">
               <h3 class="tuile__titre">
                 <a href={`/veille/${f.id}`}>{f.data.title}</a>
               </h3>
@@ -276,6 +276,23 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
       grid-template-columns: 1fr;
       gap: 0;
     }
+  }
+
+  /* Le lien du titre (.tuile__titre a::after) couvre la carte de la fiche, et seulement elle. */
+  .veille__fiche {
+    position: relative;
+    transition: background var(--transition);
+  }
+
+  .veille__fiche:hover,
+  .veille__fiche:focus-within {
+    background: var(--surface-3);
+  }
+
+  /* Sources et flux : seul le nom est un lien, le reste du texte reste sélectionnable. */
+  .veille__nom {
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
   }
 
   .rss__flux,

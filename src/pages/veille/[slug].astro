@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { COMPETENCES, formaterDate } from '../../lib/libelles';
+import { formaterDate } from '../../lib/libelles';
 
 export async function getStaticPaths() {
   const fiches = await getCollection('veille', ({ data }) => !data.draft);
@@ -16,7 +16,6 @@ const { Content } = await render(entry);
 <Layout title={data.title} description={`Veille technologique, thème ${data.theme} : ${data.title}.`}>
   <article class="fiche">
     <header class="tete">
-      
       <h1>{data.title}</h1>
     </header>
 
@@ -30,18 +29,6 @@ const { Content } = await render(entry);
       <dt>Rédigée le</dt>
       <dd>{formaterDate(data.date)}</dd>
 
-      <dt>Compétences</dt>
-      <dd>
-        <ul class="fiche__competences">
-          {
-            data.competences.map((c) => (
-              <li>
-                <span class="fiche__code">{c}</span> {COMPETENCES[c]}
-              </li>
-            ))
-          }
-        </ul>
-      </dd>
     </dl>
 
     <div class="prose">
@@ -51,3 +38,10 @@ const { Content } = await render(entry);
     <p class="fiche__retour"><a href="/veille">Toutes les fiches de veille</a></p>
   </article>
 </Layout>
+
+<style>
+  /* Libellés et valeurs sur la même ligne de base (le lien de la source a un padding de 44 px de cible). */
+  .fiche__meta {
+    align-items: baseline;
+  }
+</style>
