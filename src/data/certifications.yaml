@@ -49,6 +49,15 @@ certifications:
     verification: ""
     preuve: "/certifications/secnumacademie.webp"
 
+  - id: pix
+    nom: "Certification Pix"
+    organisme: "Pix"
+    statut: obtenue
+    date: "Février 2024"
+    description: ""
+    verification: ""
+    preuve: "/certifications/pix.webp"
+
   - id: fortinet
     nom: "Formation Fortinet"
     organisme: "Fortinet Training Institute"
