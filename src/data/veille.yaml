@@ -1,23 +1,9 @@
-# Sujet de veille : présentation affichée en haut de la page Veille (/veille),
-# avant la liste des fiches d'articles (src/content/veille/). Modifiable depuis /admin.
-#
-# Champs (un champ ou une liste vide n'est pas affiché) :
-#   titre        sujet de veille, grand titre de la page
-#   pourquoi     pourquoi ce sujet, en Markdown
-#   axes         axes de recherche : titre + texte (une ligne = un paragraphe)
-#   chronologie  dates clés : date (texte libre, par exemple « 13 août 2024 ») + événement
-#   sources      sources suivies : nom, url, type, fiabilite
-#   rss          dispositif de veille :
-#                  agregateur   outil utilisé (lecteur RSS)
-#                  explication  comment il est utilisé (une ligne = un paragraphe)
-#                  flux         nom + url + theme
-#                  captures     src (fichier de public/veille/) + legende, ouvertes dans la visionneuse
 veille:
-  titre: "La transition vers la cryptographie post-quantique : quels impacts sur les infrastructures réseau ?"
-  pourquoi: |
-    Je me suis intéressé à ce sujet début décembre 2026, quand le Bitcoin a chuté d'environ 13 % après des appels américains à accélérer la transition post-quantique. En creusant, j'ai découvert que le sujet n'est pas nouveau : on sait depuis 1994 qu'un ordinateur quantique assez puissant pourrait casser RSA et les courbes elliptiques, et le NIST travaille sur des algorithmes de remplacement depuis 2015.
+  titre: 'La transition vers la cryptographie post-quantique : quels impacts sur les infrastructures réseau ?'
+  pourquoi: |-
+    Je me suis intéressé à ce sujet début décembre 2026, quand le marché des actifs numérique a chuté d'environ 13 % après des appels américains (Anthropic ,OpenAI ,Google et plein d'autres) à accélérer la transition post-quantique. En creusant, j'ai découvert que le sujet n'est pas nouveau : on sait depuis 1994 qu'un ordinateur quantique assez puissant pourrait casser RSA et les courbes elliptiques, et le NIST (National Institute of Standards and Technology) travaille sur des algorithmes de remplacement depuis 2015.
 
-    Ce qui m'intéresse en tant que technicien SISR, ce sont les conséquences concrètes sur les protocoles que j'utilise : SSH, TLS, VPN et certificats. Le Bitcoin reste un exemple, pas le cœur du sujet.
+    Ce qui m'intéresse en tant que futur administrateur réseau, ce sont les conséquences concrètes sur les protocoles que j'utilise : SSH, TLS pour le HTTPS, et certificats.
   axes:
     - titre: La menace
       texte: |-
@@ -39,15 +25,24 @@ veille:
         Les transactions sont signées en ECDSA et les clés publiques de certaines adresses sont visibles sur la blockchain (environ 6 millions de BTC selon Glassnode, mai 2026).
         Une proposition (BIP-360) existe depuis février 2026, mais la migration demande un consensus de toute la communauté : c'est un problème de gouvernance autant que technique.
   chronologie:
-    - { date: "1994", evenement: "Algorithme de Shor" }
-    - { date: "2015", evenement: "Le NIST lance la sélection d'algorithmes post-quantiques" }
-    - { date: "2016", evenement: "Compétition publique du NIST" }
-    - { date: "2022", evenement: "OpenSSH 9.0 active un échange de clés post-quantique par défaut ; premier avis de l'ANSSI" }
-    - { date: "13 août 2024", evenement: "Standards FIPS 203, 204 et 205" }
-    - { date: "Avril 2025", evenement: "OpenSSH 10.0 passe à ML-KEM par défaut" }
-    - { date: "Juin 2026", evenement: "L'ANSSI annonce la fin des certifications de produits sans cryptographie post-quantique à partir de 2027" }
-    - { date: "3 décembre 2026", evenement: "Cloudflare avance son objectif de 2029 à 2027 ; le Bitcoin chute d'environ 13 %" }
-    - { date: "4 décembre 2026", evenement: "Avis de l'ANSSI : migrer les systèmes sensibles d'ici fin 2030" }
+    - date: '1994'
+      evenement: Algorithme de Shor
+    - date: '2015'
+      evenement: Le NIST lance la sélection d'algorithmes post-quantiques
+    - date: '2016'
+      evenement: Compétition publique du NIST
+    - date: '2022'
+      evenement: OpenSSH 9.0 active un échange de clés post-quantique par défaut ; premier avis de l'ANSSI
+    - date: 13 août 2024
+      evenement: Standards FIPS 203, 204 et 205
+    - date: Avril 2025
+      evenement: OpenSSH 10.0 passe à ML-KEM par défaut
+    - date: Juin 2026
+      evenement: L'ANSSI annonce la fin des certifications de produits sans cryptographie post-quantique à partir de 2027
+    - date: 3 décembre 2026
+      evenement: Cloudflare avance son objectif de 2029 à 2027 ; le Bitcoin chute d'environ 13 %
+    - date: 4 décembre 2026
+      evenement: "Avis de l'ANSSI : migrer les systèmes sensibles d'ici fin 2030"
   sources:
     - nom: ANSSI
       url: https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/
@@ -70,31 +65,31 @@ veille:
       type: Institution
       fiabilite: Alertes et avis officiels
   rss:
-    agregateur: "Feedly"
+    agregateur: Feedly
     explication: |-
       J'utilise Feedly, un agrégateur de flux RSS : au lieu d'aller sur chaque site, je reçois leurs nouveaux articles dans un seul fil.
       J'ai classé mes 8 flux en trois dossiers : sources officielles, éditeurs et opérateurs, presse spécialisée.
       Le flux « post-quantique » du blog de Cloudflare me remonte directement les articles liés à mon sujet ; les autres me servent à repérer les annonces et les alertes qui le concernent.
     flux:
-      - nom: "CERT-FR"
-        url: "https://www.cert.ssi.gouv.fr/"
-        theme: "Sources officielles"
-      - nom: "Cloudflare, articles « Post-Quantum »"
-        url: "https://blog.cloudflare.com/tag/post-quantum/rss"
-        theme: "Éditeurs et opérateurs"
-      - nom: "IT-Connect (2 flux : général et cybersécurité)"
-        url: "https://www.it-connect.fr/"
-        theme: "Presse spécialisée"
-      - nom: "Le Monde Informatique (3 flux : général, cybersécurité, infrastructure)"
-        url: "https://www.lemondeinformatique.fr/"
-        theme: "Presse spécialisée"
-      - nom: "Cyberguerre (Numerama)"
-        url: "https://www.numerama.com/cyberguerre/"
-        theme: "Presse spécialisée"
+      - nom: CERT-FR
+        url: https://www.cert.ssi.gouv.fr/
+        theme: Sources officielles
+      - nom: Cloudflare, articles « Post-Quantum »
+        url: https://blog.cloudflare.com/tag/post-quantum/rss
+        theme: Éditeurs et opérateurs
+      - nom: 'IT-Connect (2 flux : général et cybersécurité)'
+        url: https://www.it-connect.fr/
+        theme: Presse spécialisée
+      - nom: 'Le Monde Informatique (3 flux : général, cybersécurité, infrastructure)'
+        url: https://www.lemondeinformatique.fr/
+        theme: Presse spécialisée
+      - nom: Cyberguerre (Numerama)
+        url: https://www.numerama.com/cyberguerre/
+        theme: Presse spécialisée
     captures:
-      - src: "feedly-dossiers.png"
-        legende: "Mes 8 flux dans Feedly, classés en trois dossiers : éditeurs et opérateurs, presse spécialisée, sources officielles."
-      - src: "feedly-cloudflare-quantum-leap.png"
+      - src: feedly-dossiers.png
+        legende: 'Mes 8 flux dans Feedly, classés en trois dossiers : éditeurs et opérateurs, presse spécialisée, sources officielles.'
+      - src: feedly-cloudflare-quantum-leap.png
         legende: "Article « Project Quantum Leap » remonté par le flux post-quantique de Cloudflare : Cloudflare avance sa migration à 2027. Je l'analyse dans une fiche ci-dessous."
-      - src: "feedly-cloudflare-web-privacy.png"
+      - src: feedly-cloudflare-web-privacy.png
         legende: "Autre article du même flux (novembre 2026) : la priorité de la transition est l'échange de clés dans des protocoles comme TLS."
