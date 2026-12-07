@@ -13,6 +13,29 @@ const texte = z.preprocess(videEnAbsent, z.string().default(''));
 // PDF publié dans public/ (en principe public/docs/, par exemple "/docs/vpn-wireguard.pdf").
 const pdfDocs = z.string().regex(/^\/[\w./-]+\.pdf$/i, 'Chemin attendu : /docs/<nom>.pdf');
 
+// Images affichées en vignettes sous le texte, ouvertes dans la visionneuse
+// (réalisations et stages). `src` : chemin d'un fichier du dossier de la fiche
+// (« /realisations/<slug>/x.png », « /stages/<slug>/x.png » ou seulement « x.png »).
+// Une adresse https:// est aussi acceptée (non vérifiée au build).
+// `legende` : texte alternatif et légende.
+const images = z.preprocess(
+  videEnAbsent,
+  z
+    .array(
+      z.object({
+        src: z.string().refine(
+          (s) => /^https?:\/\//i.test(s) || /\.(png|jpe?g|webp|gif|avif)$/i.test(s),
+          'Image .png, .jpg, .webp, .gif ou .avif attendue'
+        ),
+        legende: facultatif(z.string()),
+      })
+    )
+    .default([])
+);
+
+// Liste facultative : vide ou absente (champ vide enregistré par le CMS) = liste vide.
+const liste = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(videEnAbsent, z.array(schema).default([]));
+
 // Les fichiers de src/data/ qui contiennent une liste ordonnée ont la forme
 // `cle:` suivi d'une liste `- …` : le chargeur crée une seule entrée (identifiant = la clé) dont
 // les données sont la liste, dans l'ordre du fichier.
@@ -33,24 +56,8 @@ const realisations = defineCollection({
     // Slug du projet qui regroupe cette réalisation, et son nom sous ce projet.
     parent: facultatif(z.string()),
     service: facultatif(z.string()),
-    // Images affichées en vignettes sous le texte, ouvertes dans la visionneuse.
-    // `src` : chemin d'un fichier de public/realisations/<slug>/ ("/realisations/<slug>/x.png"
-    // ou seulement "x.png"). Une adresse https:// est aussi acceptée (non vérifiée au build).
-    // `legende` : texte alternatif et légende.
-    images: z.preprocess(
-      (v) => (v === null ? undefined : v),
-      z
-        .array(
-          z.object({
-            src: z.string().refine(
-              (s) => /^https?:\/\//i.test(s) || /\.(png|jpe?g|webp|gif|avif)$/i.test(s),
-              'Image .png, .jpg, .webp, .gif ou .avif attendue'
-            ),
-            legende: facultatif(z.string()),
-          })
-        )
-        .default([])
-    ),
+    // Fichiers de public/realisations/<slug>/.
+    images,
     draft: z.boolean().default(false),
   }),
 });
@@ -75,7 +82,20 @@ const stages = defineCollection({
     entreprise: z.string(),
     ville: z.string(),
     periode: z.string(),
-    poste: z.string(),
+    // Début du stage : sert au tri, le plus récent en premier.
+    date: z.date(),
+    // Section de /stage : « Stage de BTS SIO » ou « Stages de Bac pro ».
+    cadre: z.enum(['bts', 'bac-pro']),
+    // Champs facultatifs : un champ vide n'est pas affiché.
+    poste: facultatif(z.string()),
+    // Affichées en puces sur la carte et sur la fiche.
+    missions: liste(z.string()),
+    technologies: liste(z.string()),
+    competences: liste(competence),
+    // true : la carte devient un lien vers la page détaillée /stage/<slug>.
+    fiche: z.preprocess(videEnAbsent, z.boolean().default(false)),
+    // Fichiers de public/stages/<slug>/.
+    images,
     pdf: facultatif(pdfDocs),
     draft: z.boolean().default(false),
   }),

@@ -52,7 +52,7 @@ Modèle « carte de profil + panneau à onglets » (`src/layouts/Layout.astro`).
 
 - **Desktop (≥ 1024 px)** : deux colonnes dans 1200 px maximum. À gauche, la carte de profil (`CarteProfil.astro`, `position: sticky`) : avatar (photo du champ `photo` de `profil.yaml`, sinon `src/assets/photo.jpg` si le fichier existe, sinon initiales « AB »), nom, pastille « BTS SIO · SISR », « 2e année · session 2027 », widget, bouton « Télécharger le CV », puis deux ronds GitHub et LinkedIn (nouvel onglet). **Pour mettre la photo : l'envoyer depuis `/admin` (Profil, champ Photo → `public/images/`) ou écrire son chemin dans `photo`** (carrée, ~320 px) ; repli : déposer `src/assets/photo.jpg`. À droite, le panneau avec la barre d'onglets (`Onglets.astro`), puis un petit pied de page (Documentation, Projet professionnel, Mentions légales).
 - **Mobile** : la carte passe au-dessus en version compacte ; les onglets défilent horizontalement.
-- **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Veille, Stage, Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
+- **Onglets** : Profil `/`, Réalisations, Compétences, Certifications, Veille, Expériences (`/stage`), Contact. Chacun est une vraie page ; l'onglet courant porte `aria-current="page"`.
 - L'e-mail ne figure que sur `/contact` (LinkedIn aussi sur la carte). Le JSON-LD `Person` de l'accueil garde `sameAs`. Aucun lien ni e-mail en dur dans les composants : tout vient de `profil.yaml` et `contact.yaml`.
 - `/projets` et `/galerie` n'existent plus (redirigés dans `astro.config.mjs`), ainsi que `/profil`. Ne pas les recréer sans demander.
 
@@ -81,7 +81,8 @@ Site **uniquement en français**. Chaque fichier de données commence par un com
 | Compétences et langues | `src/data/competences.yaml` |
 | Certifications | `src/data/certifications.yaml` |
 | Attestations (images ou PDF) | `public/certifications/` |
-| Stages | `src/content/stages/<nom>.md` |
+| Stages (onglet Expériences) | `src/content/stages/<entreprise>-<année>.md` |
+| Images des stages | `public/stages/<slug>/` |
 | Veille | `src/content/veille/<slug>.md` |
 
 Chaque dossier de contenu a un `exemple.md` en `draft: true` qui montre tous les champs.
@@ -124,9 +125,15 @@ draft: false
 
 Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Bases de données 45, Python 40. Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). L'ordre d'affichage est l'ordre de la liste. Le tableau de couverture C1–C6 reste en bas, replié.
 
-### Stage — `src/content/stages/*.md`
+### Stages (onglet Expériences) — `src/content/stages/*.md`
 
-Plusieurs stages possibles. Frontmatter : `entreprise`, `ville`, `periode`, `poste`, `pdf` (facultatif), `draft`. Corps : quelques lignes. Aucun stage pour l'instant ; `exemple.md` (`draft: true`) donne le format. La page affiche « Les stages seront ajoutés ici. » tant qu'il n'y en a pas.
+Un fichier par stage, nommé `<entreprise>-<année>.md`. Frontmatter : `entreprise`, `ville`, `periode` (texte affiché), `date` (début du stage, sert au tri), `cadre` (`bts` | `bac-pro`), `missions` (liste, en puces) ; facultatifs : `poste`, `technologies`, `competences` (C1–C6), `fiche` (booléen, `false` par défaut), `images` (même format que les réalisations, fichiers dans `public/stages/<slug>/`), `pdf`, `draft`. Les champs facultatifs passent par `facultatif()` ou une liste vide par défaut : un champ vide enregistré par le CMS ne casse pas le build et **n'est pas affiché** (aucun « À compléter » visible).
+
+- Cinq stages, repris du CV sans rien ajouter : Ekimia (2022), Légion étrangère (2022), CLR Labs (2023), CNM International (2024) en Bac pro ; CNM International (2026) en BTS. Tous en `fiche: false`, sans poste ni corps.
+- `/stage` (`src/pages/stage/index.astro`) : sections « Stage(s) de BTS SIO » puis « Stages de Bac pro » (section masquée si vide), triées par `date` décroissante. Carte : entreprise, période, ville, poste s'il est rempli, missions en puces. Avec `fiche: true`, toute la carte est un lien vers `/stage/<slug>` (comme les tuiles des réalisations : survol, focus visible) avec « Voir le détail » ; sinon elle n'est pas cliquable. « Les stages seront ajoutés ici. » s'il n'y en a aucun.
+- `/stage/<slug>` (`src/pages/stage/[slug].astro`), générée seulement pour les stages publiés en `fiche: true` : en-tête (entreprise, poste et ville, pastilles cadre, période et compétences), missions, technologies, corps Markdown (trame conseillée : contexte, besoin, objectifs, outils, mon rôle, démarche, résultat, compétences, apports, bilan ; rappelée dans l'aide du CMS et dans `exemple.md`), images dans la visionneuse, PDF, lien « Tous les stages ». L'onglet reste actif.
+- L'onglet s'intitule « Expériences » (titre de la page aussi) ; l'URL reste `/stage`.
+- `exemple.md` (`draft: true`) montre tous les champs ; le CMS l'exclut par le filtre sur `entreprise`.
 
 ### Autres pages
 

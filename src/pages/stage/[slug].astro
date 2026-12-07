@@ -1,0 +1,137 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { CADRES, COMPETENCES } from '../../lib/libelles';
+import { cheminDansDossier, tailleFichier } from '../../lib/fichiers';
+
+// Une page seulement pour les stages publiés qui demandent une page détaillée (fiche: true).
+export async function getStaticPaths() {
+  const stages = await getCollection('stages', ({ data }) => !data.draft && data.fiche);
+  return stages.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const aDuTexte = Boolean(entry.body?.trim());
+
+// Images du frontmatter : « x.png » ou « /stages/<slug>/x.png » (un fichier absent fait échouer le build).
+const images = data.images.map((image, i) => ({
+  src: cheminDansDossier(image.src, `stages/${entry.id}`),
+  legende: image.legende ?? `${data.entreprise} : image ${i + 1}`,
+}));
+
+const taille = data.pdf ? tailleFichier(data.pdf.replace(/^\//, '')) : undefined;
+const sousTitre = [data.poste, data.ville].filter(Boolean).join(' · ');
+---
+
+<Layout
+  title={`Stage chez ${data.entreprise}, ${data.periode.toLowerCase()}`}
+  description={`Stage chez ${data.entreprise} (${data.ville}, ${data.periode.toLowerCase()}) : ${data.missions.slice(0, 3).join(', ')}.`}
+>
+  <article>
+    <header class="tete">
+      <h1>{data.entreprise}</h1>
+      <p class="tete__intro">{sousTitre}</p>
+      <div class="pastilles">
+        <span class="pastille">{CADRES[data.cadre].court}</span>
+        <span class="pastille">{data.periode}</span>
+        {
+          data.competences.map((c) => (
+            <span class="pastille" title={COMPETENCES[c]}>
+              {c}
+              <span class="visuellement-cache"> : {COMPETENCES[c]}</span>
+            </span>
+          ))
+        }
+      </div>
+    </header>
+
+    {
+      data.missions.length > 0 && (
+        <section class="section" aria-labelledby="titre-missions">
+          <h2 id="titre-missions">Missions</h2>
+          <ul class="fiche__missions">
+            {data.missions.map((m) => (
+              <li>{m}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      data.technologies.length > 0 && (
+        <section class="section" aria-labelledby="titre-technologies">
+          <h2 id="titre-technologies">Technologies</h2>
+          <p>{data.technologies.join(' · ')}</p>
+        </section>
+      )
+    }
+
+    {
+      aDuTexte && (
+        <div class="prose section">
+          <Content />
+        </div>
+      )
+    }
+
+    {
+      images.length > 0 && (
+        <section class="section" aria-labelledby="titre-images">
+          <h2 id="titre-images">Images</h2>
+          <ul class="vignettes">
+            {images.map((image) => (
+              <li>
+                <button
+                  type="button"
+                  class="vignette"
+                  data-visionneuse
+                  data-src={image.src}
+                  data-legende={image.legende}
+                  data-groupe={entry.id}
+                  aria-haspopup="dialog"
+                >
+                  <img src={image.src} alt={image.legende} loading="lazy" decoding="async" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      data.pdf && (
+        <>
+          <div class="fiche__actions">
+            <a class="bouton" href={data.pdf} target="_blank" rel="noopener">
+              Ouvrir le PDF<span class="visuellement-cache"> (nouvel onglet)</span>
+            </a>
+            <a class="bouton bouton--discret" href={data.pdf} download>
+              Télécharger <span class="liste__sec">{taille}</span>
+            </a>
+          </div>
+          <div class="fiche__apercu">
+            <object data={`${data.pdf}#view=FitH`} type="application/pdf" aria-label={`Aperçu du PDF : stage chez ${data.entreprise}`}>
+              <p class="vide">L'aperçu n'est pas disponible : ouvrez le PDF avec le bouton ci-dessus.</p>
+            </object>
+          </div>
+        </>
+      )
+    }
+
+    <p class="fiche__retour"><a href="/stage">Tous les stages</a></p>
+  </article>
+</Layout>
+
+<style>
+  .fiche__missions {
+    max-width: var(--mesure);
+  }
+
+  .fiche__missions li + li {
+    margin-top: var(--e-2);
+  }
+</style>

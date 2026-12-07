@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { CADRES, ORDRE_CADRES } from '../../lib/libelles';
+
+// Stages publiés, du plus récent au plus ancien, regroupés par cadre (BTS, Bac pro).
+const stages = (await getCollection('stages', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const sections = ORDRE_CADRES.map((cadre) => ({
+  cadre,
+  stages: stages.filter((s) => s.data.cadre === cadre),
+})).filter((s) => s.stages.length > 0);
+---
+
+<Layout title="Expériences" description="Stages en entreprise d'Alexandre Bahar : BTS SIO SISR et Bac pro, avec les missions réalisées.">
+  <header class="tete">
+    <h1>Expériences</h1>
+  </header>
+
+  {
+    sections.length === 0 ? (
+      <p class="vide">Les stages seront ajoutés ici.</p>
+    ) : (
+      sections.map(({ cadre, stages }, i) => (
+        <section class:list={['stages', { section: i > 0 }]} aria-labelledby={`titre-${cadre}`}>
+          <h2 id={`titre-${cadre}`}>{stages.length > 1 ? CADRES[cadre].plusieurs : CADRES[cadre].un}</h2>
+          <ul class="liste">
+            {stages.map(({ id, data }) => (
+              <li class:list={['liste__element', 'stage', { 'stage--lien': data.fiche }]}>
+                <div class="liste__haut">
+                  <h3 class="stage__titre">
+                    {data.fiche ? <a href={`/stage/${id}`}>{data.entreprise}</a> : data.entreprise}
+                  </h3>
+                  <span class="liste__sec">{data.periode}</span>
+                </div>
+                <p class="liste__sec">{[data.poste, data.ville].filter(Boolean).join(' · ')}</p>
+                {data.missions.length > 0 && (
+                  <ul class="stage__missions">
+                    {data.missions.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                )}
+                {data.fiche && (
+                  <p class="stage__plus" aria-hidden="true">
+                    Voir le détail
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 6l6 6-6 6" />
+                    </svg>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    )
+  }
+</Layout>
+
+<style>
+  .stages > h2 {
+    margin-bottom: var(--e-4);
+  }
+
+  .stage__titre {
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .stage__missions {
+    color: var(--encre-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .stage__missions li + li {
+    margin-top: var(--e-1);
+  }
+
+  /* Carte cliquable : même comportement que les tuiles des réalisations,
+     le lien du titre couvre toute la carte. */
+  .stage--lien {
+    position: relative;
+    transition: background var(--transition);
+  }
+
+  .stage--lien:hover,
+  .stage--lien:focus-within {
+    background: var(--surface-3);
+  }
+
+  .stage__titre a {
+    color: var(--encre);
+    text-decoration: none;
+  }
+
+  .stage__titre a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--rayon);
+  }
+
+  .stage__titre a:focus-visible {
+    outline: none;
+  }
+
+  .stage__titre a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .stage__plus {
+    display: flex;
+    align-items: center;
+    gap: var(--e-1);
+    color: var(--lien);
+    font-size: var(--taille-petit);
+    font-weight: 500;
+  }
+
+  .stage__plus svg {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+</style>

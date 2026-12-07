@@ -277,11 +277,46 @@ collections:
     summary: "{{entreprise}}"
     # Exclut le modèle exemple.md.
     filter: { field: entreprise, pattern: "^(?!Nom de l'entreprise$)" }
+    sortable_fields: [entreprise, date]
     fields:
-      - { name: entreprise, label: Entreprise, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré." }
+      - { name: entreprise, label: Entreprise, widget: string, hint: "Nom affiché. Le nom du fichier en est tiré : pour un deuxième stage dans la même entreprise, ajouter l'année au nom du fichier (cnm-international-2026)." }
       - { name: ville, label: Ville, widget: string }
-      - { name: periode, label: Période, widget: string, hint: "Par exemple « Du 5 janvier au 13 février 2026 »." }
-      - { name: poste, label: Poste, widget: string, hint: "Intitulé du poste." }
+      - { name: periode, label: Période, widget: string, hint: "Texte affiché, par exemple « Mai – juin 2026 »." }
+      - { name: date, label: Date de début, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Sert au tri : les stages les plus récents d'abord. Non affichée." }
+      - name: cadre
+        label: Cadre
+        widget: select
+        options:
+          - { label: BTS, value: bts }
+          - { label: Bac pro, value: bac-pro }
+        hint: "Section de la page : « Stage de BTS SIO » ou « Stages de Bac pro »."
+      - { name: poste, label: Poste, widget: string, required: false, hint: "Facultatif. Intitulé du poste ; vide, il n'est pas affiché." }
+      - { name: missions, label: Missions, widget: list, required: false, hint: "Une mission par ligne, affichées en puces sur la carte." }
+      - { name: technologies, label: Technologies, widget: list, required: false, hint: "Facultatif. Une technologie par ligne, affichées sur la page détaillée." }
+      - name: competences
+        label: Compétences
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: "C1 · Gérer le patrimoine informatique", value: C1 }
+          - { label: "C2 · Répondre aux incidents et aux demandes", value: C2 }
+          - { label: "C3 · Développer la présence en ligne", value: C3 }
+          - { label: "C4 · Travailler en mode projet", value: C4 }
+          - { label: "C5 · Mettre à disposition un service informatique", value: C5 }
+          - { label: "C6 · Organiser son développement professionnel", value: C6 }
+        hint: "Facultatif. Pastilles affichées sur la page détaillée."
+      - { name: fiche, label: "Page détaillée (carte cliquable)", widget: boolean, default: false, hint: "Coché : la carte mène à une page /stage/<nom du fichier> avec le texte, les images et le PDF." }
+      - name: images
+        label: Images
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{fields.legende}}"
+        hint: "Facultatif. Vignettes de la page détaillée, ouvertes dans la visionneuse (flèches ← →). Uniquement des fichiers envoyés, sans donnée d'entreprise ni adresse IP publique."
+        fields:
+          - { name: src, label: Image, widget: image, choose_url: false, media_folder: "/public/stages/{{slug}}", public_folder: "/stages/{{slug}}", hint: "Envoyer un fichier : il est enregistré dans public/stages/<nom du stage>/. Enregistrer d'abord le stage pour que le dossier porte le bon nom." }
+          - { name: legende, label: Légende, widget: string, required: false, hint: "Légende et texte alternatif." }
       - name: pdf
         label: PDF
         widget: file
@@ -290,9 +325,9 @@ collections:
         accept: application/pdf
         media_folder: /public/docs
         public_folder: /docs
-        hint: "Facultatif. Enregistré dans public/docs/ (nom normalisé à l'envoi)."
+        hint: "Facultatif. Enregistré dans public/docs/ (nom normalisé à l'envoi). Bouton « Ouvrir le PDF » sur la page détaillée."
       - { name: draft, label: Brouillon, widget: boolean, default: false, hint: "Coché : le stage n'est jamais publié." }
-      - { name: body, label: Texte, widget: markdown, hint: "Quelques lignes : ce que j'ai fait, avec quoi, et le résultat." }
+      - { name: body, label: Texte, widget: markdown, required: false, hint: "Affiché seulement sur la page détaillée. Trame conseillée : contexte, besoin, objectifs, outils, mon rôle, démarche, résultat, compétences, apports, bilan." }
 
   # ------------------------------------------------------------------ Veille
   - name: veille

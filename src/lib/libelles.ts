@@ -20,6 +20,17 @@ export const TYPES_PLURIEL = {
 // Ordre d'affichage des types (filtres, regroupements).
 export const ORDRE_TYPES: TypeRealisation[] = ['projet', 'tp', 'stage', 'perso'];
 
+// Cadre d'un stage : pastille de la fiche, section de /stage (au singulier et au pluriel).
+export const CADRES = {
+  bts: { court: 'BTS SIO', un: 'Stage de BTS SIO', plusieurs: 'Stages de BTS SIO' },
+  'bac-pro': { court: 'Bac pro', un: 'Stage de Bac pro', plusieurs: 'Stages de Bac pro' },
+} as const;
+
+export type CadreStage = keyof typeof CADRES;
+
+// Ordre des sections de /stage.
+export const ORDRE_CADRES: CadreStage[] = ['bts', 'bac-pro'];
+
 // Compétences du bloc 1 (CLAUDE.md §2).
 export const COMPETENCES = {
   C1: 'Gérer le patrimoine informatique',
