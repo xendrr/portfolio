@@ -153,7 +153,8 @@ Français, ton sobre et factuel, première personne. Pas de superlatifs (« pass
 ## 7. Accessibilité et SEO
 
 - Lien d'évitement, un seul `h1` par page, `main`, `nav` étiquetés, focus visible, alternatives textuelles, lien externe en nouvel onglet avec `rel="noopener"` et mention « nouvel onglet » pour les lecteurs d'écran.
-- `<title>` unique (« Titre · Alexandre Bahar »), meta description, canonique, Open Graph et Twitter Card (`public/og.png`), favicon, `robots.txt`, sitemap (`@astrojs/sitemap`), JSON-LD `Person` sur l'accueil. URLs en minuscules, sans accents.
+- `<title>` unique (« Titre · Alexandre Bahar »), meta description, canonique, Open Graph et Twitter Card (`public/og.png`), icônes, `robots.txt`, sitemap (`@astrojs/sitemap`), JSON-LD `Person` sur l'accueil. URLs en minuscules, sans accents.
+- Icônes : une seule icône « AB » (lettres noires), identique partout. `favicon.ico` (16/32/48), `favicon-16x16.png` et `favicon-32x32.png` sur fond transparent ; `apple-touch-icon.png` (180), `android-chrome-192x192.png`, `android-chrome-512x512.png` et `maskable-512x512.png` sur fond blanc plein ; `site.webmanifest`. Liens dans `Layout.astro` et `public/admin/index.html` avec `?v=2` : incrémenter ce numéro (liens et manifest) à chaque changement d'icône.
 
 ## 8. Méthode
 

@@ -34,9 +34,18 @@ const { title, description, image } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" href="/favicon-sombre.png" type="image/png" data-favicon />
+    <!-- Icônes : une seule source (« AB »), mêmes fichiers sur PC, mobile et tablette.
+         Changer ?v= à chaque nouvelle version pour vider les caches. -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
+    <meta name="apple-mobile-web-app-title" content="A. Bahar" />
+    <meta name="application-name" content="A. Bahar" />
     <script is:inline>
       (function () {
         var CLE = 'theme';
@@ -54,10 +63,12 @@ const { title, description, image } = Astro.props;
         }
         function appliquer(doc, theme) {
           doc.documentElement.setAttribute('data-theme', theme);
-          var meta = doc.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0a0c');
-          var icone = doc.querySelector('link[data-favicon]');
-          if (icone) icone.setAttribute('href', theme === 'light' ? '/favicon-clair.png' : '/favicon-sombre.png');
+          // Les deux balises theme-color (clair / sombre du système) suivent le thème
+          // choisi sur le site, pour que la barre du navigateur ait la couleur affichée.
+          var metas = doc.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0a0c');
+          }
         }
         appliquer(document, courant());
         if (window.__themeInit) return;
@@ -75,7 +86,6 @@ const { title, description, image } = Astro.props;
         });
       })();
     </script>
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <SEO title={title} description={description} image={image} />
     <slot name="head" />
     <ClientRouter />
