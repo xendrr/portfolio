@@ -137,7 +137,21 @@ collections:
                 label: Détails
                 widget: list
                 required: false
+                collapsed: true
+                summary: "{{fields.texte}}"
                 hint: "Facultatif. Compétences précises, une par ligne, affichées quand on déplie la ligne (compétences techniques seulement)."
+                fields:
+                  - { name: texte, label: Texte, widget: string, hint: "La compétence précise, par exemple « Mise en place des services DHCP et DNS »." }
+                  - name: preuves
+                    label: Utilisé dans
+                    widget: relation
+                    required: false
+                    multiple: true
+                    collection: realisations
+                    search_fields: [title]
+                    value_field: "{{slug}}"
+                    display_fields: [title]
+                    hint: "Facultatif. Réalisations dont le PDF montre cette compétence ; affichées sous la ligne (« Utilisé dans : … »). Une réalisation en brouillon n'est pas affichée. Laisser vide pour une ligne seule."
 
   # ------------------------------------------------------------------ Outils
   - name: outils

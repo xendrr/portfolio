@@ -18,6 +18,23 @@ const entrees = (await getEntry('competences', 'competences'))!.data;
 const domaines = entrees.filter((e) => e.groupe === 'competence');
 const langues = entrees.filter((e) => e.groupe === 'langue');
 
+// Preuves des détails : un slug inconnu fait échouer le build ; une réalisation
+// en brouillon existe mais n'est pas affichée.
+const toutes = new Map((await getCollection('realisations')).map((r) => [r.id, r]));
+for (const d of domaines) {
+  for (const detail of d.details) {
+    for (const slug of detail.preuves) {
+      if (!toutes.has(slug)) {
+        throw new Error(
+          `competences.yaml : la preuve « ${slug} » de « ${detail.texte} » ne correspond à aucune réalisation.`
+        );
+      }
+    }
+  }
+}
+const preuvesVisibles = (preuves: string[]) =>
+  preuves.map((slug) => toutes.get(slug)!).filter((r) => !r.data.draft);
+
 // Un niveau européen (A1 à C2) est lu « Niveau C1 » par les lecteurs d'écran.
 const lecture = (mention: string) => (/^[ABC][12]$/.test(mention) ? `Niveau ${mention}` : mention);
 ---
@@ -50,9 +67,25 @@ const lecture = (mention: string) => (/^[ABC][12]$/.test(mention) ? `Niveau ${me
                 <details>
                   <summary class="barre-ligne__haut">{haut}</summary>
                   <ul class="barre-ligne__details">
-                    {d.details.map((detail) => (
-                      <li>{detail}</li>
-                    ))}
+                    {d.details.map((detail) => {
+                      const preuves = preuvesVisibles(detail.preuves);
+                      return (
+                        <li>
+                          {detail.texte}
+                          {preuves.length > 0 && (
+                            <p class="barre-ligne__preuves">
+                              Utilisé dans :{' '}
+                              {preuves.map((r, i) => (
+                                <>
+                                  {i > 0 && ', '}
+                                  <a href={`/realisations/${r.id}`}>{r.data.title}</a>
+                                </>
+                              ))}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </details>
               ) : (

@@ -19,7 +19,14 @@
 #                          Un niveau européen comme « C1 » est lu « Niveau C1 »
 #                          par les lecteurs d'écran.
 #   details              : compétences précises, affichées quand on déplie la
-#                          ligne (compétences techniques uniquement)
+#                          ligne (compétences techniques uniquement). Chaque ligne :
+#     texte              : la compétence précise
+#     preuves            : slugs des réalisations qui la montrent (nom du fichier
+#                          de src/content/realisations/ sans .md). Affichés sous la
+#                          ligne : « Utilisé dans : … ». Liste vide = ligne seule.
+#                          Un slug inconnu fait échouer le build ; une réalisation
+#                          en brouillon (draft) n'est pas affichée.
+#                          Une ligne écrite en simple texte est aussi acceptée.
 
 competences:
   - id: virtualisation
@@ -29,9 +36,12 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - 'Proxmox VE : création de machines virtuelles, utilisateurs et pools'
-      - 'VirtualBox : réseaux NAT, interne et pont, export et import en .ova, instantanés'
-      - KVM / QEMU
+      - texte: 'Proxmox VE : création de machines virtuelles, utilisateurs et pools'
+        preuves: [ssh-post-quantique]
+      - texte: 'VirtualBox : réseaux NAT, interne et pont, export et import en .ova, instantanés'
+        preuves: [serveur-dhcp, serveur-web-apache, vpn-wireguard]
+      - texte: KVM / QEMU
+        preuves: []
   - id: administration-systeme-linux
     groupe: competence
     categorie: Administration système Linux
@@ -39,12 +49,18 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - Installation et configuration d'une distribution serveur (Debian, Ubuntu)
-      - Gestion des utilisateurs, des groupes et des droits
-      - Gestion des paquets (apt) et des services (systemd)
-      - 'Serveur web Apache2 : hôtes virtuels et configuration'
-      - Accès distant en SSH et authentification par clé
-      - Scripts shell et tâches planifiées (cron)
+      - texte: Installation et configuration d'une distribution serveur (Debian, Ubuntu)
+        preuves: [infrastructure-sio-lan]
+      - texte: Gestion des utilisateurs, des groupes et des droits
+        preuves: [ocs-inventory-glpi, vpn-wireguard]
+      - texte: Gestion des paquets (apt) et des services (systemd)
+        preuves: [serveur-dhcp, serveur-dns-bind9]
+      - texte: 'Serveur web Apache2 : hôtes virtuels et configuration'
+        preuves: [serveur-web-apache, ocs-inventory-glpi]
+      - texte: Accès distant en SSH et authentification par clé
+        preuves: [vpn-wireguard]
+      - texte: Scripts shell et tâches planifiées (cron)
+        preuves: []
   - id: reseau-tcp-ip
     groupe: competence
     categorie: Réseau TCP/IP
@@ -52,12 +68,18 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - Adressage IPv4, masques et découpage en sous-réseaux
-      - Modèles OSI et TCP/IP
-      - Configuration de commutateurs et de VLAN
-      - Routage statique et routage dynamique
-      - Mise en place des services DHCP et DNS
-      - Analyse de trames avec Wireshark
+      - texte: Adressage IPv4, masques et découpage en sous-réseaux
+        preuves: [infrastructure-sio-lan, vpn-wireguard]
+      - texte: Modèles OSI et TCP/IP
+        preuves: []
+      - texte: Configuration de commutateurs et de VLAN
+        preuves: []
+      - texte: Routage statique et routage dynamique
+        preuves: [vpn-wireguard]
+      - texte: Mise en place des services DHCP et DNS
+        preuves: [serveur-dhcp, serveur-dns-bind9]
+      - texte: Analyse de trames avec Wireshark
+        preuves: []
   - id: administration-systeme-windows
     groupe: competence
     categorie: Administration système Windows
@@ -65,12 +87,18 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - "Active Directory : utilisateurs, groupes, unités d'organisation"
-      - Stratégies de groupe (GPO)
-      - Services DNS et DHCP sous Windows Server
-      - Partages de fichiers et permissions NTFS
-      - Sauvegarde et restauration d'un serveur
-      - "PowerShell : scripts d'administration courants"
+      - texte: "Active Directory : utilisateurs, groupes, unités d'organisation"
+        preuves: []
+      - texte: Stratégies de groupe (GPO)
+        preuves: []
+      - texte: Services DNS et DHCP sous Windows Server
+        preuves: []
+      - texte: Partages de fichiers et permissions NTFS
+        preuves: []
+      - texte: Sauvegarde et restauration d'un serveur
+        preuves: []
+      - texte: "PowerShell : scripts d'administration courants"
+        preuves: []
   - id: cybersecurite
     groupe: competence
     categorie: Cybersécurité
@@ -78,12 +106,18 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - 'Pare-feu : écriture de règles de filtrage'
-      - 'VPN : tunnel chiffré et accès distant'
-      - Durcissement d'un poste et d'un serveur
-      - Gestion des identités et des droits d'accès
-      - Sauvegarde et plan de reprise d'activité
-      - 'Bonnes pratiques : mots de passe, hameçonnage, mises à jour'
+      - texte: 'Pare-feu : écriture de règles de filtrage'
+        preuves: [serveur-web-apache, serveur-web-nginx]
+      - texte: 'VPN : tunnel chiffré et accès distant'
+        preuves: [vpn-wireguard]
+      - texte: Durcissement d'un poste et d'un serveur
+        preuves: [ocs-inventory-glpi]
+      - texte: Gestion des identités et des droits d'accès
+        preuves: [ocs-inventory-glpi]
+      - texte: Sauvegarde et plan de reprise d'activité
+        preuves: []
+      - texte: 'Bonnes pratiques : mots de passe, hameçonnage, mises à jour'
+        preuves: []
   - id: scripting-python
     groupe: competence
     categorie: Scripting Python
@@ -91,7 +125,8 @@ competences:
     afficher_pourcentage: true
     mention: ''
     details:
-      - 'Bases du langage, vues en cours de mathématiques : variables, conditions, boucles, fonctions'
+      - texte: 'Bases du langage, vues en cours de mathématiques : variables, conditions, boucles, fonctions'
+        preuves: []
   - id: francais
     groupe: langue
     categorie: Français
@@ -120,4 +155,5 @@ competences:
     afficher_pourcentage: false
     mention: Niveau C1
     details:
-      - Préparation au TOEIC
+      - texte: Préparation au TOEIC
+        preuves: []

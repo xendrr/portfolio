@@ -189,7 +189,15 @@ const competences = defineCollection({
         niveau: facultatif(z.number().int().min(0).max(100)),
         afficher_pourcentage: z.boolean().default(true),
         mention: facultatif(z.string()),
-        details: z.preprocess(videEnAbsent, z.array(z.string()).default([])),
+        // Une ligne : texte seul, ou { texte, preuves } (slugs de réalisations).
+        // Les slugs sont vérifiés par src/pages/competences.astro : un slug
+        // inconnu fait échouer le build.
+        details: liste(
+          z.union([
+            z.string().transform((texte) => ({ texte, preuves: [] as string[] })),
+            z.object({ texte: z.string(), preuves: liste(z.string()) }),
+          ])
+        ),
       })
       .refine((e) => e.groupe === 'langue' || e.niveau !== undefined, {
         message: 'Une compétence technique doit avoir un niveau (0 à 100).',

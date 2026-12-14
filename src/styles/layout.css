@@ -902,6 +902,19 @@ details[open] > summary .barre-ligne__nom::after {
   margin-top: var(--e-1);
 }
 
+/* « Utilisé dans : » sous un détail : réalisations qui le prouvent. */
+.barre-ligne__preuves {
+  margin: 2px 0 var(--e-2);
+  color: var(--encre-2);
+  font-size: var(--taille-petit);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.barre-ligne__preuves a {
+  color: var(--lien);
+}
+
 .couverture {
   border-radius: var(--rayon);
   background: var(--surface-2);
