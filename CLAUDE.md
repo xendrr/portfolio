@@ -127,7 +127,7 @@ draft: false
 
 ### Compétences — `src/data/competences.yaml`
 
-Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Bases de données 45, Python 10 (bases du langage seulement). Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). L'ordre d'affichage est l'ordre de la liste. Le tableau de couverture C1–C6 reste en bas, replié.
+Chaque entrée : `groupe: competence | langue`, `categorie`, `niveau` 0–100, `afficher_pourcentage` (true par défaut), `mention`, `details`. Les compétences techniques (niveau obligatoire) affichent une barre fine avec le pourcentage et des `details` dépliables (`<details>`) ; la barre est décorative (`aria-hidden`). Niveaux : Linux 70, Réseau TCP/IP 60, Windows 55, Cybersécurité 50, Python 10 (bases du langage seulement). Langues : Français, Russe, Ukrainien sans `niveau` (ni barre ni pourcentage, seulement « Natif » à droite) ; Anglais avec barre à 80 %, `afficher_pourcentage: false` et « C1 » (lu « Niveau C1 »). L'ordre d'affichage est l'ordre de la liste. Le tableau de couverture C1–C6 reste en bas, replié.
 
 ### Outils — `src/data/outils.yaml`
 

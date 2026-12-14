@@ -509,9 +509,15 @@ main:focus {
     font-size: var(--taille-petit);
   }
 
+  /* GitHub / LinkedIn à égale distance du bouton CV et du bas de la carte. */
+  .carte {
+    padding-bottom: var(--e-4);
+  }
+
   .carte__actions {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--e-4);
   }
 
   .carte__reseaux {

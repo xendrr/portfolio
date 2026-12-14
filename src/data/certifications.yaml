@@ -47,7 +47,7 @@ certifications:
     date: "Mars 2025"
     description: ""
     verification: ""
-    preuve: "/certifications/secnumacademie.webp"
+    preuve: "/certifications/secnumacademie.pdf"
 
   - id: pix
     nom: "Certification Pix"

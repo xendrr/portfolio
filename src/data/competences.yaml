@@ -84,18 +84,6 @@ competences:
       - Gestion des identités et des droits d'accès
       - Sauvegarde et plan de reprise d'activité
       - 'Bonnes pratiques : mots de passe, hameçonnage, mises à jour'
-  - id: bases-de-donnees
-    groupe: competence
-    categorie: Bases de données
-    niveau: 45
-    afficher_pourcentage: true
-    mention: ''
-    details:
-      - Modèle relationnel et schéma de données
-      - 'SQL : sélections, filtres et jointures'
-      - Création et modification de tables
-      - Sauvegarde et restauration d'une base
-      - Gestion des droits d'accès aux données
   - id: scripting-python
     groupe: competence
     categorie: Scripting Python
