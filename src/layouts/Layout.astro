@@ -34,7 +34,7 @@ const { title, description, image } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
     <!-- Icônes : une seule source (« AB »), mêmes fichiers sur PC, mobile et tablette.
@@ -67,7 +67,7 @@ const { title, description, image } = Astro.props;
           // choisi sur le site, pour que la barre du navigateur ait la couleur affichée.
           var metas = doc.querySelectorAll('meta[name="theme-color"]');
           for (var i = 0; i < metas.length; i++) {
-            metas[i].setAttribute('content', theme === 'light' ? '#f5f6fa' : '#0a0a0c');
+            metas[i].setAttribute('content', theme === 'light' ? '#ecebe7' : '#0a0a0c');
           }
         }
         appliquer(document, courant());

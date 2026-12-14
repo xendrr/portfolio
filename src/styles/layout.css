@@ -7,8 +7,8 @@
   z-index: 10;
   padding: var(--e-3) var(--e-4);
   border-radius: var(--rayon-pilule);
-  background: var(--encre);
-  color: var(--sur-encre);
+  background: var(--bouton-fond);
+  color: var(--bouton-texte);
 }
 
 .lien-evitement:focus {
@@ -36,6 +36,7 @@
   background: var(--surface);
   border: 0.5px solid var(--surface-bord);
   border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-surface);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
 }
@@ -117,8 +118,8 @@
   padding: 0 var(--e-5);
   border: 0;
   border-radius: var(--rayon-pilule);
-  background: var(--encre);
-  color: var(--sur-encre);
+  background: var(--bouton-fond);
+  color: var(--bouton-texte);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
@@ -127,7 +128,7 @@
 }
 
 .bouton:hover {
-  background: var(--encre-survol);
+  background: var(--bouton-survol);
   text-decoration: none;
 }
 
@@ -309,8 +310,9 @@
 }
 
 .onglets a[aria-current='page'] {
-  background: var(--encre);
-  color: var(--sur-encre);
+  background: var(--pilule-fond);
+  color: var(--pilule-texte);
+  box-shadow: var(--pilule-ombre);
 }
 
 /*
@@ -324,7 +326,8 @@
   left: 0;
   z-index: 0;
   border-radius: var(--rayon-pilule);
-  background: var(--encre);
+  background: var(--pilule-fond);
+  box-shadow: var(--pilule-ombre);
   pointer-events: none;
   will-change: transform, width;
 }
@@ -343,13 +346,15 @@
 /* Avec la pilule : le fond vient d'elle ; le lien `courant` (onglet affiché actif) a le texte foncé. */
 .onglets[data-pilule] a[aria-current='page']:not(.courant) {
   background: none;
+  box-shadow: none;
   color: var(--encre-2);
 }
 
 .onglets[data-pilule] a.courant,
 .onglets[data-pilule] a.courant:hover {
   background: none;
-  color: var(--sur-encre);
+  box-shadow: none;
+  color: var(--pilule-texte);
   cursor: grab;
   touch-action: none;
 }
@@ -379,7 +384,7 @@
 }
 
 .onglets ul.glisse a.survol {
-  color: var(--sur-encre);
+  color: var(--pilule-texte);
 }
 
 .onglets__theme {
@@ -720,8 +725,9 @@ main:focus {
 }
 
 .filtres input:checked + label {
-  background: var(--encre);
-  color: var(--sur-encre);
+  background: var(--pilule-fond);
+  color: var(--pilule-texte);
+  box-shadow: var(--pilule-ombre);
 }
 
 .filtres input:focus-visible + label {

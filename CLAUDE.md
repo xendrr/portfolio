@@ -32,14 +32,17 @@ Thème : sombre à la première visite (quel que soit `prefers-color-scheme`), c
 
 | Rôle | Sombre | Clair |
 |---|---|---|
-| Fond de page | `#0a0a0c` (dégradé `#121316` → `#0a0a0c`) | `#f5f6fa` (dégradé `#eef2fb` → `#f2f3f7`) |
-| Carte et panneau (verre) | `rgba(28,28,30,.72)` | `rgba(255,255,255,.72)` |
-| Tuiles, barres, pastilles | `#242426` (survol `#2c2c2e`) | `rgba(0,0,0,.05)` (survol `.09`) |
-| Texte / secondaire | `#f5f5f7` / `#a8a8ad` | `#1d1d1f` / `#5f5f64` |
-| Accent (focus, barres) / lien | `#2997ff` / `#2997ff` | `#0071e3` / `#005bb8` |
-| Voyants « terminé » / « en cours » | `#30d158` / `#ff9f0a` | `#248a3d` / `#c93400` |
+| Fond de page | `#0a0a0c` (dégradé `#121316` → `#0a0a0c`) | `#ecebe7` (dégradé `#f3f2ee` → `#ecebe7` → `#e7e5e0`) |
+| Carte et panneau (verre) | `rgba(28,28,30,.72)`, sans ombre | `rgba(251,250,248,.78)`, ombre très légère (`--ombre-surface`) |
+| Tuiles, barres, pastilles | `#242426` (survol `#2c2c2e`) | `rgba(40,35,25,.045)` (survol `.08`) |
+| Texte / secondaire | `#f5f5f7` / `#a8a8ad` | `#28231a` / `#615d55` |
+| Accent (focus, barres) / lien | `#2997ff` / `#2997ff` | `#0071e3` / `#005fb8` |
+| Voyants « terminé » / « en cours » | `#30d158` / `#ff9f0a` | `#248a3d` / `#c26a00` |
+| Pilule (onglet actif, filtres cochés) | `#f5f5f7`, texte noir | `#ffffff` surélevée (`--pilule-ombre`), texte `#28231a` |
+| Bouton principal (CV, lien d'évitement) | `#f5f5f7` (survol `#fff`), texte noir | `#3a3833` (survol `#28231a`), texte `#fbfaf8` |
+| Grille du fond | `rgba(255,255,255,.06)` | `rgba(60,50,30,.06)` |
 
-Le texte secondaire et le lien clairs sont un peu plus foncés que ceux d'Apple pour tenir AA sur le verre teinté ; les contrastes sont documentés en tête de `tokens.css`.
+Le clair suit la palette « Pierre » : gris chaud doux, verre qui se détache du fond, onglet actif en pilule blanche façon contrôle segmenté iOS. Pilule, bouton et ombre passent par les tokens `--pilule-*`, `--bouton-*` et `--ombre-surface` (en sombre, ils valent `--encre`, `--sur-encre`, `--encre-survol` et `none`). Les contrastes (pire cas : tuile survolée, texte secondaire ≈ 5,3:1, lien ≈ 5,1:1, accent ≥ 3:1 réservé aux éléments graphiques) sont documentés en tête de `tokens.css`.
 
 - Rayons : 22 px (carte, panneau), 16 px (tuiles), 999 px (pilules).
 - Police : `-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`. Titres en 600, letter-spacing légèrement négatif.

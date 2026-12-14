@@ -3,16 +3,21 @@
  * sur <html> (voir le script en ligne de Layout.astro). Toutes les couleurs
  * passent par des variables.
  *
- * Contrastes WCAG AA vérifiés dans les pires cas (verre translucide posé sur
- * le fond bleu nuit le plus clair, en haut à gauche) :
- * - texte principal ≥ 13:1 ;
- * - texte secondaire ≥ 4,6:1 sur le panneau, les tuiles et les tuiles survolées ;
- * - lien ≥ 4,8:1 (clair) et ≥ 4,6:1 (sombre) sur le panneau et les tuiles ;
+ * Sombre : contrastes WCAG AA vérifiés dans les pires cas (verre translucide
+ * posé sur la partie la plus claire du fond) :
+ * - texte principal ≥ 13:1 ; texte secondaire ≥ 4,6:1 sur le panneau, les
+ *   tuiles et les tuiles survolées ; lien ≥ 4,6:1 ;
  * - éléments graphiques (barres, point et contour de la carte) ≥ 3:1.
- * En clair, le texte secondaire (#5f5f64) et le lien (#005bb8) sont un peu plus
- * foncés que ceux d'Apple (#6e6e73, #0071e3), qui n'atteignent pas 4,5:1 sur
- * le verre teinté par le fond. L'accent #0071e3 reste utilisé pour les
- * éléments non textuels (focus, barres, point).
+ *
+ * Clair, palette « Pierre » (gris chaud ; verre #fbfaf8 à 78 % sur #ecebe7).
+ * Pire cas : tuile survolée (--surface-3) posée sur le verre :
+ * - texte principal #28231a ≈ 12:1 ;
+ * - texte secondaire #615d55 ≈ 5,3:1 (5,2:1 au coin le plus sombre du fond) ;
+ * - lien #005fb8 ≈ 5,1:1 (5,0:1 au coin le plus sombre du fond) ;
+ * - accent #0071e3 ≥ 3,7:1, voyants et contour de la carte ≥ 3:1 : réservés
+ *   aux éléments graphiques (focus, barres, point), jamais au texte ;
+ * - pilule blanche (onglet actif, filtres cochés) : texte #28231a ≈ 15:1 ;
+ *   bouton principal #3a3833 : texte #fbfaf8 ≈ 11:1.
  */
 
 :root {
@@ -50,6 +55,19 @@
   --barre-fond: #3a3a3c;
   --pays-fond: #3a3a3c;
   --pays-trait: #8e8e93;
+
+  /* Pilule (onglet actif, pilule glissante, filtres cochés) */
+  --pilule-fond: var(--encre);
+  --pilule-texte: var(--sur-encre);
+  --pilule-ombre: none;
+
+  /* Bouton principal (.bouton, lien d’évitement) */
+  --bouton-fond: var(--encre);
+  --bouton-texte: var(--sur-encre);
+  --bouton-survol: var(--encre-survol);
+
+  /* Ombre de la carte de profil et du panneau */
+  --ombre-surface: none;
 
   /*
    * Fond : presque uni, dégradé graphite très léger + grille fine (option graphite).
@@ -95,34 +113,44 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --fond: #f5f6fa;
-  --fond-degrade: linear-gradient(160deg, #eef2fb 0%, #f5f6fa 50%, #f2f3f7 100%);
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-opaque: #ffffff;
-  --surface-bord: rgba(0, 0, 0, 0.08);
-  --surface-2: rgba(0, 0, 0, 0.05);
-  --surface-3: rgba(0, 0, 0, 0.09);
-  --surface-puits: rgba(255, 255, 255, 0.7);
+  --fond: #ecebe7;
+  --fond-degrade: linear-gradient(160deg, #f3f2ee 0%, #ecebe7 55%, #e7e5e0 100%);
+  --surface: rgba(251, 250, 248, 0.78);
+  --surface-opaque: #fbfaf8;
+  --surface-bord: rgba(40, 35, 25, 0.07);
+  --surface-2: rgba(40, 35, 25, 0.045);
+  --surface-3: rgba(40, 35, 25, 0.08);
+  --surface-puits: rgba(255, 255, 255, 0.6);
 
-  --encre: #1d1d1f;
-  --encre-2: #5f5f64;
-  --sur-encre: #ffffff;
-  --encre-survol: #000000;
+  --encre: #28231a;
+  --encre-2: #615d55;
+  --sur-encre: #fbfaf8;
+  --encre-survol: #3a3833;
 
-  --trait: rgba(0, 0, 0, 0.12);
+  --trait: rgba(40, 35, 25, 0.11);
 
   --accent: #0071e3;
-  --lien: #005bb8;
+  --lien: #005fb8;
 
   --voyant-ok: #248a3d;
-  --voyant-encours: #c93400;
+  --voyant-encours: #c26a00;
   --voyant-eteint: #8e8e93;
 
-  --barre-fond: rgba(0, 0, 0, 0.08);
-  --pays-fond: rgba(255, 255, 255, 0.85);
-  --pays-trait: #6e6e73;
+  --barre-fond: rgba(40, 35, 25, 0.08);
+  --pays-fond: rgba(255, 255, 255, 0.7);
+  --pays-trait: #7a766e;
 
-  --grille: rgba(30, 60, 140, 0.13);
+  --pilule-fond: #ffffff;
+  --pilule-texte: #28231a;
+  --pilule-ombre: 0 1px 2px rgba(40, 35, 25, 0.08), 0 2px 8px rgba(40, 35, 25, 0.06);
+
+  --bouton-fond: #3a3833;
+  --bouton-texte: #fbfaf8;
+  --bouton-survol: #28231a;
+
+  --ombre-surface: 0 1px 1px rgba(40, 35, 25, 0.03), 0 12px 32px -12px rgba(40, 35, 25, 0.1);
+
+  --grille: rgba(60, 50, 30, 0.06);
 }
 
 /* Sans JavaScript : on suit directement le réglage du système. */
@@ -130,32 +158,43 @@
   :root:not([data-theme]) {
     color-scheme: light;
 
-    --fond: #f5f6fa;
-  --fond-degrade: linear-gradient(160deg, #eef2fb 0%, #f5f6fa 50%, #f2f3f7 100%);
-    --surface: rgba(255, 255, 255, 0.72);
-    --surface-opaque: #ffffff;
-    --surface-bord: rgba(0, 0, 0, 0.08);
-    --surface-2: rgba(0, 0, 0, 0.05);
-    --surface-3: rgba(0, 0, 0, 0.09);
-    --surface-puits: rgba(255, 255, 255, 0.7);
+    --fond: #ecebe7;
+    --fond-degrade: linear-gradient(160deg, #f3f2ee 0%, #ecebe7 55%, #e7e5e0 100%);
+    --surface: rgba(251, 250, 248, 0.78);
+    --surface-opaque: #fbfaf8;
+    --surface-bord: rgba(40, 35, 25, 0.07);
+    --surface-2: rgba(40, 35, 25, 0.045);
+    --surface-3: rgba(40, 35, 25, 0.08);
+    --surface-puits: rgba(255, 255, 255, 0.6);
 
-    --encre: #1d1d1f;
-    --encre-2: #5f5f64;
-    --sur-encre: #ffffff;
-    --encre-survol: #000000;
+    --encre: #28231a;
+    --encre-2: #615d55;
+    --sur-encre: #fbfaf8;
+    --encre-survol: #3a3833;
 
-    --trait: rgba(0, 0, 0, 0.12);
+    --trait: rgba(40, 35, 25, 0.11);
 
     --accent: #0071e3;
-    --lien: #005bb8;
+    --lien: #005fb8;
 
     --voyant-ok: #248a3d;
-    --voyant-encours: #c93400;
+    --voyant-encours: #c26a00;
+    --voyant-eteint: #8e8e93;
 
-    --barre-fond: rgba(0, 0, 0, 0.08);
-    --pays-fond: rgba(255, 255, 255, 0.85);
-    --pays-trait: #6e6e73;
+    --barre-fond: rgba(40, 35, 25, 0.08);
+    --pays-fond: rgba(255, 255, 255, 0.7);
+    --pays-trait: #7a766e;
 
-    --grille: rgba(30, 60, 140, 0.13);
+    --pilule-fond: #ffffff;
+    --pilule-texte: #28231a;
+    --pilule-ombre: 0 1px 2px rgba(40, 35, 25, 0.08), 0 2px 8px rgba(40, 35, 25, 0.06);
+
+    --bouton-fond: #3a3833;
+    --bouton-texte: #fbfaf8;
+    --bouton-survol: #28231a;
+
+    --ombre-surface: 0 1px 1px rgba(40, 35, 25, 0.03), 0 12px 32px -12px rgba(40, 35, 25, 0.1);
+
+    --grille: rgba(60, 50, 30, 0.06);
   }
 }
